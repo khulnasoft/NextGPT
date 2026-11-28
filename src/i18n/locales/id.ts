@@ -27,7 +27,7 @@ const id: PartialLocaleType = {
     Return: "Kembali",
     SaasTips: "Konfigurasi terlalu rumit, saya ingin menggunakannya segera",
     TopTips:
-      "🥳 Penawaran Peluncuran nextgpt AI, buka model besar terbaru sekarang",
+      "🥳 Penawaran Peluncuran NextGPT AI, buka model besar terbaru sekarang",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} percakapan`,
@@ -296,10 +296,10 @@ const id: PartialLocaleType = {
 
     Access: {
       SaasStart: {
-        Title: "Gunakan nextgpt AI",
+        Title: "Gunakan NextGPT AI",
         Label: "(Solusi paling hemat biaya)",
         SubTitle:
-          "Dikelola secara resmi oleh nextgpt, siap digunakan tanpa konfigurasi, mendukung model besar terbaru",
+          "Dikelola secara resmi oleh NextGPT, siap digunakan tanpa konfigurasi, mendukung model besar terbaru",
         ChatNow: "Chat Sekarang",
       },
 

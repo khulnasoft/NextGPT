@@ -1,11 +1,11 @@
 <div align="center">
 <img src="./docs/images/ent.svg" alt="プレビュー"/>
 
-<h1 align="center">nextgpt</h1>
+<h1 align="center">NextGPT</h1>
 
 ワンクリックで無料であなた専用の AI チャットウェブアプリをデプロイ。GPT3、GPT4 & Gemini Pro モデルをサポート。
 
-[nextgptAI](https://nextgpt.khulnasoft.com?utm_source=readme) / [企業版](#企業版) / [デモ](https://chat-gpt-next-web.vercel.app/) / [フィードバック](https://github.com/KhulnaSoft/NextGPT/issues) / [Discordに参加](https://discord.gg/zrhvHCr79N)
+[NextGPTAI](https://nextgpt.khulnasoft.com?utm_source=readme) / [企業版](#企業版) / [デモ](https://chat-gpt-next-web.vercel.app/) / [フィードバック](https://github.com/KhulnaSoft/NextGPT/issues) / [Discordに参加](https://discord.gg/zrhvHCr79N)
 
 [<img src="https://vercel.com/button" alt="Zeaburでデプロイ" height="30">](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fkhulnasoft%2FNextGPT&env=OPENAI_API_KEY&env=CODE&project-name=nextgpt&repository-name=nextgpt) [<img src="https://zeabur.com/button.svg" alt="Zeaburでデプロイ" height="30">](https://zeabur.com/templates/ZBUEFA) [<img src="https://gitpod.io/button/open-in-gitpod.svg" alt="Gitpodで開く" height="30">](https://gitpod.io/#https://github.com/KhulnaSoft/NextGPT)
 

@@ -28,7 +28,7 @@ const sk: PartialLocaleType = {
     Return: "Návrat",
     SaasTips: "Nastavenie je príliš zložité, chcem to okamžite použiť",
     TopTips:
-      "🥳 Uvítacia ponuka nextgpt AI, okamžite odomknite najnovšie veľké modely",
+      "🥳 Uvítacia ponuka NextGPT AI, okamžite odomknite najnovšie veľké modely",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} správ`,
@@ -292,10 +292,10 @@ const sk: PartialLocaleType = {
     },
     Access: {
       SaasStart: {
-        Title: "Použite nextgpt AI",
+        Title: "Použite NextGPT AI",
         Label: "(Najvýhodnejšie riešenie)",
         SubTitle:
-          "Oficiálne udržiavané nextgpt, pripravené na použitie bez konfigurácie, podporuje najnovšie veľké modely",
+          "Oficiálne udržiavané NextGPT, pripravené na použitie bez konfigurácie, podporuje najnovšie veľké modely",
         ChatNow: "Chatovať teraz",
       },
 

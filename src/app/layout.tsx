@@ -9,10 +9,10 @@ import { GoogleTagManager, GoogleAnalytics } from "@next/third-parties/google";
 import { getServerSideConfig } from "@/config/server";
 
 export const metadata: Metadata = {
-  title: "nextgpt",
+  title: "NextGPT",
   description: "Your personal AI assistant.",
   appleWebApp: {
-    title: "nextgpt",
+    title: "NextGPT",
     statusBarStyle: "default",
   },
 };

@@ -26,7 +26,7 @@ const cn = {
     Confirm: "确认",
     Later: "稍后再说",
     SaasTips: "配置太麻烦，想要立即使用",
-    TopTips: "🥳 nextgpt AI 首发优惠，立刻解锁最新大模型",
+    TopTips: "🥳 NextGPT AI 首发优惠，立刻解锁最新大模型",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} 条对话`,
@@ -328,9 +328,9 @@ const cn = {
 
     Access: {
       SaasStart: {
-        Title: "使用 nextgpt AI",
+        Title: "使用 NextGPT AI",
         Label: "（性价比最高的方案）",
-        SubTitle: "由 nextgpt 官方维护, 零配置开箱即用，支持最新大模型",
+        SubTitle: "由 NextGPT 官方维护, 零配置开箱即用，支持最新大模型",
         ChatNow: "立刻对话",
       },
       AccessCode: {

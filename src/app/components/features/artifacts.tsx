@@ -241,7 +241,7 @@ export function Artifacts() {
           shadow
           onClick={() => previewRef.current?.reload()}
         />
-        <div className={styles["artifacts-title"]}>nextgpt Artifacts</div>
+        <div className={styles["artifacts-title"]}>NextGPT Artifacts</div>
         <ArtifactsShareButton
           id={id}
           getCode={() => code}

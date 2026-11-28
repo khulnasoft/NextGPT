@@ -27,7 +27,7 @@ const tr: PartialLocaleType = {
     Return: "Geri",
     SaasTips: "Ayarlar çok karmaşık, hemen kullanmak istiyorum",
     TopTips:
-      "🥳 nextgpt AI lansman teklifi, en son büyük modelleri şimdi açın",
+      "🥳 NextGPT AI lansman teklifi, en son büyük modelleri şimdi açın",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} konuşma`,
@@ -298,10 +298,10 @@ const tr: PartialLocaleType = {
 
     Access: {
       SaasStart: {
-        Title: "nextgpt AI kullanın",
+        Title: "NextGPT AI kullanın",
         Label: "(En maliyet etkin çözüm)",
         SubTitle:
-          "nextgpt tarafından resmi olarak yönetilmektedir, yapılandırma olmadan hemen kullanıma hazırdır, en son büyük modelleri destekler",
+          "NextGPT tarafından resmi olarak yönetilmektedir, yapılandırma olmadan hemen kullanıma hazırdır, en son büyük modelleri destekler",
         ChatNow: "Şimdi sohbet et",
       },
 

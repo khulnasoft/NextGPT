@@ -28,7 +28,7 @@ const en: LocaleType = {
     Later: "Later",
     SaasTips: "Too Complex, Use Immediately Now",
     TopTips:
-      "🥳 nextgpt AI launch promotion: Instantly unlock the latest models!",
+      "🥳 NextGPT AI launch promotion: Instantly unlock the latest models!",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} messages`,
@@ -333,10 +333,10 @@ const en: LocaleType = {
     },
     Access: {
       SaasStart: {
-        Title: "Use nextgpt AI",
+        Title: "Use NextGPT AI",
         Label: " (Most Cost-Effective Option)",
         SubTitle:
-          "Maintained by nextgpt, zero setup needed, unlock the latest models",
+          "Maintained by NextGPT, zero setup needed, unlock the latest models",
         ChatNow: "Start Now",
       },
       AccessCode: {

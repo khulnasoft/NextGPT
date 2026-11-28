@@ -27,7 +27,7 @@ const cs: PartialLocaleType = {
     Return: "Návrat",
     SaasTips: "Konfigurace je příliš složitá, chci okamžitě začít používat",
     TopTips:
-      "🥳 Uvítací nabídka nextgpt AI, okamžitě odemkněte nejnovější velké modely",
+      "🥳 Uvítací nabídka NextGPT AI, okamžitě odemkněte nejnovější velké modely",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} konverzací`,
@@ -295,10 +295,10 @@ const cs: PartialLocaleType = {
 
     Access: {
       SaasStart: {
-        Title: "Použití nextgpt AI",
+        Title: "Použití NextGPT AI",
         Label: "(Nejlepší nákladově efektivní řešení)",
         SubTitle:
-          "Oficiálně udržováno nextgpt, připraveno k použití bez konfigurace, podporuje nejnovější velké modely",
+          "Oficiálně udržováno NextGPT, připraveno k použití bez konfigurace, podporuje nejnovější velké modely",
         ChatNow: "Začněte chatovat nyní",
       },
 

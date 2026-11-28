@@ -26,7 +26,7 @@ const tw = {
     Later: "稍候再說",
     Return: "返回",
     SaasTips: "設定太麻煩，想要立即使用",
-    TopTips: "🥳 nextgpt AI 首發優惠，立刻解鎖最新的大型語言模型",
+    TopTips: "🥳 NextGPT AI 首發優惠，立刻解鎖最新的大型語言模型",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} 則對話`,
@@ -298,10 +298,10 @@ const tw = {
 
     Access: {
       SaasStart: {
-        Title: "使用 nextgpt AI",
+        Title: "使用 NextGPT AI",
         Label: "(性價比最高的方案)",
         SubTitle:
-          "由 nextgpt 官方維護，無須設定開箱即用，支援最新的大型語言模型",
+          "由 NextGPT 官方維護，無須設定開箱即用，支援最新的大型語言模型",
         ChatNow: "立刻開始對話",
       },
 

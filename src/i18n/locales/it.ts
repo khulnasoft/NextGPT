@@ -28,7 +28,7 @@ const it: PartialLocaleType = {
     SaasTips:
       "La configurazione è troppo complicata, voglio usarlo immediatamente",
     TopTips:
-      "🥳 Offerta di lancio nextgpt AI, sblocca i più recenti modelli di grandi dimensioni",
+      "🥳 Offerta di lancio NextGPT AI, sblocca i più recenti modelli di grandi dimensioni",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} conversazioni`,
@@ -307,10 +307,10 @@ const it: PartialLocaleType = {
 
     Access: {
       SaasStart: {
-        Title: "Usa nextgpt AI",
+        Title: "Usa NextGPT AI",
         Label: "(La soluzione più conveniente)",
         SubTitle:
-          "Mantenuto ufficialmente da nextgpt, pronto all'uso senza configurazione, supporta i modelli più recenti",
+          "Mantenuto ufficialmente da NextGPT, pronto all'uso senza configurazione, supporta i modelli più recenti",
         ChatNow: "Chatta ora",
       },
 

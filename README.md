@@ -4,7 +4,7 @@
   <img src="https://github.com/user-attachments/assets/83bdcc07-ae5e-4954-a53a-ac151ba6ccf3" width="1000" alt="icon"/>
 </a>
 
-<h1 align="center">nextgpt</h1>
+<h1 align="center">NextGPT</h1>
 
 English / [বাংলা](./docs/translations/README_BN.md) / [简体中文](./docs/translations/README_CN.md)
 
@@ -18,7 +18,7 @@ English / [বাংলা](./docs/translations/README_BN.md) / [简体中文](.
 [![MacOS][MacOS-image]][download-url]
 [![Linux][Linux-image]][download-url]
 
-[nextgptAI](https://nextgpt.khulnasoft.com?utm_source=readme) / [iOS APP](https://apps.apple.com/us/app/nextgpt-ai/id6743085599) / [Web App Demo](https://app.nextgpt.khulnasoft.com) / [Desktop App](https://github.com/KhulnaSoft/NextGPT/releases) / [Enterprise Edition](#enterprise-edition)
+[NextGPTAI](https://nextgpt.khulnasoft.com?utm_source=readme) / [iOS APP](https://apps.apple.com/us/app/nextgpt-ai/id6743085599) / [Web App Demo](https://app.nextgpt.khulnasoft.com) / [Desktop App](https://github.com/KhulnaSoft/NextGPT/releases) / [Enterprise Edition](#enterprise-edition)
 
 [saas-url]: https://nextgpt.khulnasoft.com?utm_source=readme
 [saas-image]: https://img.shields.io/badge/nextgpt-Saas-green?logo=microsoftedge
@@ -43,7 +43,7 @@ English / [বাংলা](./docs/translations/README_BN.md) / [简体中文](.
 
 [302.AI](https://302.ai/) is a pay-as-you-go AI application platform that offers the most comprehensive AI APIs and online applications available.
 
-## 🥳 Cheer for nextgpt iOS Version Online!
+## 🥳 Cheer for NextGPT iOS Version Online!
 
 > [👉 Click Here to Install Now](https://apps.apple.com/us/app/nextgpt-ai/id6743085599)
 
@@ -51,11 +51,11 @@ English / [বাংলা](./docs/translations/README_BN.md) / [简体中文](.
 
 ![Github iOS Image](https://github.com/user-attachments/assets/e0aa334f-4c13-4dc9-8310-e3b09fa4b9f3)
 
-## 🫣 nextgpt Support MCP !
+## 🫣 NextGPT Support MCP !
 
 > Before build, please set env ENABLE_MCP=true
 
-<img src="./docs/assets/mcp-market.png" alt="nextgpt MCP Market" />
+<img src="./docs/assets/mcp-market.png" alt="NextGPT MCP Market" />
 
 ## Enterprise Edition
 
@@ -115,7 +115,7 @@ For enterprise inquiries, please contact: **business@nextgpt.khulnasoft.com**
 
 - 🚀 v2.15.8 Now supports Realtime Chat [#5672](https://github.com/khulnasoft/NextGPT/issues/5672)
 - 🚀 v2.15.4 The Application supports using Tauri fetch LLM API, MORE SECURITY! [#5379](https://github.com/khulnasoft/NextGPT/issues/5379)
-- 🚀 v2.15.0 Now supports Plugins! Read this: [nextgpt-Awesome-Plugins](https://github.com/khulnasoft/NextGPT-Plugin)
+- 🚀 v2.15.0 Now supports Plugins! Read this: [NextGPT-Awesome-Plugins](https://github.com/khulnasoft/NextGPT-Plugin)
 - 🚀 v2.14.0 Now supports Artifacts & SD
 - 🚀 v2.10.1 support Google Gemini Pro model.
 - 🚀 v2.9.11 you can use azure endpoint now.

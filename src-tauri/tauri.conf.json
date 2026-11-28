@@ -73,7 +73,7 @@
         "icons/icon.ico"
       ],
       "identifier": "com.yida.chatgpt.next.web",
-      "longDescription": "nextgpt is a cross-platform AI assistant client, including Web/Win/Linux/OSX/PWA.",
+      "longDescription": "NextGPT is a cross-platform AI assistant client, including Web/Win/Linux/OSX/PWA.",
       "macOS": {
         "entitlements": null,
         "exceptionDomain": "",
@@ -82,7 +82,7 @@
         "signingIdentity": null
       },
       "resources": [],
-      "shortDescription": "nextgpt App",
+      "shortDescription": "NextGPT App",
       "targets": "all",
       "windows": {
         "certificateThumbprint": null,
@@ -110,7 +110,7 @@
         "fullscreen": false,
         "height": 600,
         "resizable": true,
-        "title": "nextgpt",
+        "title": "NextGPT",
         "width": 960,
         "hiddenTitle": true,
         "titleBarStyle": "Overlay"

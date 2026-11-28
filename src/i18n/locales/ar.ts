@@ -26,7 +26,7 @@ const ar: PartialLocaleType = {
     Later: "في وقت لاحق",
     Return: "عودة",
     SaasTips: "الإعدادات معقدة، أريد استخدامه على الفور",
-    TopTips: "🥳 عرض nextgpt AI الأول، افتح الآن أحدث النماذج الكبيرة",
+    TopTips: "🥳 عرض NextGPT AI الأول، افتح الآن أحدث النماذج الكبيرة",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count} محادثة`,
@@ -291,10 +291,10 @@ const ar: PartialLocaleType = {
 
     Access: {
       SaasStart: {
-        Title: "استخدام nextgpt AI",
+        Title: "استخدام NextGPT AI",
         Label: "(أفضل حل من حيث التكلفة)",
         SubTitle:
-          "مدعوم رسميًا من nextgpt، جاهز للاستخدام بدون إعداد، يدعم أحدث النماذج الكبيرة",
+          "مدعوم رسميًا من NextGPT، جاهز للاستخدام بدون إعداد، يدعم أحدث النماذج الكبيرة",
         ChatNow: "الدردشة الآن",
       },
       AccessCode: {

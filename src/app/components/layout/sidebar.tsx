@@ -248,7 +248,7 @@ export function SideBar(props: { className?: string }) {
       {...props}
     >
       <SideBarHeader
-        title="nextgpt"
+        title="NextGPT"
         subTitle="Build your own AI assistant."
         logo={<NextgptIcon />}
         shouldNarrow={shouldNarrow}

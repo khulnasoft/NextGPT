@@ -26,7 +26,7 @@ const jp: PartialLocaleType = {
     Later: "後で",
     Return: "戻る",
     SaasTips: "設定が面倒すぎる、すぐに使いたい",
-    TopTips: "🥳 nextgpt AIの発売特典で、最新の大規模モデルを今すぐアンロック",
+    TopTips: "🥳 NextGPT AIの発売特典で、最新の大規模モデルを今すぐアンロック",
   },
   ChatItem: {
     ChatItemCount: (count: number) => `${count}件の会話`,
@@ -292,10 +292,10 @@ const jp: PartialLocaleType = {
 
     Access: {
       SaasStart: {
-        Title: "nextgpt AIを使用する",
+        Title: "NextGPT AIを使用する",
         Label: "(コストパフォーマンスの最も高いソリューション)",
         SubTitle:
-          "nextgptによって公式に管理されており、設定なしですぐに使用でき、最新の大規模モデルをサポートしています",
+          "NextGPTによって公式に管理されており、設定なしですぐに使用でき、最新の大規模モデルをサポートしています",
         ChatNow: "今すぐチャット",
       },
 
