@@ -1,4 +1,9 @@
-.PHONY: help install bootstrap dev build start lint test test-ci mask app-dev app-build prompts proxy-dev clean
+REGISTRY ?=
+IMAGE_NAME ?= nextgpt
+IMAGE_TAG ?= latest
+DOCKER_IMAGE ?= $(if $(REGISTRY),$(REGISTRY)/,)$(IMAGE_NAME):$(IMAGE_TAG)
+
+.PHONY: help install bootstrap dev build start lint test test-ci mask app-dev app-build prompts proxy-dev clean docker-build docker-push docker-build-push
 
 .PHONY: help
 help: ## Show this help message
@@ -62,3 +67,14 @@ proxy-dev: ## Start dev behind proxy (PROXY_URL or proxychains)
 .PHONY: clean
 clean: ## Remove build artifacts and node_modules
 	rm -rf .next out node_modules src-tauri/target
+
+.PHONY: docker-build
+docker-build: ## Build the Docker image (REGISTRY/IMAGE_NAME:IMAGE_TAG)
+	docker build -t $(DOCKER_IMAGE) .
+
+.PHONY: docker-push
+docker-push: ## Push the Docker image (REGISTRY/IMAGE_NAME:IMAGE_TAG)
+	docker push $(DOCKER_IMAGE)
+
+.PHONY: docker-build-push
+docker-build-push: docker-build docker-push ## Build and push the Docker image (REGISTRY/IMAGE_NAME:IMAGE_TAG)

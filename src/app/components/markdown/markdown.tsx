@@ -38,6 +38,7 @@ export function PreCode(props: { children: any }) {
   const [mermaidCode, setMermaidCode] = useState("");
   const [htmlCode, setHtmlCode] = useState("");
   const { height } = useWindowSize();
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const sessionArtifacts = useChatStore(
     (state) => state.currentSession().mask?.enableArtifacts !== false,
   );
@@ -63,6 +64,17 @@ export function PreCode(props: { children: any }) {
 
   const configEnableArtifacts = useAppConfig((state) => state.enableArtifacts);
   const enableArtifacts = sessionArtifacts && configEnableArtifacts;
+
+  useEffect(() => {
+    const updateFullscreen = () => setIsFullscreen(!!document.fullscreenElement);
+
+    updateFullscreen();
+    document.addEventListener("fullscreenchange", updateFullscreen);
+
+    return () => {
+      document.removeEventListener("fullscreenchange", updateFullscreen);
+    };
+  }, []);
 
   //Wrap the paragraph for plain-text
   useEffect(() => {
@@ -125,8 +137,8 @@ export function PreCode(props: { children: any }) {
           <HTMLPreview
             ref={previewRef}
             code={htmlCode}
-            autoHeight={!document.fullscreenElement}
-            height={!document.fullscreenElement ? 600 : height}
+            autoHeight={!isFullscreen}
+            height={!isFullscreen ? 600 : height}
           />
         </FullScreen>
       )}

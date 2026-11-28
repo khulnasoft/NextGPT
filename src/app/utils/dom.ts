@@ -103,6 +103,8 @@ export function readFromFile() {
 }
 
 export function isIOS() {
+  if (typeof navigator === "undefined") return false;
+
   const userAgent = navigator.userAgent.toLowerCase();
   return /iphone|ipad|ipod/.test(userAgent);
 }
@@ -133,7 +135,7 @@ export const MOBILE_MAX_WIDTH = 600;
 export function useMobileScreen() {
   const { width } = useWindowSize();
 
-  return width <= MOBILE_MAX_WIDTH;
+  return width > 0 && width <= MOBILE_MAX_WIDTH;
 }
 
 export function isFirefox() {
@@ -205,6 +207,8 @@ export function autoGrowTextArea(dom: HTMLTextAreaElement) {
 }
 
 export function getCSSVar(varName: string) {
+  if (typeof document === "undefined") return "";
+
   return getComputedStyle(document.body).getPropertyValue(varName).trim();
 }
 

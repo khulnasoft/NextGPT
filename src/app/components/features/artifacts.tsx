@@ -5,6 +5,7 @@ import {
   useMemo,
   forwardRef,
   useImperativeHandle,
+  useId,
 } from "react";
 import { useParams } from "react-router-dom";
 import { IconButton } from "@/components/ui/button";
@@ -36,7 +37,8 @@ export type HTMLPreviewHandler = {
 export const HTMLPreview = forwardRef<HTMLPreviewHandler, HTMLPreviewProps>(
   function HTMLPreview(props, ref) {
     const iframeRef = useRef<HTMLIFrameElement>(null);
-    const [frameId, setFrameId] = useState<string>(nanoid());
+    const stableId = useId();
+    const [frameId, setFrameId] = useState<string>(stableId);
     const [iframeHeight, setIframeHeight] = useState(600);
     const [title, setTitle] = useState("");
     /*
