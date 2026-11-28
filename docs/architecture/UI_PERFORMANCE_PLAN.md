@@ -93,7 +93,25 @@ Verification after the fourth tranche:
 - Browser smoke check — chat mounted without the update-depth error; filling the composer showed the preview bubble independently of the message array.
 - Development-only Web Vitals smoke sample: TTFB 65 ms, FCP 104 ms, LCP 1,112 ms, CLS 0.0011. This is not the cold-cache production Lighthouse baseline required by P0.
 
-Remaining work: P0 profiling/budgets, P2.2/P2.6/P2.8/P2.9, locale/barrel/CSS splitting for export builds (P3.6-P3.9), startup/analytics/image work (P4.4-P4.6/P4.8), P4.1 MCP polling and P5 guardrails. P2.3, P3.1-P3.5, P4.2-P4.3 and P1 work are recorded above as implemented.
+Fifth tranche implemented (P1.5/P1.6/P2.6/P2.8 partial):
+
+- `src/features/chat/components/chat.tsx`: `Chat` now selects only the active session id; `ChatActions` selects scalar model/config fields and stable actions instead of whole stores; `ChatView` narrows config/access/prompt subscriptions with field selectors and `useShallow`; `useSubmitHandler` selects only `submitKey`.
+- `src/app/components/layout/home.tsx`: `Screen`, `useSwitchTheme` and `useLoadData` subscribe only to the fields they read, so config edits no longer re-render the whole route tree.
+- `src/app/utils/hooks.ts`: `useAllModels` subscribes to the four model-related fields instead of two whole stores.
+- `src/app/command.ts`: URL commands are read from a ref, so an unstable `commands` object no longer re-runs the effect on every render.
+- `src/app/components/markdown/markdown.tsx`: streamed markdown content is deferred with `useDeferredValue`; code-fold measurement is coalesced into one `requestAnimationFrame`; the streaming-to-done markdown remount key was removed.
+- `chat.tsx`: textarea auto-grow measurement is trailing-only; store selectors no longer call the state-mutating `currentSession()` during render.
+- `tests/utils/performance-renders.test.tsx`: regression test for the URL-command effect stability.
+
+Verification after the fifth tranche:
+
+- `pnpm lint` — exit 0, existing warnings only.
+- `pnpm typecheck` — pass.
+- `pnpm test:ci` — 43 suites / 197 tests pass.
+- `pnpm build` — pass; `/` First Load JS **497 kB**, page size **403 kB**.
+- `pnpm export` — pass; `/` First Load JS **2.18 MB** (unchanged single chunk).
+
+Remaining work: P0 profiling/budgets, P2.2/P2.9, P3.6-P3.9, P4.1/P4.4-P4.6/P4.8 and P5 guardrails. P1, P2.1/P2.3-P2.8, P3.1-P3.5 and P4.2-P4.3 are recorded above as implemented.
 
 ---
 

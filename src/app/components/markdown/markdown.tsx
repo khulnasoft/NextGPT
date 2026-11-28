@@ -5,7 +5,14 @@ import RemarkBreaks from "remark-breaks";
 import RehypeKatex from "rehype-katex";
 import RemarkGfm from "remark-gfm";
 import RehypeHighlight from "rehype-highlight";
-import { useRef, useState, RefObject, useEffect, useMemo } from "react";
+import {
+  useRef,
+  useState,
+  RefObject,
+  useEffect,
+  useMemo,
+  useDeferredValue,
+} from "react";
 import dynamic from "next/dynamic";
 import { copyToClipboard, useWindowSize } from "../../utils";
 import Locale from "@/i18n/locales";
@@ -40,7 +47,8 @@ export function PreCode(props: { children: any }) {
   const { height } = useWindowSize();
   const [isFullscreen, setIsFullscreen] = useState(false);
   const sessionArtifacts = useChatStore(
-    (state) => state.currentSession().mask?.enableArtifacts !== false,
+    (state) =>
+      state.sessions[state.currentSessionIndex]?.mask?.enableArtifacts !== false,
   );
 
   const renderArtifacts = useDebouncedCallback(() => {
@@ -148,7 +156,8 @@ export function PreCode(props: { children: any }) {
 
 function CustomCode(props: { children: any; className?: string }) {
   const sessionCodeFold = useChatStore(
-    (state) => state.currentSession().mask?.enableCodeFold !== false,
+    (state) =>
+      state.sessions[state.currentSessionIndex]?.mask?.enableCodeFold !== false,
   );
   const configEnableCodeFold = useAppConfig((state) => state.enableCodeFold);
   const enableCodeFold = sessionCodeFold && configEnableCodeFold;
@@ -158,11 +167,16 @@ function CustomCode(props: { children: any; className?: string }) {
   const [showToggle, setShowToggle] = useState(false);
 
   useEffect(() => {
-    if (ref.current) {
-      const codeHeight = ref.current.scrollHeight;
+    const element = ref.current;
+    if (!element) return;
+
+    const frame = requestAnimationFrame(() => {
+      const codeHeight = element.scrollHeight;
       setShowToggle(codeHeight > 400);
-      ref.current.scrollTop = ref.current.scrollHeight;
-    }
+      element.scrollTop = element.scrollHeight;
+    });
+
+    return () => cancelAnimationFrame(frame);
   }, [props.children]);
 
   const toggleCollapsed = () => {
@@ -283,9 +297,10 @@ const MARKDOWN_COMPONENTS: React.ComponentProps<typeof ReactMarkdown>["component
   };
 
 function MarkDownContentBase(props: { content: string }) {
+  const content = useDeferredValue(props.content);
   const escapedContent = useMemo(() => {
-    return tryWrapHtmlCode(escapeBrackets(props.content));
-  }, [props.content]);
+    return tryWrapHtmlCode(escapeBrackets(content));
+  }, [content]);
 
   return (
     <ReactMarkdown

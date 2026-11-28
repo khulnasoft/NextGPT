@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import Locale from "@/i18n/locales";
 
@@ -13,13 +13,15 @@ interface Commands {
 
 export function useCommand(commands: Commands = {}) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const commandsRef = useRef(commands);
+  commandsRef.current = commands;
 
   useEffect(() => {
     let shouldUpdate = false;
     searchParams.forEach((param, name) => {
       const commandName = name as keyof Commands;
-      if (typeof commands[commandName] === "function") {
-        commands[commandName]!(param);
+      if (typeof commandsRef.current[commandName] === "function") {
+        commandsRef.current[commandName]!(param);
         searchParams.delete(name);
         shouldUpdate = true;
       }
@@ -29,7 +31,7 @@ export function useCommand(commands: Commands = {}) {
       setSearchParams(searchParams);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, commands]);
+  }, [searchParams]);
 }
 
 interface ChatCommands {

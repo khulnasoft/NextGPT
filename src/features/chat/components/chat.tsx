@@ -1,4 +1,5 @@
 import { useDebouncedCallback } from "use-debounce";
+import { useShallow } from "zustand/react/shallow";
 import React, {
   Fragment,
   memo,
@@ -283,8 +284,7 @@ function PromptToast(props: {
 }
 
 function useSubmitHandler() {
-  const config = useAppConfig();
-  const submitKey = config.submitKey;
+  const submitKey = useAppConfig((state) => state.submitKey);
   const isComposing = useRef(false);
 
   useEffect(() => {
@@ -311,11 +311,11 @@ function useSubmitHandler() {
     if (e.key === "Enter" && (e.nativeEvent.isComposing || isComposing.current))
       return false;
     return (
-      (config.submitKey === SubmitKey.AltEnter && e.altKey) ||
-      (config.submitKey === SubmitKey.CtrlEnter && e.ctrlKey) ||
-      (config.submitKey === SubmitKey.ShiftEnter && e.shiftKey) ||
-      (config.submitKey === SubmitKey.MetaEnter && e.metaKey) ||
-      (config.submitKey === SubmitKey.Enter &&
+      (submitKey === SubmitKey.AltEnter && e.altKey) ||
+      (submitKey === SubmitKey.CtrlEnter && e.ctrlKey) ||
+      (submitKey === SubmitKey.ShiftEnter && e.shiftKey) ||
+      (submitKey === SubmitKey.MetaEnter && e.metaKey) ||
+      (submitKey === SubmitKey.Enter &&
         !e.altKey &&
         !e.ctrlKey &&
         !e.shiftKey &&
@@ -526,21 +526,26 @@ export function ChatActions(props: {
   setUserInput: (input: string) => void;
   setShowChatSidePanel: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
-  const config = useAppConfig();
+  const theme = useAppConfig((state) => state.theme);
+  const updateConfig = useAppConfig((state) => state.update);
+  const realtimeEnabled = useAppConfig((state) => state.realtimeConfig.enable);
   const navigate = useNavigate();
-  const chatStore = useChatStore();
+  const updateTargetSession = useChatStore(
+    (state) => state.updateTargetSession,
+  );
+  const session = useChatStore(
+    (state) => state.sessions[state.currentSessionIndex],
+  );
   const pluginStore = usePluginStore();
-  const session = chatStore.currentSession();
 
   // switch themes
-  const theme = config.theme;
 
   function nextTheme() {
     const themes = [Theme.Auto, Theme.Light, Theme.Dark];
     const themeIndex = themes.indexOf(theme);
     const nextIndex = (themeIndex + 1) % themes.length;
     const nextTheme = themes[nextIndex];
-    config.update((config) => (config.theme = nextTheme));
+    updateConfig((config) => (config.theme = nextTheme));
   }
 
   // stop all responses
@@ -548,9 +553,15 @@ export function ChatActions(props: {
   const stopAll = () => ChatControllerPool.stopAll();
 
   // switch model
-  const currentModel = session.mask.modelConfig.model;
-  const currentProviderName =
-    session.mask.modelConfig?.providerName || ServiceProvider.OpenAI;
+  const currentModel = useChatStore(
+    (state) =>
+      state.sessions[state.currentSessionIndex]?.mask.modelConfig.model,
+  );
+  const currentProviderName = useChatStore(
+    (state) =>
+      state.sessions[state.currentSessionIndex]?.mask.modelConfig
+        ?.providerName || ServiceProvider.OpenAI,
+  );
   const allModels = useAllModels();
   const models = useMemo(() => {
     const filteredModels = allModels.filter((m) => m.available);
@@ -584,10 +595,21 @@ export function ChatActions(props: {
   const modelSizes = getModelSizes(currentModel);
   const dalle3Qualitys: DalleQuality[] = ["standard", "hd"];
   const dalle3Styles: DalleStyle[] = ["vivid", "natural"];
-  const currentSize =
-    session.mask.modelConfig?.size ?? ("1024x1024" as ModelSize);
-  const currentQuality = session.mask.modelConfig?.quality ?? "standard";
-  const currentStyle = session.mask.modelConfig?.style ?? "vivid";
+  const currentSize = useChatStore(
+    (state) =>
+      state.sessions[state.currentSessionIndex]?.mask.modelConfig.size ??
+      ("1024x1024" as ModelSize),
+  );
+  const currentQuality = useChatStore(
+    (state) =>
+      state.sessions[state.currentSessionIndex]?.mask.modelConfig.quality ??
+      "standard",
+  );
+  const currentStyle = useChatStore(
+    (state) =>
+      state.sessions[state.currentSessionIndex]?.mask.modelConfig.style ??
+      "vivid",
+  );
 
   const isMobileScreen = useMobileScreen();
 
@@ -605,7 +627,8 @@ export function ChatActions(props: {
     if (isUnavailableModel && models.length > 0) {
       // show next model to default model if exist
       let nextModel = models.find((model) => model.isDefault) || models[0];
-      chatStore.updateTargetSession(session, (session) => {
+      const session = useChatStore.getState().currentSession();
+      updateTargetSession(session, (session) => {
         session.mask.modelConfig.model = nextModel.name;
         session.mask.modelConfig.providerName = nextModel?.provider
           ?.providerName as ServiceProvider;
@@ -616,7 +639,13 @@ export function ChatActions(props: {
           : nextModel.name,
       );
     }
-  }, [chatStore, currentModel, models, session]);
+  }, [
+    props.setAttachImages,
+    props.setUploading,
+    currentModel,
+    models,
+    updateTargetSession,
+  ]);
 
   return (
     <div className={styles["chat-input-actions"]}>
@@ -684,7 +713,7 @@ export function ChatActions(props: {
           text={Locale.Chat.InputActions.Clear}
           icon={<BreakIcon />}
           onClick={() => {
-            chatStore.updateTargetSession(session, (session) => {
+            updateTargetSession(session, (session) => {
               if (session.clearContextIndex === session.messages.length) {
                 session.clearContextIndex = undefined;
               } else {
@@ -716,7 +745,7 @@ export function ChatActions(props: {
             onSelection={(s) => {
               if (s.length === 0) return;
               const [model, providerName] = getModelProvider(s[0]);
-              chatStore.updateTargetSession(session, (session) => {
+              updateTargetSession(session, (session) => {
                 session.mask.modelConfig.model = model as ModelType;
                 session.mask.modelConfig.providerName =
                   providerName as ServiceProvider;
@@ -755,7 +784,7 @@ export function ChatActions(props: {
             onSelection={(s) => {
               if (s.length === 0) return;
               const size = s[0];
-              chatStore.updateTargetSession(session, (session) => {
+              updateTargetSession(session, (session) => {
                 session.mask.modelConfig.size = size;
               });
               showToast(size);
@@ -782,7 +811,7 @@ export function ChatActions(props: {
             onSelection={(q) => {
               if (q.length === 0) return;
               const quality = q[0];
-              chatStore.updateTargetSession(session, (session) => {
+              updateTargetSession(session, (session) => {
                 session.mask.modelConfig.quality = quality;
               });
               showToast(quality);
@@ -809,7 +838,7 @@ export function ChatActions(props: {
             onSelection={(s) => {
               if (s.length === 0) return;
               const style = s[0];
-              chatStore.updateTargetSession(session, (session) => {
+              updateTargetSession(session, (session) => {
                 session.mask.modelConfig.style = style;
               });
               showToast(style);
@@ -833,14 +862,14 @@ export function ChatActions(props: {
         {showPluginSelector && (
           <Selector
             multiple
-            defaultSelectedValue={chatStore.currentSession().mask?.plugin}
+            defaultSelectedValue={session.mask?.plugin}
             items={pluginStore.getAll().map((item) => ({
               title: `${item?.title}@${item?.version}`,
               value: item?.id,
             }))}
             onClose={() => setShowPluginSelector(false)}
             onSelection={(s) => {
-              chatStore.updateTargetSession(session, (session) => {
+              updateTargetSession(session, (session) => {
                 session.mask.plugin = s as string[];
               });
             }}
@@ -857,7 +886,7 @@ export function ChatActions(props: {
         {!isMobileScreen && <MCPAction />}
       </>
       <div className={styles["chat-input-actions-end"]}>
-        {config.realtimeConfig.enable && (
+        {realtimeEnabled && (
           <ChatAction
             onClick={() => props.setShowChatSidePanel(true)}
             text={"Realtime Chat"}
@@ -1165,7 +1194,6 @@ function ChatMessageRowBase(props: {
           )}
           <div className={styles["chat-message-item"]}>
             <Markdown
-              key={message.streaming ? "loading" : "done"}
               content={textContent}
               loading={
                 (message.preview || message.streaming) &&
@@ -1229,11 +1257,25 @@ function ChatMessageRowBase(props: {
 const ChatMessageRow = memo(ChatMessageRowBase);
 
 function ChatView() {
-  const session = useChatStore((state) => state.currentSession());
+  const session = useChatStore(
+    (state) => state.sessions[state.currentSessionIndex],
+  );
   const lastInput = useChatStore((state) => state.lastInput);
   const currentSessionIndex = useChatStore((state) => state.currentSessionIndex);
   const chatStore = useChatStore.getState();
-  const config = useAppConfig();
+  const config = useAppConfig(
+    useShallow((state) => ({
+      fontSize: state.fontSize,
+      fontFamily: state.fontFamily,
+      avatar: state.avatar,
+      sendPreviewBubble: state.sendPreviewBubble,
+      disablePromptHint: state.disablePromptHint,
+      tightBorder: state.tightBorder,
+      modelConfig: state.modelConfig,
+      ttsConfig: state.ttsConfig,
+      update: state.update,
+    })),
+  );
   const fontSize = config.fontSize;
   const fontFamily = config.fontFamily;
 
@@ -1265,11 +1307,11 @@ function ChatView() {
   const [uploading, setUploading] = useState(false);
 
   // prompt hints
-  const promptStore = usePromptStore();
+  const searchPrompts = usePromptStore((state) => state.search);
   const [promptHints, setPromptHints] = useState<RenderPrompt[]>([]);
   const onSearch = useDebouncedCallback(
     (text: string) => {
-      const matchedPrompts = promptStore.search(text);
+      const matchedPrompts = searchPrompts(text);
       setPromptHints(matchedPrompts);
     },
     100,
@@ -1289,7 +1331,6 @@ function ChatView() {
     },
     100,
     {
-      leading: true,
       trailing: true,
     },
   );
@@ -1550,7 +1591,13 @@ function ChatView() {
     });
   }, []);
 
-  const accessStore = useAccessStore();
+  const accessStore = useAccessStore(
+    useShallow((state) => ({
+      isAuthorized: state.isAuthorized(),
+      disableFastLink: state.disableFastLink,
+      update: state.update,
+    })),
+  );
   const [speechStatus, setSpeechStatus] = useState(false);
   const [speechLoading, setSpeechLoading] = useState(false);
 
@@ -1607,7 +1654,7 @@ function ChatView() {
       session.messages.at(0)?.content !== BOT_HELLO.content
     ) {
       const copiedHello = Object.assign({}, BOT_HELLO);
-      if (!accessStore.isAuthorized()) {
+      if (!accessStore.isAuthorized) {
         copiedHello.content = Locale.Error.Unauthorized;
       }
       result.push(copiedHello);
@@ -2267,7 +2314,8 @@ function ChatView() {
 }
 
 export function Chat() {
-  const chatStore = useChatStore();
-  const session = chatStore.currentSession();
-  return <ChatView key={session.id}></ChatView>;
+  const sessionId = useChatStore(
+    (state) => state.sessions[state.currentSessionIndex]?.id,
+  );
+  return <ChatView key={sessionId}></ChatView>;
 }

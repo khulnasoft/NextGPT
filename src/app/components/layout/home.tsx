@@ -83,15 +83,15 @@ const McpMarketPage = dynamic(
 );
 
 export function useSwitchTheme() {
-  const config = useAppConfig();
+  const theme = useAppConfig((state) => state.theme);
 
   useEffect(() => {
     document.body.classList.remove("light");
     document.body.classList.remove("dark");
 
-    if (config.theme === "dark") {
+    if (theme === "dark") {
       document.body.classList.add("dark");
-    } else if (config.theme === "light") {
+    } else if (theme === "light") {
       document.body.classList.add("light");
     }
 
@@ -102,7 +102,7 @@ export function useSwitchTheme() {
       'meta[name="theme-color"][media*="light"]',
     );
 
-    if (config.theme === "auto") {
+    if (theme === "auto") {
       metaDescriptionDark?.setAttribute("content", "#151515");
       metaDescriptionLight?.setAttribute("content", "#fafafa");
     } else {
@@ -110,7 +110,7 @@ export function useSwitchTheme() {
       metaDescriptionDark?.setAttribute("content", themeColor);
       metaDescriptionLight?.setAttribute("content", themeColor);
     }
-  }, [config.theme]);
+  }, [theme]);
 }
 
 function useHtmlLang() {
@@ -158,7 +158,7 @@ export function WindowContent(props: { children: React.ReactNode }) {
 }
 
 function Screen() {
-  const config = useAppConfig();
+  const tightBorder = useAppConfig((state) => state.tightBorder);
   const location = useLocation();
   const isArtifact = location.pathname.includes(Path.Artifacts);
   const isHome = location.pathname === Path.Home;
@@ -168,7 +168,7 @@ function Screen() {
 
   const isMobileScreen = useMobileScreen();
   const shouldTightBorder =
-    getClientConfig()?.isApp || (config.tightBorder && !isMobileScreen);
+    getClientConfig()?.isApp || (tightBorder && !isMobileScreen);
 
   useEffect(() => {
     loadAsyncGoogleFont();
@@ -221,14 +221,15 @@ function Screen() {
 }
 
 export function useLoadData() {
-  const config = useAppConfig();
+  const providerName = useAppConfig((state) => state.modelConfig.providerName);
+  const mergeModels = useAppConfig((state) => state.mergeModels);
 
-  const api: ClientApi = getClientApi(config.modelConfig.providerName);
+  const api: ClientApi = getClientApi(providerName);
 
   useEffect(() => {
     (async () => {
       const models = await api.llm.models();
-      config.mergeModels(models);
+      mergeModels(models);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
