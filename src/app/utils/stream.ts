@@ -4,11 +4,10 @@
 // 2. listen event: `stream-response` multi times to get body
 
 type ResponseEvent = {
-  id: number;
   payload: {
     request_id: number;
     status?: number;
-    chunk?: number[];
+    chunk?: number[] | Uint8Array;
   };
 };
 
@@ -19,90 +18,143 @@ type StreamResponse = {
   headers: Record<string, string>;
 };
 
+function getTauri() {
+  return (window as any).__TAURI__;
+}
+
+async function toBodyBytes(
+  body: RequestInit["body"],
+): Promise<number[]> {
+  if (body == null) return [];
+  if (typeof body === "string") {
+    return Array.from(new TextEncoder().encode(body));
+  }
+  if (body instanceof Uint8Array) {
+    return Array.from(body);
+  }
+  if (body instanceof ArrayBuffer) {
+    return Array.from(new Uint8Array(body));
+  }
+  if (ArrayBuffer.isView(body)) {
+    return Array.from(
+      new Uint8Array(body.buffer, body.byteOffset, body.byteLength),
+    );
+  }
+  if (body instanceof Blob) {
+    return Array.from(new Uint8Array(await body.arrayBuffer()));
+  }
+  if (body instanceof URLSearchParams) {
+    return Array.from(new TextEncoder().encode(body.toString()));
+  }
+  console.warn("[tauri stream] unsupported body type, sending empty body");
+  return [];
+}
+
 export function fetch(url: string, options?: RequestInit): Promise<Response> {
-  if (window.__TAURI__) {
-    const {
-      signal,
-      method = "GET",
-      headers: _headers = {},
-      body = [],
-    } = options || {};
-    let unlisten: Function | undefined;
-    let setRequestId: Function | undefined;
-    const requestIdPromise = new Promise((resolve) => (setRequestId = resolve));
-    const ts = new TransformStream();
-    const writer = ts.writable.getWriter();
+  const tauri = getTauri();
+  if (!tauri) {
+    return window.fetch(url, options);
+  }
 
-    let closed = false;
-    const close = () => {
-      if (closed) return;
-      closed = true;
-      unlisten && unlisten();
-      writer.ready.then(() => {
-        writer.close().catch((e) => console.error(e));
-      });
-    };
+  const {
+    signal,
+    method = "GET",
+    headers: _headers = {},
+    body,
+  } = options || {};
 
-    if (signal) {
-      signal.addEventListener("abort", () => close());
+  if (signal?.aborted) {
+    return Promise.reject(new DOMException("Aborted", "AbortError"));
+  }
+
+  let unlisten: (() => void) | undefined;
+  let requestId = -1;
+  const ts = new TransformStream<Uint8Array>();
+  const writer = ts.writable.getWriter();
+  let closed = false;
+
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    if (unlisten) {
+      unlisten();
+      unlisten = undefined;
     }
-    // @ts-ignore 2. listen response multi times, and write to Response.body
-    window.__TAURI__.event
-      .listen("stream-response", (e: ResponseEvent) =>
-        requestIdPromise.then((request_id) => {
-          const { request_id: rid, chunk, status } = e?.payload || {};
-          if (request_id != rid) {
-            return;
-          }
-          if (chunk) {
-            writer.ready.then(() => {
-              writer.write(new Uint8Array(chunk));
-            });
-          } else if (status === 0) {
-            // end of body
-            close();
-          }
-        }),
-      )
-      .then((u: Function) => (unlisten = u));
+    writer.ready
+      .then(() => writer.close())
+      .catch(() => undefined);
+  };
 
-    const headers: Record<string, string> = {
-      Accept: "application/json, text/plain, */*",
-      "Accept-Language": "en-US,en;q=0.9,zh-CN;q=0.8,zh;q=0.7",
-      "User-Agent": navigator.userAgent,
-    };
-    for (const item of new Headers(_headers || {})) {
-      headers[item[0]] = item[1];
-    }
-    return window.__TAURI__
-      .invoke("stream_fetch", {
+  const onAbort = () => close();
+  if (signal) {
+    signal.addEventListener("abort", onAbort, { once: true });
+  }
+
+  const listenPromise = tauri.event
+    .listen("stream-response", (e: ResponseEvent) => {
+      const { request_id: rid, chunk, status } = e?.payload || {};
+      if (requestId < 0 || request_id_mismatch(rid, requestId)) {
+        return;
+      }
+      if (chunk) {
+        const bytes =
+          chunk instanceof Uint8Array ? chunk : new Uint8Array(chunk);
+        writer.ready
+          .then(() => writer.write(bytes))
+          .catch(() => undefined);
+      } else if (status === 0) {
+        close();
+      }
+    })
+    .then((u: () => void) => {
+      unlisten = u;
+      if (closed) {
+        u();
+        unlisten = undefined;
+      }
+    });
+
+  const headers: Record<string, string> = {
+    Accept: "application/json, text/plain, */*",
+    "Accept-Language": "en-US,en;q=0.9,zh-CN;q=0.8,zh;q=0.7",
+    "User-Agent": navigator.userAgent,
+  };
+  for (const [key, value] of new Headers(_headers || {})) {
+    headers[key] = value;
+  }
+
+  return toBodyBytes(body)
+    .then((bodyBytes) =>
+      tauri.invoke("stream_fetch", {
         method: method.toUpperCase(),
         url,
         headers,
-        // TODO FormData
-        body:
-          typeof body === "string"
-            ? Array.from(new TextEncoder().encode(body))
-            : [],
-      })
-      .then((res: StreamResponse) => {
-        const { request_id, status, status_text: statusText, headers } = res;
-        setRequestId?.(request_id);
-        const response = new Response(ts.readable, {
-          status,
-          statusText,
-          headers,
-        });
-        if (status >= 300) {
-          setTimeout(close, 100);
-        }
-        return response;
-      })
-      .catch((e) => {
-        console.error("stream error", e);
-        // throw e;
-        return new Response("", { status: 599 });
+        body: bodyBytes,
+      }),
+    )
+    .then(async (res: StreamResponse) => {
+      requestId = res.request_id;
+      await listenPromise;
+      const response = new Response(ts.readable, {
+        status: res.status,
+        statusText: res.status_text,
+        headers: res.headers,
       });
-  }
-  return window.fetch(url, options);
+      if (res.status >= 300) {
+        setTimeout(close, 100);
+      }
+      return response;
+    })
+    .catch((e) => {
+      console.error("[tauri stream] error", e);
+      close();
+      return new Response("", {
+        status: 599,
+        statusText: "Tauri Stream Error",
+      });
+    });
+}
+
+function request_id_mismatch(rid: number, requestId: number) {
+  return rid !== requestId;
 }
