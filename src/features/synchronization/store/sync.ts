@@ -39,16 +39,36 @@ const DEFAULT_SYNC_STATE = {
     apiKey: "",
   },
 
+  vercelKv: {
+    namespace: STORAGE_KEY,
+    accessKey: "",
+  },
+
+  vercelBlob: {
+    namespace: STORAGE_KEY,
+    accessKey: "",
+  },
+
   lastSyncTime: 0,
   lastProvider: "",
+};
+
+const REQUIRED_CONFIG_FIELDS: Record<ProviderType, string[]> = {
+  [ProviderType.WebDAV]: ["endpoint", "username", "password"],
+  [ProviderType.UpStash]: ["endpoint", "username", "apiKey"],
+  [ProviderType.VercelKv]: ["namespace"],
+  [ProviderType.VercelBlob]: ["namespace"],
 };
 
 export const useSyncStore = createPersistStore(
   DEFAULT_SYNC_STATE,
   (set, get) => ({
     cloudSync() {
-      const config = get()[get().provider];
-      return Object.values(config).every((c) => c.toString().length > 0);
+      const provider = get().provider;
+      const config = get()[provider] as unknown as Record<string, unknown>;
+      return REQUIRED_CONFIG_FIELDS[provider].every(
+        (field) => !!config[field] && String(config[field]).length > 0,
+      );
     },
 
     markSyncTime() {
@@ -91,20 +111,24 @@ export const useSyncStore = createPersistStore(
     async sync() {
       const localState = getLocalAppState();
       const provider = get().provider;
-      const config = get()[provider];
+      const config = get()[provider] as {
+        username?: string;
+        namespace?: string;
+      };
+      const key = config.username || config.namespace || STORAGE_KEY;
       const client = this.getClient();
 
       try {
-        const remoteState = await client.get(config.username);
+        const remoteState = await client.get(key);
         if (!remoteState || remoteState === "") {
-          await client.set(config.username, JSON.stringify(localState));
+          await client.set(key, JSON.stringify(localState));
           console.log(
             "[Sync] Remote state is empty, using local state instead.",
           );
           return;
         } else {
           const parsedRemoteState = JSON.parse(
-            await client.get(config.username),
+            await client.get(key),
           ) as AppState;
           mergeAppState(localState, parsedRemoteState);
           setLocalAppState(localState);
@@ -114,7 +138,7 @@ export const useSyncStore = createPersistStore(
         throw e;
       }
 
-      await client.set(config.username, JSON.stringify(localState));
+      await client.set(key, JSON.stringify(localState));
 
       this.markSyncTime();
     },
@@ -126,10 +150,15 @@ export const useSyncStore = createPersistStore(
   }),
   {
     name: StoreKey.Sync,
-    version: 1.2,
+    version: 1.3,
 
     migrate(persistedState, version) {
       const newState = persistedState as typeof DEFAULT_SYNC_STATE;
+
+      if (version < 1.3) {
+        newState.vercelKv = { namespace: STORAGE_KEY, accessKey: "" };
+        newState.vercelBlob = { namespace: STORAGE_KEY, accessKey: "" };
+      }
 
       if (version < 1.1) {
         newState.upstash.username = STORAGE_KEY;

@@ -258,6 +258,14 @@ const en: LocaleType = {
           UserName: "Backup Name",
           Password: "UpStash Redis REST Token",
         },
+
+        Vercel: {
+          Namespace: "Backup Name",
+          NamespaceSubTitle: "Name used to identify this backup in the store",
+          AccessKey: "Access Key",
+          AccessKeySubTitle:
+            "Only required when VERCEL_STORAGE_ACCESS_KEY is set on the server",
+        },
       },
 
       LocalState: "Local Data",

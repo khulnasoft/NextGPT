@@ -3,7 +3,7 @@ IMAGE_NAME ?= nextgpt
 IMAGE_TAG ?= latest
 DOCKER_IMAGE ?= $(if $(REGISTRY),$(REGISTRY)/,)$(IMAGE_NAME):$(IMAGE_TAG)
 
-.PHONY: help install bootstrap dev build start lint test test-ci mask app-dev app-build prompts proxy-dev clean docker-build docker-push docker-build-push
+.PHONY: help install bootstrap dev build start lint test test-ci mask app-dev app-build prompts proxy-dev vercel-storage-kv vercel-storage-blob clean docker-build docker-push docker-build-push
 
 .PHONY: help
 help: ## Show this help message
@@ -63,6 +63,14 @@ prompts: ## Fetch prompt translations
 .PHONY: proxy-dev
 proxy-dev: ## Start dev behind proxy (PROXY_URL or proxychains)
 	pnpm proxy-dev
+
+.PHONY: vercel-storage-kv
+vercel-storage-kv: ## Provision Vercel Marketplace Redis (KV) for chat-log sync
+	bash scripts/vercel-storage.sh kv
+
+.PHONY: vercel-storage-blob
+vercel-storage-blob: ## Provision a private Vercel Blob store for chat-log sync
+	bash scripts/vercel-storage.sh blob
 
 .PHONY: clean
 clean: ## Remove build artifacts and node_modules

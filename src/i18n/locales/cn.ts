@@ -254,6 +254,13 @@ const cn = {
           UserName: "备份名称",
           Password: "UpStash Redis REST Token",
         },
+
+        Vercel: {
+          Namespace: "备份名称",
+          NamespaceSubTitle: "同一存储中不同备份的名称",
+          AccessKey: "访问密钥",
+          AccessKeySubTitle: "仅在服务端设置了 VERCEL_STORAGE_ACCESS_KEY 时需要",
+        },
       },
 
       LocalState: "本地数据",

@@ -17,6 +17,16 @@ declare global {
       BUILD_MODE?: "standalone" | "export";
       BUILD_APP?: string; // is building desktop app
 
+      // vercel storage
+      VERCEL_STORAGE_ACCESS_KEY?: string;
+      UPSTASH_REDIS_REST_URL?: string;
+      UPSTASH_REDIS_REST_TOKEN?: string;
+      KV_REST_API_URL?: string;
+      KV_REST_API_TOKEN?: string;
+      BLOB_READ_WRITE_TOKEN?: string;
+      BLOB_STORE_ID?: string;
+      VERCEL_OIDC_TOKEN?: string;
+
       HIDE_USER_API_KEY?: string; // disable user's api key input
       DISABLE_GPT4?: string; // allow user to use gpt-4 or not
       ENABLE_BALANCE_QUERY?: string; // allow user to query balance or not
@@ -180,6 +190,16 @@ export const getServerSideConfig = () => {
     process.env.WHITE_WEBDAV_ENDPOINTS ?? ""
   ).split(",");
 
+  const vercelKvConfigured = !!(
+    (process.env.UPSTASH_REDIS_REST_URL &&
+      process.env.UPSTASH_REDIS_REST_TOKEN) ||
+    (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN)
+  );
+  const vercelBlobConfigured = !!(
+    process.env.BLOB_READ_WRITE_TOKEN ||
+    (process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN)
+  );
+
   return {
     baseUrl: process.env.BASE_URL,
     apiKey: getApiKey(process.env.OPENAI_API_KEY),
@@ -273,6 +293,9 @@ export const getServerSideConfig = () => {
     defaultModel,
     visionModels,
     allowedWebDavEndpoints,
+    vercelStorageAccessKey: process.env.VERCEL_STORAGE_ACCESS_KEY,
+    vercelKvConfigured,
+    vercelBlobConfigured,
     enableMcp: process.env.ENABLE_MCP === "true",
   };
 };

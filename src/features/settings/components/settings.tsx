@@ -481,6 +481,58 @@ function SyncConfigModal(props: { onClose?: () => void }) {
             </ListItem>
           </List>
         )}
+
+        {(syncStore.provider === ProviderType.VercelKv ||
+          syncStore.provider === ProviderType.VercelBlob) && (
+          <List>
+            <ListItem
+              title={Locale.Settings.Sync.Config.Vercel.Namespace}
+              subTitle={Locale.Settings.Sync.Config.Vercel.NamespaceSubTitle}
+            >
+              <input
+                type="text"
+                value={
+                  syncStore.provider === ProviderType.VercelKv
+                    ? syncStore.vercelKv.namespace
+                    : syncStore.vercelBlob.namespace
+                }
+                onChange={(e) => {
+                  const value = e.currentTarget.value;
+                  syncStore.update((config) => {
+                    if (config.provider === ProviderType.VercelKv) {
+                      config.vercelKv.namespace = value;
+                    } else {
+                      config.vercelBlob.namespace = value;
+                    }
+                  });
+                }}
+              ></input>
+            </ListItem>
+
+            <ListItem
+              title={Locale.Settings.Sync.Config.Vercel.AccessKey}
+              subTitle={Locale.Settings.Sync.Config.Vercel.AccessKeySubTitle}
+            >
+              <PasswordInput
+                value={
+                  syncStore.provider === ProviderType.VercelKv
+                    ? syncStore.vercelKv.accessKey
+                    : syncStore.vercelBlob.accessKey
+                }
+                onChange={(e) => {
+                  const value = e.currentTarget.value;
+                  syncStore.update((config) => {
+                    if (config.provider === ProviderType.VercelKv) {
+                      config.vercelKv.accessKey = value;
+                    } else {
+                      config.vercelBlob.accessKey = value;
+                    }
+                  });
+                }}
+              ></PasswordInput>
+            </ListItem>
+          </List>
+        )}
       </Modal>
     </div>
   );

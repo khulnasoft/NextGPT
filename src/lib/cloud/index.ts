@@ -1,14 +1,20 @@
 import { createWebDavClient } from "./webdav";
 import { createUpstashClient } from "./upstash";
+import { createVercelKvClient } from "./vercel-kv";
+import { createVercelBlobClient } from "./vercel-blob";
 
 export enum ProviderType {
   WebDAV = "webdav",
   UpStash = "upstash",
+  VercelKv = "vercelKv",
+  VercelBlob = "vercelBlob",
 }
 
 export const SyncClients = {
   [ProviderType.UpStash]: createUpstashClient,
   [ProviderType.WebDAV]: createWebDavClient,
+  [ProviderType.VercelKv]: createVercelKvClient,
+  [ProviderType.VercelBlob]: createVercelBlobClient,
 } as const;
 
 type SyncClientConfig = {
