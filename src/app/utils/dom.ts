@@ -108,23 +108,21 @@ export function isIOS() {
 }
 
 export function useWindowSize() {
-  const [size, setSize] = useState({
-    width: window.innerWidth,
-    height: window.innerHeight,
-  });
+  const [size, setSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
-    const onResize = () => {
+    const updateSize = () => {
       setSize({
         width: window.innerWidth,
         height: window.innerHeight,
       });
     };
 
-    window.addEventListener("resize", onResize);
+    updateSize();
+    window.addEventListener("resize", updateSize);
 
     return () => {
-      window.removeEventListener("resize", onResize);
+      window.removeEventListener("resize", updateSize);
     };
   }, []);
 
