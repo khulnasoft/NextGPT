@@ -38,6 +38,7 @@ import {
   SubmitKey,
   useChatStore,
   Theme,
+  ColorTheme,
   useUpdateStore,
   useAccessStore,
   useAppConfig,
@@ -1668,6 +1669,28 @@ export function Settings() {
               {Object.values(Theme).map((v) => (
                 <option value={v} key={v}>
                   {v}
+                </option>
+              ))}
+            </Select>
+          </ListItem>
+
+          <ListItem
+            title={Locale.Settings.ColorTheme.Title}
+            subTitle={Locale.Settings.ColorTheme.SubTitle}
+          >
+            <Select
+              aria-label={Locale.Settings.ColorTheme.Title}
+              value={config.colorTheme}
+              onChange={(e) => {
+                updateConfig(
+                  (config) =>
+                    (config.colorTheme = e.target.value as ColorTheme),
+                );
+              }}
+            >
+              {Object.values(ColorTheme).map((v) => (
+                <option value={v} key={v}>
+                  {Locale.Settings.ColorTheme.Names[v]}
                 </option>
               ))}
             </Select>

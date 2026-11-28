@@ -20,24 +20,19 @@
 
   .hljs,
   pre {
-    background: #1a1b26;
-    color: #cbd2ea;
+    background: var(--color-canvas-subtle, #161b22);
+    color: var(--color-fg-default, #e6edf3);
   }
 
-  /*!
-  Theme: Tokyo-night-Dark
-  origin: https://github.com/enkia/tokyo-night-vscode-theme
-  Description: Original highlight.js style
-  Author: (c) Henri Vandersleyen <hvandersleyen@gmail.com>
-  License: see project LICENSE
-  Touched: 2022
-*/
   .hljs-comment,
   .hljs-meta {
-    color: #565f89;
+    color: var(--color-prettylights-syntax-comment, #8b949e);
   }
 
-  .hljs-deletion,
+  .hljs-deletion {
+    color: var(--color-prettylights-syntax-markup-deleted-text, #ffa198);
+  }
+
   .hljs-doctag,
   .hljs-regexp,
   .hljs-selector-attr,
@@ -45,9 +40,13 @@
   .hljs-selector-id,
   .hljs-selector-pseudo,
   .hljs-tag,
-  .hljs-template-tag,
-  .hljs-variable.language_ {
-    color: #f7768e;
+  .hljs-template-tag {
+    color: var(--color-prettylights-syntax-entity-tag, #7ee787);
+  }
+
+  .hljs-variable.language_,
+  .hljs-variable {
+    color: var(--color-prettylights-syntax-variable, #ffa657);
   }
 
   .hljs-link,
@@ -56,13 +55,9 @@
   .hljs-params,
   .hljs-template-variable,
   .hljs-type,
-  .hljs-variable {
-    color: #ff9e64;
-  }
-
   .hljs-attribute,
   .hljs-built_in {
-    color: #e0af68;
+    color: var(--color-prettylights-syntax-constant, #79c0ff);
   }
 
   .hljs-keyword,
@@ -72,11 +67,11 @@
   .hljs-title.class_,
   .hljs-title.class_.inherited__,
   .hljs-title.function_ {
-    color: #7dcfff;
+    color: var(--color-prettylights-syntax-entity, #d2a8ff);
   }
 
   .hljs-selector-tag {
-    color: #73daca;
+    color: var(--color-prettylights-syntax-entity-tag, #7ee787);
   }
 
   .hljs-addition,
@@ -84,13 +79,13 @@
   .hljs-quote,
   .hljs-string,
   .hljs-symbol {
-    color: #9ece6a;
+    color: var(--color-prettylights-syntax-string, #a5d6ff);
   }
 
   .hljs-code,
   .hljs-formula,
   .hljs-section {
-    color: #7aa2f7;
+    color: var(--color-prettylights-syntax-markup-heading, #79c0ff);
   }
 
   .hljs-attr,
@@ -98,11 +93,11 @@
   .hljs-keyword,
   .hljs-name,
   .hljs-operator {
-    color: #bb9af7;
+    color: var(--color-prettylights-syntax-keyword, #ff7b72);
   }
 
   .hljs-punctuation {
-    color: #c0caf5;
+    color: var(--color-fg-default, #e6edf3);
   }
 
   .hljs-emphasis {

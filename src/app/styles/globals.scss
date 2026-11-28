@@ -1,6 +1,15 @@
 @import "./animation.scss";
 @import "./window.scss";
 
+@mixin accent($primary, $second, $primary-dark: $primary) {
+  --primary: #{$primary};
+  --second: #{$second};
+  --primary-dark: #{$primary-dark};
+  --primary-10: #{rgba($primary, 0.1)};
+  --color-accent-fg: var(--primary);
+  --color-accent-emphasis: var(--primary);
+}
+
 @mixin light {
   --theme: light;
 
@@ -10,9 +19,18 @@
   --gray: rgb(250, 250, 250);
   --primary: rgb(29, 147, 171);
   --second: rgb(231, 248, 255);
+  --primary-dark: rgb(20, 120, 140);
+  --primary-10: rgba(29, 147, 171, 0.1);
   --hover-color: #f3f3f3;
   --bar-color: rgba(0, 0, 0, 0.1);
   --theme-color: var(--gray);
+  --gray-50: rgb(249, 250, 251);
+  --gray-100: rgb(243, 244, 246);
+  --gray-200: rgb(229, 231, 235);
+  --gray-300: rgb(209, 213, 219);
+  --gray-500: rgb(107, 114, 128);
+  --black-50: rgba(0, 0, 0, 0.5);
+  --danger: rgb(207, 34, 46);
 
   /* shadow */
   --shadow: 50px 50px 100px 10px rgb(0, 0, 0, 0.1);
@@ -26,18 +44,27 @@
   --theme: dark;
 
   /* color */
-  --white: rgb(30, 30, 30);
-  --black: rgb(187, 187, 187);
-  --gray: rgb(21, 21, 21);
-  --primary: rgb(29, 147, 171);
-  --second: rgb(27 38 42);
-  --hover-color: #323232;
+  --white: rgb(22, 27, 34);
+  --black: rgb(230, 237, 243);
+  --gray: rgb(13, 17, 23);
+  --primary: rgb(47, 129, 247);
+  --second: rgba(56, 139, 253, 0.15);
+  --primary-dark: rgb(31, 111, 235);
+  --primary-10: rgba(47, 129, 247, 0.1);
+  --hover-color: rgba(110, 118, 129, 0.1);
 
-  --bar-color: rgba(255, 255, 255, 0.1);
+  --bar-color: rgba(139, 148, 158, 0.2);
 
-  --border-in-light: 1px solid rgba(255, 255, 255, 0.192);
+  --border-in-light: 1px solid rgb(48, 54, 61);
 
   --theme-color: var(--gray);
+  --gray-50: rgb(13, 17, 23);
+  --gray-100: rgb(22, 27, 34);
+  --gray-200: rgb(33, 38, 45);
+  --gray-300: rgb(48, 54, 61);
+  --gray-500: rgb(110, 118, 129);
+  --black-50: rgba(230, 237, 243, 0.5);
+  --danger: rgb(248, 81, 73);
 
   div:not(.no-dark) > svg {
     filter: invert(0.5);
@@ -50,6 +77,70 @@
 
 .dark {
   @include dark;
+}
+
+@mixin theme-default-light {
+  @include accent(rgb(29, 147, 171), rgb(231, 248, 255), rgb(20, 120, 140));
+}
+
+@mixin theme-default-dark {
+  @include accent(rgb(47, 129, 247), rgba(56, 139, 253, 0.15), rgb(31, 111, 235));
+}
+
+@mixin theme-ocean-light {
+  @include accent(rgb(2, 132, 199), rgb(224, 242, 254), rgb(3, 105, 161));
+}
+
+@mixin theme-ocean-dark {
+  @include accent(rgb(56, 189, 248), rgb(8, 36, 54), rgb(2, 132, 199));
+}
+
+@mixin theme-forest-light {
+  @include accent(rgb(22, 101, 52), rgb(220, 252, 231), rgb(20, 83, 45));
+}
+
+@mixin theme-forest-dark {
+  @include accent(rgb(74, 222, 128), rgb(10, 43, 28), rgb(34, 197, 94));
+}
+
+@mixin theme-sunset-light {
+  @include accent(rgb(194, 65, 12), rgb(255, 237, 213), rgb(154, 52, 18));
+}
+
+@mixin theme-sunset-dark {
+  @include accent(rgb(251, 146, 60), rgb(54, 26, 15), rgb(234, 88, 12));
+}
+
+body.theme-default {
+  @include theme-default-light;
+}
+
+body.theme-ocean {
+  @include theme-ocean-light;
+}
+
+body.theme-forest {
+  @include theme-forest-light;
+}
+
+body.theme-sunset {
+  @include theme-sunset-light;
+}
+
+body.dark.theme-default {
+  @include theme-default-dark;
+}
+
+body.dark.theme-ocean {
+  @include theme-ocean-dark;
+}
+
+body.dark.theme-forest {
+  @include theme-forest-dark;
+}
+
+body.dark.theme-sunset {
+  @include theme-sunset-dark;
 }
 
 .mask {
@@ -84,6 +175,22 @@
 @media (prefers-color-scheme: dark) {
   :root {
     @include dark;
+  }
+
+  body.theme-default:not(.light) {
+    @include theme-default-dark;
+  }
+
+  body.theme-ocean:not(.light) {
+    @include theme-ocean-dark;
+  }
+
+  body.theme-forest:not(.light) {
+    @include theme-forest-dark;
+  }
+
+  body.theme-sunset:not(.light) {
+    @include theme-sunset-dark;
   }
 }
 

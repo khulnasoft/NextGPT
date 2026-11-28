@@ -18,7 +18,11 @@ export type {
   TTSConfig,
   RealtimeConfig,
 } from "@/features/settings/store/config";
-export { SubmitKey, Theme } from "@/features/settings/store/config";
+export {
+  SubmitKey,
+  Theme,
+  ColorTheme,
+} from "@/features/settings/store/config";
 export {
   DEFAULT_CONFIG,
   TTSConfigValidator,

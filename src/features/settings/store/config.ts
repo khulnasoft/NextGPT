@@ -36,6 +36,13 @@ export enum Theme {
   Light = "light",
 }
 
+export enum ColorTheme {
+  Default = "default",
+  Ocean = "ocean",
+  Forest = "forest",
+  Sunset = "sunset",
+}
+
 const config = getClientConfig();
 
 export const DEFAULT_CONFIG = {
@@ -46,6 +53,7 @@ export const DEFAULT_CONFIG = {
   fontSize: 14,
   fontFamily: "",
   theme: Theme.Auto as Theme,
+  colorTheme: ColorTheme.Default as ColorTheme,
   tightBorder: !!config?.isApp,
   sendPreviewBubble: true,
   enableAutoGenerateTitle: true,
@@ -195,7 +203,7 @@ export const useAppConfig = createPersistStore(
   }),
   {
     name: StoreKey.Config,
-    version: 4.1,
+    version: 4.2,
 
     merge(persistedState, currentState) {
       const state = persistedState as ChatConfig | undefined;
@@ -253,6 +261,10 @@ export const useAppConfig = createPersistStore(
           DEFAULT_CONFIG.modelConfig.compressModel;
         state.modelConfig.compressProviderName =
           DEFAULT_CONFIG.modelConfig.compressProviderName;
+      }
+
+      if (version < 4.2) {
+        state.colorTheme = DEFAULT_CONFIG.colorTheme;
       }
 
       return state as any;

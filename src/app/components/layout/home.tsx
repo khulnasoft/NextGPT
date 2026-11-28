@@ -23,7 +23,10 @@ import {
   useLocation,
 } from "react-router-dom";
 import { SideBar } from "./sidebar";
-import { useAppConfig } from "@/features/settings/store/config";
+import {
+  ColorTheme,
+  useAppConfig,
+} from "@/features/settings/store/config";
 import { AuthPage } from "@/features/authentication/components/auth";
 import { getClientConfig } from "@/config/client";
 import { type ClientApi, getClientApi } from "../../client/api";
@@ -84,16 +87,21 @@ const McpMarketPage = dynamic(
 
 export function useSwitchTheme() {
   const theme = useAppConfig((state) => state.theme);
+  const colorTheme = useAppConfig((state) => state.colorTheme);
 
   useEffect(() => {
-    document.body.classList.remove("light");
-    document.body.classList.remove("dark");
+    document.body.classList.remove("light", "dark");
+    document.body.classList.remove(
+      ...Object.values(ColorTheme).map((value) => `theme-${value}`),
+    );
 
     if (theme === "dark") {
       document.body.classList.add("dark");
     } else if (theme === "light") {
       document.body.classList.add("light");
     }
+
+    document.body.classList.add(`theme-${colorTheme}`);
 
     const metaDescriptionDark = document.querySelector(
       'meta[name="theme-color"][media*="dark"]',
@@ -103,14 +111,14 @@ export function useSwitchTheme() {
     );
 
     if (theme === "auto") {
-      metaDescriptionDark?.setAttribute("content", "#151515");
+      metaDescriptionDark?.setAttribute("content", "#0d1117");
       metaDescriptionLight?.setAttribute("content", "#fafafa");
     } else {
       const themeColor = getCSSVar("--theme-color");
       metaDescriptionDark?.setAttribute("content", themeColor);
       metaDescriptionLight?.setAttribute("content", themeColor);
     }
-  }, [theme]);
+  }, [theme, colorTheme]);
 }
 
 function useHtmlLang() {

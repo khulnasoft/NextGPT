@@ -213,6 +213,16 @@ const en: LocaleType = {
     },
     SendKey: "Send Key",
     Theme: "Theme",
+    ColorTheme: {
+      Title: "Color Theme",
+      SubTitle: "Accent colors used across the interface",
+      Names: {
+        default: "Default",
+        ocean: "Ocean",
+        forest: "Forest",
+        sunset: "Sunset",
+      },
+    },
     TightBorder: "Tight Border",
     SendPreviewBubble: {
       Title: "Send Preview Bubble",

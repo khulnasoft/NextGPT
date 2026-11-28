@@ -210,6 +210,16 @@ const cn = {
     },
     SendKey: "发送键",
     Theme: "主题",
+    ColorTheme: {
+      Title: "配色主题",
+      SubTitle: "界面使用的强调色",
+      Names: {
+        default: "默认",
+        ocean: "海洋",
+        forest: "森林",
+        sunset: "落日",
+      } as Record<string, string>,
+    },
     TightBorder: "无边框模式",
     SendPreviewBubble: {
       Title: "预览气泡",
