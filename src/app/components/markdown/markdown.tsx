@@ -6,14 +6,14 @@ import RehypeKatex from "rehype-katex";
 import RemarkGfm from "remark-gfm";
 import RehypeHighlight from "rehype-highlight";
 import { useRef, useState, RefObject, useEffect, useMemo } from "react";
+import dynamic from "next/dynamic";
 import { copyToClipboard, useWindowSize } from "../../utils";
-import mermaid from "mermaid";
 import Locale from "@/i18n/locales";
 import LoadingIcon from "../../icons/three-dots.svg";
 import ReloadButtonIcon from "../../icons/reload.svg";
 import React from "react";
 import { useDebouncedCallback } from "use-debounce";
-import { showImageModal, FullScreen } from "@/components/ui/ui-lib";
+import { FullScreen } from "@/components/ui/ui-lib";
 import {
   ArtifactsShareButton,
   HTMLPreview,
@@ -25,51 +25,12 @@ import { IconButton } from "@/components/ui/button";
 import { useAppConfig } from "@/features/settings/store/config";
 import clsx from "clsx";
 
-export function Mermaid(props: { code: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [hasError, setHasError] = useState(false);
+const Mermaid = dynamic(
+  () => import("./mermaid").then((module) => module.Mermaid),
+  { ssr: false },
+);
 
-  useEffect(() => {
-    if (props.code && ref.current) {
-      mermaid
-        .run({
-          nodes: [ref.current],
-          suppressErrors: true,
-        })
-        .catch((e) => {
-          setHasError(true);
-          console.error("[Mermaid] ", e.message);
-        });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.code]);
-
-  function viewSvgInNewWindow() {
-    const svg = ref.current?.querySelector("svg");
-    if (!svg) return;
-    const text = new XMLSerializer().serializeToString(svg);
-    const blob = new Blob([text], { type: "image/svg+xml" });
-    showImageModal(URL.createObjectURL(blob));
-  }
-
-  if (hasError) {
-    return null;
-  }
-
-  return (
-    <div
-      className={clsx("no-dark", "mermaid")}
-      style={{
-        cursor: "pointer",
-        overflow: "auto",
-      }}
-      ref={ref}
-      onClick={() => viewSvgInNewWindow()}
-    >
-      {props.code}
-    </div>
-  );
-}
+export { Mermaid };
 
 export function PreCode(props: { children: any }) {
   const ref = useRef<HTMLPreElement>(null);
@@ -77,8 +38,9 @@ export function PreCode(props: { children: any }) {
   const [mermaidCode, setMermaidCode] = useState("");
   const [htmlCode, setHtmlCode] = useState("");
   const { height } = useWindowSize();
-  const chatStore = useChatStore();
-  const session = chatStore.currentSession();
+  const sessionArtifacts = useChatStore(
+    (state) => state.currentSession().mask?.enableArtifacts !== false,
+  );
 
   const renderArtifacts = useDebouncedCallback(() => {
     if (!ref.current) return;
@@ -99,9 +61,8 @@ export function PreCode(props: { children: any }) {
     }
   }, 600);
 
-  const config = useAppConfig();
-  const enableArtifacts =
-    session.mask?.enableArtifacts !== false && config.enableArtifacts;
+  const configEnableArtifacts = useAppConfig((state) => state.enableArtifacts);
+  const enableArtifacts = sessionArtifacts && configEnableArtifacts;
 
   //Wrap the paragraph for plain-text
   useEffect(() => {
@@ -128,7 +89,7 @@ export function PreCode(props: { children: any }) {
       });
       setTimeout(renderArtifacts, 1);
     }
-  }, []);
+  }, [renderArtifacts]);
 
   return (
     <>
@@ -174,11 +135,11 @@ export function PreCode(props: { children: any }) {
 }
 
 function CustomCode(props: { children: any; className?: string }) {
-  const chatStore = useChatStore();
-  const session = chatStore.currentSession();
-  const config = useAppConfig();
-  const enableCodeFold =
-    session.mask?.enableCodeFold !== false && config.enableCodeFold;
+  const sessionCodeFold = useChatStore(
+    (state) => state.currentSession().mask?.enableCodeFold !== false,
+  );
+  const configEnableCodeFold = useAppConfig((state) => state.enableCodeFold);
+  const enableCodeFold = sessionCodeFold && configEnableCodeFold;
 
   const ref = useRef<HTMLPreElement>(null);
   const [collapsed, setCollapsed] = useState(true);
@@ -267,6 +228,48 @@ function tryWrapHtmlCode(text: string) {
     );
 }
 
+const REMARK_PLUGINS: React.ComponentProps<typeof ReactMarkdown>["remarkPlugins"] =
+  [RemarkMath, RemarkGfm, RemarkBreaks];
+
+const REHYPE_PLUGINS: React.ComponentProps<typeof ReactMarkdown>["rehypePlugins"] =
+  [
+    RehypeKatex,
+    [
+      RehypeHighlight,
+      {
+        detect: false,
+        ignoreMissing: true,
+      },
+    ],
+  ];
+
+const MARKDOWN_COMPONENTS: React.ComponentProps<typeof ReactMarkdown>["components"] =
+  {
+    pre: PreCode,
+    code: CustomCode,
+    p: (pProps) => <p {...pProps} dir="auto" />,
+    a: (aProps) => {
+      const href = aProps.href || "";
+      if (/\.(aac|mp3|opus|wav)$/.test(href)) {
+        return (
+          <figure>
+            <audio controls src={href}></audio>
+          </figure>
+        );
+      }
+      if (/\.(3gp|3g2|webm|ogv|mpeg|mp4|avi)$/.test(href)) {
+        return (
+          <video controls width="99.9%">
+            <source src={href} />
+          </video>
+        );
+      }
+      const isInternal = /^\/#/i.test(href);
+      const target = isInternal ? "_self" : aProps.target ?? "_blank";
+      return <a {...aProps} target={target} />;
+    },
+  };
+
 function MarkDownContentBase(props: { content: string }) {
   const escapedContent = useMemo(() => {
     return tryWrapHtmlCode(escapeBrackets(props.content));
@@ -274,42 +277,9 @@ function MarkDownContentBase(props: { content: string }) {
 
   return (
     <ReactMarkdown
-      remarkPlugins={[RemarkMath, RemarkGfm, RemarkBreaks]}
-      rehypePlugins={[
-        RehypeKatex,
-        [
-          RehypeHighlight,
-          {
-            detect: false,
-            ignoreMissing: true,
-          },
-        ],
-      ]}
-      components={{
-        pre: PreCode,
-        code: CustomCode,
-        p: (pProps) => <p {...pProps} dir="auto" />,
-        a: (aProps) => {
-          const href = aProps.href || "";
-          if (/\.(aac|mp3|opus|wav)$/.test(href)) {
-            return (
-              <figure>
-                <audio controls src={href}></audio>
-              </figure>
-            );
-          }
-          if (/\.(3gp|3g2|webm|ogv|mpeg|mp4|avi)$/.test(href)) {
-            return (
-              <video controls width="99.9%">
-                <source src={href} />
-              </video>
-            );
-          }
-          const isInternal = /^\/#/i.test(href);
-          const target = isInternal ? "_self" : aProps.target ?? "_blank";
-          return <a {...aProps} target={target} />;
-        },
-      }}
+      remarkPlugins={REMARK_PLUGINS}
+      rehypePlugins={REHYPE_PLUGINS}
+      components={MARKDOWN_COMPONENTS}
     >
       {escapedContent}
     </ReactMarkdown>
@@ -318,7 +288,7 @@ function MarkDownContentBase(props: { content: string }) {
 
 export const MarkdownContent = React.memo(MarkDownContentBase);
 
-export function Markdown(
+function MarkdownBase(
   props: {
     content: string;
     loading?: boolean;
@@ -350,3 +320,5 @@ export function Markdown(
     </div>
   );
 }
+
+export const Markdown = React.memo(MarkdownBase);

@@ -2,11 +2,11 @@ import { useEffect, useRef, useCallback } from "react";
 import styles from "./voice-print.module.scss";
 
 interface VoicePrintProps {
-  frequencies?: Uint8Array;
+  getFrequencies: () => Uint8Array | undefined;
   isActive?: boolean;
 }
 
-export function VoicePrint({ frequencies, isActive }: VoicePrintProps) {
+export function VoicePrint({ getFrequencies, isActive }: VoicePrintProps) {
   // Canvas引用，用于获取绘图上下文
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // 存储历史频率数据，用于平滑处理
@@ -53,6 +53,8 @@ export function VoicePrint({ frequencies, isActive }: VoicePrintProps) {
      * 4. 绘制上下对称的声纹
      */
     const draw = () => {
+      const frequencies = getFrequencies();
+
       // 清空画布
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -170,7 +172,7 @@ export function VoicePrint({ frequencies, isActive }: VoicePrintProps) {
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [frequencies, isActive, updateHistory]);
+  }, [getFrequencies, isActive, updateHistory]);
 
   return (
     <div className={styles["voice-print"]}>

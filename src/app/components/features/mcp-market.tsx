@@ -79,7 +79,23 @@ export function McpMarketPage() {
 
     const updateStatuses = async () => {
       const statuses = await getClientsStatus(accessCode);
-      setClientStatuses(statuses);
+      setClientStatuses((prev) => {
+        const keys = Object.keys(statuses);
+        const prevKeys = Object.keys(prev);
+        const unchanged =
+          keys.length === prevKeys.length &&
+          keys.every((key) => {
+            const previous = prev[key];
+            const next = statuses[key];
+            return (
+              previous &&
+              next &&
+              previous.status === next.status &&
+              previous.errorMsg === next.errorMsg
+            );
+          });
+        return unchanged ? prev : statuses;
+      });
     };
 
     // 立即执行一次

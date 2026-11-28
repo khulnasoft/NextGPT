@@ -15,23 +15,27 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Path } from "@/constants";
 import { MaskAvatar } from "@/app/components/forms/mask";
 import { Mask } from "@/features/prompts/store/mask";
-import { useRef, useEffect } from "react";
+import { memo, useCallback, useMemo, useRef, useEffect } from "react";
 import { showConfirm } from "@/components/ui/ui-lib";
 import { useMobileScreen } from "@/app/utils";
 import clsx from "clsx";
 
-export function ChatItem(props: {
-  onClick?: () => void;
-  onDelete?: () => void;
+function ChatItemBase(props: {
+  onSelect?: (index: number) => void;
+  onDelete?: (index: number) => void;
   title: string;
   count: number;
-  time: string;
+  lastUpdate: number;
   selected: boolean;
   id: string;
   index: number;
   narrow?: boolean;
   mask: Mask;
 }) {
+  const time = useMemo(
+    () => new Date(props.lastUpdate).toLocaleString(),
+    [props.lastUpdate],
+  );
   const draggableRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (props.selected && draggableRef.current) {
@@ -51,7 +55,7 @@ export function ChatItem(props: {
               props.selected &&
               (currentPath === Path.Chat || currentPath === Path.Home),
           })}
-          onClick={props.onClick}
+          onClick={() => props.onSelect?.(props.index)}
           ref={(ele) => {
             draggableRef.current = ele;
             provided.innerRef(ele);
@@ -81,7 +85,7 @@ export function ChatItem(props: {
                 <div className={styles["chat-item-count"]}>
                   {Locale.ChatItem.ChatItemCount(props.count)}
                 </div>
-                <div className={styles["chat-item-date"]}>{props.time}</div>
+                <div className={styles["chat-item-date"]}>{time}</div>
               </div>
             </>
           )}
@@ -89,7 +93,7 @@ export function ChatItem(props: {
           <div
             className={styles["chat-item-delete"]}
             onClickCapture={(e) => {
-              props.onDelete?.();
+              props.onDelete?.(props.index);
               e.preventDefault();
               e.stopPropagation();
             }}
@@ -102,18 +106,36 @@ export function ChatItem(props: {
   );
 }
 
+export const ChatItem = memo(ChatItemBase);
+
 export function ChatList(props: { narrow?: boolean }) {
-  const [sessions, selectedIndex, selectSession, moveSession] = useChatStore(
-    (state) => [
-      state.sessions,
-      state.currentSessionIndex,
-      state.selectSession,
-      state.moveSession,
-    ],
-  );
-  const chatStore = useChatStore();
+  const sessions = useChatStore((state) => state.sessions);
+  const selectedIndex = useChatStore((state) => state.currentSessionIndex);
+  const selectSession = useChatStore((state) => state.selectSession);
+  const deleteSession = useChatStore((state) => state.deleteSession);
+  const moveSession = useChatStore((state) => state.moveSession);
   const navigate = useNavigate();
   const isMobileScreen = useMobileScreen();
+
+  const onSelect = useCallback(
+    (index: number) => {
+      navigate(Path.Chat);
+      selectSession(index);
+    },
+    [navigate, selectSession],
+  );
+
+  const onDelete = useCallback(
+    async (index: number) => {
+      if (
+        (!props.narrow && !isMobileScreen) ||
+        (await showConfirm(Locale.Home.DeleteChat))
+      ) {
+        deleteSession(index);
+      }
+    },
+    [deleteSession, isMobileScreen, props.narrow],
+  );
 
   const onDragEnd: OnDragEndResponder = (result) => {
     const { destination, source } = result;
@@ -143,24 +165,14 @@ export function ChatList(props: { narrow?: boolean }) {
             {sessions.map((item, i) => (
               <ChatItem
                 title={item.topic}
-                time={new Date(item.lastUpdate).toLocaleString()}
+                lastUpdate={item.lastUpdate}
                 count={item.messages.length}
                 key={item.id}
                 id={item.id}
                 index={i}
                 selected={i === selectedIndex}
-                onClick={() => {
-                  navigate(Path.Chat);
-                  selectSession(i);
-                }}
-                onDelete={async () => {
-                  if (
-                    (!props.narrow && !isMobileScreen) ||
-                    (await showConfirm(Locale.Home.DeleteChat))
-                  ) {
-                    chatStore.deleteSession(i);
-                  }
-                }}
+                onSelect={onSelect}
+                onDelete={onDelete}
                 narrow={props.narrow}
                 mask={item.mask}
               />

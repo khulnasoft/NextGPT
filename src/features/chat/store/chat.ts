@@ -233,6 +233,8 @@ const DEFAULT_CHAT_STATE = {
   lastInput: "",
 };
 
+const STREAM_FLUSH_INTERVAL = 33;
+
 export const useChatStore = createPersistStore(
   DEFAULT_CHAT_STATE,
   (set, _get) => {
@@ -395,6 +397,31 @@ export const useChatStore = createPersistStore(
         return session;
       },
 
+      updateTargetMessage(
+        targetSession: ChatSession,
+        targetMessageId: string,
+        updater: (message: ChatMessage) => ChatMessage,
+      ) {
+        const sessions = get().sessions;
+        const sessionIndex = sessions.findIndex(
+          (session) => session.id === targetSession.id,
+        );
+        if (sessionIndex < 0) return;
+
+        const session = sessions[sessionIndex];
+        const messageIndex = session.messages.findIndex(
+          (message) => message.id === targetMessageId,
+        );
+        if (messageIndex < 0) return;
+
+        const messages = session.messages.slice();
+        messages[messageIndex] = updater(messages[messageIndex]);
+
+        const nextSessions = sessions.slice();
+        nextSessions[sessionIndex] = { ...session, messages };
+        set(() => ({ sessions: nextSessions }));
+      },
+
       onNewMessage(message: ChatMessage, targetSession: ChatSession) {
         get().updateTargetSession(targetSession, (session) => {
           session.messages = session.messages.concat();
@@ -443,6 +470,43 @@ export const useChatStore = createPersistStore(
           model: modelConfig.model,
         });
 
+        let pendingContent: string | undefined;
+        let flushTimer: ReturnType<typeof setTimeout> | null = null;
+
+        const updateStreamingMessage = (patch: Partial<ChatMessage>) => {
+          get().updateTargetMessage(session, botMessage.id, (message) => ({
+            ...message,
+            ...patch,
+          }));
+        };
+
+        const flushContent = (
+          finalContent?: string,
+          patch?: Partial<ChatMessage>,
+        ) => {
+          if (flushTimer !== null) {
+            clearTimeout(flushTimer);
+            flushTimer = null;
+          }
+          const content = finalContent ?? pendingContent;
+          pendingContent = undefined;
+          if (content === undefined && !patch) return;
+          updateStreamingMessage({
+            ...(content === undefined ? {} : { content }),
+            ...(finalContent === undefined && content !== undefined
+              ? { streaming: true }
+              : {}),
+            ...patch,
+          });
+        };
+
+        const scheduleContent = (content: string) => {
+          pendingContent = content;
+          if (flushTimer === null) {
+            flushTimer = setTimeout(flushContent, STREAM_FLUSH_INTERVAL);
+          }
+        };
+
         // get recent messages
         const recentMessages = await get().getMessagesWithMemory();
         const sendMessages = recentMessages.concat(userMessage);
@@ -469,25 +533,27 @@ export const useChatStore = createPersistStore(
             botMessage.streaming = true;
             if (message) {
               botMessage.content = message;
+              scheduleContent(message);
             }
-            get().updateTargetSession(session, (session) => {
-              session.messages = session.messages.concat();
-            });
           },
           async onFinish(message) {
             botMessage.streaming = false;
             if (message) {
               botMessage.content = message;
               botMessage.date = new Date().toLocaleString();
+              flushContent(message, {
+                streaming: false,
+                date: botMessage.date,
+              });
               get().onNewMessage(botMessage, session);
+            } else {
+              flushContent(undefined, { streaming: false });
             }
             ChatControllerPool.remove(session.id, botMessage.id);
           },
           onBeforeTool(tool: ChatMessageTool) {
             (botMessage.tools = botMessage?.tools || []).push(tool);
-            get().updateTargetSession(session, (session) => {
-              session.messages = session.messages.concat();
-            });
+            updateStreamingMessage({ tools: botMessage.tools.slice() });
           },
           onAfterTool(tool: ChatMessageTool) {
             botMessage?.tools?.forEach((t, i, tools) => {
@@ -495,13 +561,15 @@ export const useChatStore = createPersistStore(
                 tools[i] = { ...tool };
               }
             });
-            get().updateTargetSession(session, (session) => {
-              session.messages = session.messages.concat();
-            });
+            updateStreamingMessage({ tools: botMessage.tools?.slice() });
           },
           onError(error) {
             const isAborted = error.message?.includes?.("aborted");
-            botMessage.content +=
+            if (pendingContent !== undefined) {
+              botMessage.content = pendingContent;
+            }
+            const botContent = getMessageTextContent(botMessage);
+            botMessage.content = botContent +
               "\n\n" +
               prettyObject({
                 error: true,
@@ -510,9 +578,14 @@ export const useChatStore = createPersistStore(
             botMessage.streaming = false;
             userMessage.isError = !isAborted;
             botMessage.isError = !isAborted;
-            get().updateTargetSession(session, (session) => {
-              session.messages = session.messages.concat();
+            flushContent(botMessage.content, {
+              streaming: false,
+              isError: botMessage.isError,
             });
+            get().updateTargetMessage(session, userMessage.id, (message) => ({
+              ...message,
+              isError: userMessage.isError,
+            }));
             ChatControllerPool.remove(
               session.id,
               botMessage.id ?? messageIndex,
@@ -650,10 +723,18 @@ export const useChatStore = createPersistStore(
         messageIndex: number,
         updater: (message?: ChatMessage) => void,
       ) {
-        const sessions = get().sessions;
-        const session = sessions.at(sessionIndex);
-        const messages = session?.messages;
-        updater(messages?.at(messageIndex));
+        const sessions = get().sessions.slice();
+        const currentSession = sessions.at(sessionIndex);
+        if (!currentSession) return;
+
+        const messages = currentSession.messages.slice();
+        const message = messages.at(messageIndex);
+        if (!message) return;
+
+        const nextMessage = { ...message };
+        updater(nextMessage);
+        messages[messageIndex] = nextMessage;
+        sessions[sessionIndex] = { ...currentSession, messages };
         set(() => ({ sessions }));
       },
 
@@ -815,8 +896,18 @@ export const useChatStore = createPersistStore(
         const sessions = get().sessions;
         const index = sessions.findIndex((s) => s.id === targetSession.id);
         if (index < 0) return;
-        updater(sessions[index]);
-        set(() => ({ sessions }));
+
+        const currentSession = sessions[index];
+        const session: ChatSession = {
+          ...currentSession,
+          messages: currentSession.messages.slice(),
+          stat: { ...currentSession.stat },
+        };
+        updater(session);
+
+        const nextSessions = sessions.slice();
+        nextSessions[index] = session;
+        set(() => ({ sessions: nextSessions }));
       },
       async clearAllData() {
         await indexedDBStorage.clear();

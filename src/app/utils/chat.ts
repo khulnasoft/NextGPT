@@ -12,7 +12,10 @@ import {
 import { prettyObject } from "./format";
 import { fetch as tauriFetch } from "./stream";
 
-export function compressImage(file: Blob, maxSize: number): Promise<string> {
+export async function compressImage(
+  file: Blob,
+  maxSize: number,
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (readerEvent: any) => {
@@ -52,18 +55,21 @@ export function compressImage(file: Blob, maxSize: number): Promise<string> {
     reader.onerror = reject;
 
     if (file.type.includes("heic")) {
-      try {
-        const heic2any = require("heic2any");
-        heic2any({ blob: file, toType: "image/jpeg" })
-          .then((blob: Blob) => {
-            reader.readAsDataURL(blob);
-          })
-          .catch((e: any) => {
-            reject(e);
+      void (async () => {
+        try {
+          const { default: heic2any } = await import("heic2any");
+          const converted = await heic2any({
+            blob: file,
+            toType: "image/jpeg",
           });
-      } catch (e) {
-        reject(e);
-      }
+          reader.readAsDataURL(
+            Array.isArray(converted) ? converted[0] : converted,
+          );
+        } catch (e) {
+          reject(e);
+        }
+      })();
+      return;
     }
 
     reader.readAsDataURL(file);

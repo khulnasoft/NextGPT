@@ -38,11 +38,6 @@ const nextConfig = {
       stream: false,
     };
 
-    config.optimization = {
-      ...config.optimization,
-      concatenateModules: false,
-    };
-
     return config;
   },
   output: mode,

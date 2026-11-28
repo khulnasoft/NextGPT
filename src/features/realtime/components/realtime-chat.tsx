@@ -5,7 +5,7 @@ import PowerIcon from "@/app/icons/power.svg";
 import styles from "./realtime-chat.module.scss";
 import clsx from "clsx";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 
 import { useChatStore, createMessage, useAppConfig } from "@/app/store";
 
@@ -42,11 +42,13 @@ export function RealtimeChat({
   const [isConnecting, setIsConnecting] = useState(false);
   const [modality, setModality] = useState("audio");
   const [useVAD, setUseVAD] = useState(true);
-  const [frequencies, setFrequencies] = useState<Uint8Array | undefined>();
+  const frequenciesRef = useRef<Uint8Array | undefined>();
 
   const clientRef = useRef<RTClient | null>(null);
   const audioHandlerRef = useRef<AudioHandler | null>(null);
   const initRef = useRef(false);
+
+  const getFrequencies = useCallback(() => frequenciesRef.current, []);
 
   const temperature = config.realtimeConfig.temperature;
   const apiKey = config.realtimeConfig.apiKey;
@@ -290,15 +292,15 @@ export function RealtimeChat({
     if (isConnected && isRecording) {
       const animationFrame = () => {
         if (audioHandlerRef.current) {
-          const freqData = audioHandlerRef.current.getByteFrequencyData();
-          setFrequencies(freqData);
+          frequenciesRef.current =
+            audioHandlerRef.current.getByteFrequencyData();
         }
         animationFrameId = requestAnimationFrame(animationFrame);
       };
 
       animationFrameId = requestAnimationFrame(animationFrame);
     } else {
-      setFrequencies(undefined);
+      frequenciesRef.current = undefined;
     }
 
     return () => {
@@ -331,7 +333,7 @@ export function RealtimeChat({
           [styles["pulse"]]: isRecording,
         })}
       >
-        <VoicePrint frequencies={frequencies} isActive={isRecording} />
+        <VoicePrint getFrequencies={getFrequencies} isActive={isRecording} />
       </div>
 
       <div className={styles["bottom-icons"]}>

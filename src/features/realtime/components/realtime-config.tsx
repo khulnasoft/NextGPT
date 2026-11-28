@@ -4,7 +4,7 @@ import Locale from "@/i18n/locales";
 import { ListItem, Select, PasswordInput } from "@/components/ui/ui-lib";
 
 import { InputRange } from "@/components/ui/input-range";
-import { Voice } from "rt-client";
+import type { Voice } from "rt-client";
 import { ServiceProvider } from "@/constants";
 
 const providers = [ServiceProvider.OpenAI, ServiceProvider.Azure];
