@@ -494,7 +494,7 @@ function useScrollToBottom(
     if (autoScroll && !detach) {
       scrollDomToBottom();
     }
-  });
+  }, [autoScroll, detach, scrollDomToBottom]);
 
   // auto scroll when messages length changes
   const lastMessagesLength = useRef(messages.length);
@@ -1244,22 +1244,10 @@ function ChatView() {
   const [isLoading, setIsLoading] = useState(false);
   const { submitKey, shouldSubmit } = useSubmitHandler();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const isScrolledToBottom = scrollRef?.current
-    ? Math.abs(
-        scrollRef.current.scrollHeight -
-          (scrollRef.current.scrollTop + scrollRef.current.clientHeight),
-      ) <= 1
-    : false;
-  const isAttachWithTop = (() => {
-    const lastMessage = scrollRef.current?.lastElementChild as HTMLElement;
-    // if scrolllRef is not ready or no message, return false
-    if (!scrollRef?.current || !lastMessage) return false;
-    const topDistance =
-      lastMessage!.getBoundingClientRect().top -
-      scrollRef.current.getBoundingClientRect().top;
-    // leave some space for user question
-    return topDistance < 100;
-  })();
+  const [isScrolledToBottom, setIsScrolledToBottom] = useState(false);
+  const [isAttachWithTop, setIsAttachWithTop] = useState(false);
+  const scrollFrame = useRef<number | null>(null);
+  const pendingScrollElement = useRef<HTMLElement | null>(null);
 
   const isTyping = userInput !== "";
 
@@ -1420,18 +1408,32 @@ function ChatView() {
   }, []);
 
   useEffect(() => {
-    chatStore.updateTargetSession(session, (session) => {
-      const stopTiming = Date.now() - REQUEST_TIMEOUT_MS;
-      session.messages.forEach((m) => {
-        // check if should stop all stale messages
-        if (m.isError || new Date(m.date).getTime() < stopTiming) {
-          if (m.streaming) {
-            m.streaming = false;
-          }
+    const stopTiming = Date.now() - REQUEST_TIMEOUT_MS;
+    const hasStaleMessages = session.messages.some((message) => {
+      const isStale =
+        message.isError || new Date(message.date).getTime() < stopTiming;
+      return (
+        isStale &&
+        (message.streaming || message.content.length === 0)
+      );
+    });
+    const shouldSyncModelConfig =
+      session.mask.syncGlobalConfig &&
+      JSON.stringify(session.mask.modelConfig) !==
+        JSON.stringify(config.modelConfig);
 
-          if (m.content.length === 0) {
-            m.isError = true;
-            m.content = prettyObject({
+    if (!hasStaleMessages && !shouldSyncModelConfig) return;
+
+    chatStore.updateTargetSession(session, (currentSession) => {
+      currentSession.messages.forEach((message) => {
+        if (
+          message.isError ||
+          new Date(message.date).getTime() < stopTiming
+        ) {
+          if (message.streaming) message.streaming = false;
+          if (message.content.length === 0) {
+            message.isError = true;
+            message.content = prettyObject({
               error: true,
               message: "empty response",
             });
@@ -1439,10 +1441,8 @@ function ChatView() {
         }
       });
 
-      // auto sync mask config from global config
-      if (session.mask.syncGlobalConfig) {
-        console.log("[Mask] syncing from global, name = ", session.mask.name);
-        session.mask.modelConfig = { ...config.modelConfig };
+      if (shouldSyncModelConfig) {
+        currentSession.mask.modelConfig = { ...config.modelConfig };
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1637,27 +1637,8 @@ function ChatView() {
               },
             ]
           : [],
-      )
-      .concat(
-        userInput.length > 0 && config.sendPreviewBubble
-          ? [
-              {
-                ...createMessage({
-                  role: "user",
-                  content: userInput,
-                }),
-                preview: true,
-              },
-            ]
-          : [],
       );
-  }, [
-    config.sendPreviewBubble,
-    context,
-    isLoading,
-    session.messages,
-    userInput,
-  ]);
+  }, [context, isLoading, session.messages]);
 
   const [msgRenderIndex, _setMsgRenderIndex] = useState(
     Math.max(0, renderMessages.length - CHAT_PAGE_SIZE),
@@ -1677,27 +1658,77 @@ function ChatView() {
     return renderMessages.slice(msgRenderIndex, endRenderIndex);
   }, [msgRenderIndex, renderMessages]);
 
-  const onChatBodyScroll = (e: HTMLElement) => {
-    const bottomHeight = e.scrollTop + e.clientHeight;
-    const edgeThreshold = e.clientHeight;
+  const previewMessage = useMemo(() => {
+    if (!userInput || !config.sendPreviewBubble) return null;
+    return {
+      ...createMessage({ role: "user", content: userInput }),
+      preview: true,
+    };
+  }, [config.sendPreviewBubble, userInput]);
 
-    const isTouchTopEdge = e.scrollTop <= edgeThreshold;
-    const isTouchBottomEdge = bottomHeight >= e.scrollHeight - edgeThreshold;
-    const isHitBottom =
-      bottomHeight >= e.scrollHeight - (isMobileScreen ? 4 : 10);
+  const onChatBodyScroll = useCallback(
+    (element: HTMLElement) => {
+      pendingScrollElement.current = element;
+      if (scrollFrame.current !== null) return;
 
-    const prevPageMsgIndex = msgRenderIndex - CHAT_PAGE_SIZE;
-    const nextPageMsgIndex = msgRenderIndex + CHAT_PAGE_SIZE;
+      scrollFrame.current = window.requestAnimationFrame(() => {
+        scrollFrame.current = null;
+        const currentElement = pendingScrollElement.current;
+        if (!currentElement) return;
 
-    if (isTouchTopEdge && !isTouchBottomEdge) {
-      setMsgRenderIndex(prevPageMsgIndex);
-    } else if (isTouchBottomEdge) {
-      setMsgRenderIndex(nextPageMsgIndex);
-    }
+        const bottomHeight = currentElement.scrollTop + currentElement.clientHeight;
+        const edgeThreshold = currentElement.clientHeight;
+        const isTouchTopEdge = currentElement.scrollTop <= edgeThreshold;
+        const isTouchBottomEdge =
+          bottomHeight >= currentElement.scrollHeight - edgeThreshold;
+        const isHitBottom =
+          bottomHeight >= currentElement.scrollHeight - (isMobileScreen ? 4 : 10);
+        const lastMessage = currentElement.lastElementChild as HTMLElement | null;
+        const topDistance = lastMessage
+          ? lastMessage.getBoundingClientRect().top -
+            currentElement.getBoundingClientRect().top
+          : Number.POSITIVE_INFINITY;
 
-    setHitBottom(isHitBottom);
-    setAutoScroll(isHitBottom);
-  };
+        setIsScrolledToBottom(isHitBottom);
+        setIsAttachWithTop(topDistance < 100);
+        setHitBottom(isHitBottom);
+        setAutoScroll(isHitBottom);
+
+        const pageIndex = isTouchTopEdge && !isTouchBottomEdge
+          ? msgRenderIndex - CHAT_PAGE_SIZE
+          : isTouchBottomEdge
+            ? msgRenderIndex + CHAT_PAGE_SIZE
+            : null;
+        if (pageIndex !== null) {
+          _setMsgRenderIndex(
+            Math.max(0, Math.min(renderMessages.length - CHAT_PAGE_SIZE, pageIndex)),
+          );
+        }
+      });
+    },
+    [isMobileScreen, msgRenderIndex, renderMessages.length, setAutoScroll],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (scrollFrame.current !== null) {
+        window.cancelAnimationFrame(scrollFrame.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const updateScrollPosition = () => {
+      if (scrollRef.current) onChatBodyScroll(scrollRef.current);
+    };
+    updateScrollPosition();
+    window.addEventListener("resize", updateScrollPosition);
+    return () => window.removeEventListener("resize", updateScrollPosition);
+  }, [onChatBodyScroll]);
+
+  useEffect(() => {
+    if (scrollRef.current) onChatBodyScroll(scrollRef.current);
+  }, [renderMessages.length, onChatBodyScroll]);
 
   function scrollToBottom() {
     setMsgRenderIndex(renderMessages.length - CHAT_PAGE_SIZE);
@@ -2083,6 +2114,32 @@ function ChatView() {
                   onSetInput={setUserInput}
                 />
               ))}
+              {previewMessage && (
+                <ChatMessageRow
+                  key="user-input-preview"
+                  message={previewMessage}
+                  index={messages.length}
+                  contextLength={context.length}
+                  messagesLength={messages.length + 1}
+                  clearContextIndex={clearContextIndex}
+                  fontSize={fontSize}
+                  fontFamily={fontFamily}
+                  parentRef={scrollRef}
+                  avatar={config.avatar}
+                  maskAvatar={session.mask.avatar}
+                  defaultModel={session.mask.modelConfig.model}
+                  enableTts={config.ttsConfig.enable}
+                  speechStatus={speechStatus}
+                  isMobileScreen={isMobileScreen}
+                  onEdit={onEditMessage}
+                  onStop={onUserStop}
+                  onRetry={onResend}
+                  onDelete={deleteMessage}
+                  onPin={onPinMessage}
+                  onSpeech={openaiSpeech}
+                  onSetInput={setUserInput}
+                />
+              )}
             </div>
             <div className={styles["chat-input-panel"]}>
               <PromptHints
