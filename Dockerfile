@@ -8,12 +8,13 @@ WORKDIR /app
 
 COPY package.json pnpm-lock.yaml ./
 
-RUN corepack enable && pnpm config set registry 'https://registry.npmmirror.com/'
-RUN pnpm install
+RUN npm install -g pnpm@12.16.1 && pnpm config set registry 'https://registry.npmmirror.com/'
+RUN pnpm install --dangerously-allow-all-builds
 
 FROM base AS builder
 
 RUN apk update && apk add --no-cache git
+RUN npm install -g pnpm@12.16.1
 
 ENV OPENAI_API_KEY=""
 ENV GOOGLE_API_KEY=""
@@ -42,7 +43,7 @@ COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/.next/server ./.next/server
 
 RUN mkdir -p /app/app/mcp && chmod 777 /app/app/mcp
-COPY --from=builder /app/app/mcp/mcp_config.default.json /app/app/mcp/mcp_config.json
+COPY --from=builder /app/src/features/mcp/mcp_config.default.json /app/app/mcp/mcp_config.json
 
 EXPOSE 3000
 
