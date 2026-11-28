@@ -4,7 +4,7 @@ import { SAAS_CHAT_UTM_URL } from "@/constants";
 
 const isApp = !!getClientConfig()?.isApp;
 
-const cn = {
+const bn = {
   WIP: "该功能仍在开发中……",
   Error: {
     Unauthorized: isApp
@@ -883,7 +883,7 @@ type DeepPartial<T> = T extends object
     }
   : T;
 
-export type LocaleType = typeof cn;
-export type PartialLocaleType = DeepPartial<typeof cn>;
+export type LocaleType = typeof bn;
+export type PartialLocaleType = DeepPartial<typeof bn>;
 
-export default cn;
+export default bn;

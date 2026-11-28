@@ -2,7 +2,6 @@ import { Mask } from "@/features/prompts/store/mask";
 
 import { type BuiltinMask } from "./typing";
 export { type BuiltinMask } from "./typing";
-export { CN_MASKS } from "./cn";
 export { EN_MASKS } from "./en";
 export { TW_MASKS } from "./tw";
 export { BN_MASKS } from "./bn";
@@ -31,11 +30,11 @@ if (typeof window != "undefined") {
     .then((res) => res.json())
     .catch((error) => {
       console.error("[Fetch] failed to fetch masks", error);
-      return { cn: [], tw: [], en: [] };
+      return { tw: [], en: [], bn: [] };
     })
     .then((masks) => {
-      const { cn = [], tw = [], en = [], bn = [] } = masks;
-      return [...cn, ...tw, ...en, ...bn].map((m) => {
+      const { tw = [], en = [], bn = [] } = masks;
+      return [...tw, ...en, ...bn].map((m) => {
         BUILTIN_MASKS.push(BUILTIN_MASK_STORE.add(m));
       });
     });
