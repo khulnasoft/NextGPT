@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSideConfig } from "@/config/server";
+import { hasValidStorageAccessKey } from "./access";
 
 const STORAGE_KEY_PATTERN = /^[A-Za-z0-9_./-]{1,128}$/;
 
@@ -9,9 +10,10 @@ export function isValidStorageKey(key: string | null): key is string {
 
 export function isStorageRequestAllowed(req: NextRequest) {
   const expected = getServerSideConfig().vercelStorageAccessKey;
-  if (!expected) return true;
-
-  return req.headers.get("x-vercel-storage-key") === expected;
+  return hasValidStorageAccessKey(
+    expected,
+    req.headers.get("x-vercel-storage-key"),
+  );
 }
 
 export function storageError(message: string, status: number) {

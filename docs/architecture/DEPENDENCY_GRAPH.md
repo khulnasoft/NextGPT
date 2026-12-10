@@ -3,6 +3,8 @@
 **Repository:** NextGPT (`/workspaces/NextGPT`)
 **Audit type:** Read-only Phase 0 baseline audit (no source files modified)
 
+> **Historical snapshot:** The import graph below predates extractions now visible on `main` at `42f8d3c`. Paths and cycles described here have not been revalidated after the moves. Use `ARCHITECTURE_INVENTORY.md` and `PROJECT_STRUCTURE.md` for the current locations, and regenerate this graph before making dependency changes.
+
 This document analyzes imports, dependency direction, and circular dependencies across `src/app/**`. It focuses on:
 - Cross-directory imports within `src/app/`
 - Circular dependencies (e.g. store <-> utils barrel)

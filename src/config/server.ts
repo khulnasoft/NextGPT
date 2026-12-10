@@ -1,6 +1,7 @@
 import md5 from "spark-md5";
 import { DEFAULT_MODELS, DEFAULT_GA_ID } from "@/constants";
 import { isGPT4Model } from "@/app/utils/model";
+import { parsePluginProxyAllowedHosts } from "@/providers/adapters/proxy-policy";
 
 declare global {
   namespace NodeJS {
@@ -19,6 +20,7 @@ declare global {
 
       // vercel storage
       VERCEL_STORAGE_ACCESS_KEY?: string;
+      PLUGIN_PROXY_ALLOWED_HOSTS?: string;
       UPSTASH_REDIS_REST_URL?: string;
       UPSTASH_REDIS_REST_TOKEN?: string;
       KV_REST_API_URL?: string;
@@ -127,16 +129,7 @@ function getApiKey(keys?: string) {
   const apiKeyEnvVar = keys ?? "";
   const apiKeys = apiKeyEnvVar.split(",").map((v) => v.trim());
   const randomIndex = Math.floor(Math.random() * apiKeys.length);
-  const apiKey = apiKeys[randomIndex];
-  if (apiKey) {
-    console.log(
-      `[Server Config] using ${randomIndex + 1} of ${
-        apiKeys.length
-      } api key - ${apiKey}`,
-    );
-  }
-
-  return apiKey;
+  return apiKeys[randomIndex];
 }
 
 export const getServerSideConfig = () => {
@@ -189,6 +182,9 @@ export const getServerSideConfig = () => {
   const allowedWebDavEndpoints = (
     process.env.WHITE_WEBDAV_ENDPOINTS ?? ""
   ).split(",");
+  const pluginProxyAllowedHosts = parsePluginProxyAllowedHosts(
+    process.env.PLUGIN_PROXY_ALLOWED_HOSTS,
+  );
 
   const vercelKvConfigured = !!(
     (process.env.UPSTASH_REDIS_REST_URL &&
@@ -293,6 +289,7 @@ export const getServerSideConfig = () => {
     defaultModel,
     visionModels,
     allowedWebDavEndpoints,
+    pluginProxyAllowedHosts,
     vercelStorageAccessKey: process.env.VERCEL_STORAGE_ACCESS_KEY,
     vercelKvConfigured,
     vercelBlobConfigured,

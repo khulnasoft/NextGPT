@@ -1,7 +1,9 @@
 # Refactoring Plan — File-by-File Migration
 
 **Repository:** NextGPT (`/workspaces/NextGPT`)
-**Audit type:** Read-only Phase 0 baseline audit (no source files modified)
+**Audit type:** Historical file-by-file migration proposal; it describes a pre-extraction source snapshot.
+
+> **Supersession note:** Several moves in this proposal are already present on `main` at `42f8d3c`: feature-owned chat/authentication/settings/realtime/voice and store modules, `src/components/ui/`, `src/i18n/`, `src/lib/`, `src/domain/models/`, `src/providers/`, and `src/server/auth.ts`. The old validation counts and blockers below are not current. Consult `ARCHITECTURE_INVENTORY.md` and `PROJECT_STRUCTURE.md` for current locations; re-audit the remaining migration work before executing any step.
 
 This document is the exact file-by-file migration plan based on the feature-oriented refactoring proposal. It is layered on top of the existing `docs/architecture/REFACTORING_PLAN.md` (Phases 0–3) and `PROJECT_STRUCTURE.md`, which record completed work (Phase 0 stabilization, Phase 1 root cleanup, Phase 2 shim removal/config consolidation, Phase 3 feature extraction of `src/app/mcp/` → `src/features/mcp/`).
 

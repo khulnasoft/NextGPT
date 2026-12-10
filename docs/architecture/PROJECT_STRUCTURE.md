@@ -1,145 +1,77 @@
 # Project Structure
 
-This document describes the actual directory layout of the repository after the
-first refactoring pass, the responsibility of each area, and the intended
-dependency boundaries.
+This guide reflects the checked-out tree after the feature and platform extractions visible on `main` at `42f8d3c`. It describes current locations; older migration plans are historical unless revalidated against the source.
 
 ## Repository layout
 
-```
+```text
 .
-├── CODE_OF_CONDUCT.md
-├── Dockerfile                  # Docker build entry point (kept at root)
-├── LICENSE
-├── README.md                   # Main documentation (English)
-├── docker-compose.yml          # Compose deployment (kept at root)
-├── docs/
-│   ├── architecture/           # This documentation
-│   ├── assets/                 # Images used by documentation
-│   ├── deployment/             # Deployment guides (vercel-*, bt-*, cloudflare-*)
-│   ├── faq/                    # FAQ documents per locale
-│   ├── guides/                 # Contributor guides (translation, user manual)
-│   └── translations/           # Translated READMEs (README_CN/JA/KO.md)
-├── jest.config.ts
-├── jest.setup.ts
-├── next-env.d.ts
-├── next.config.mjs
-├── package.json
-├── pnpm-lock.yaml
-├── pnpm-workspace.yaml
-├── public/                     # Static assets and browser-served scripts
-├── scripts/                    # Bootstrap, dev and CI helper scripts
+├── docs/architecture/       # Architecture inventories, plans, and audits
+├── public/                  # Static assets, PWA files, prompt/plugin data
+├── scripts/                 # Development, setup, and CI helpers
 ├── src/
-│   ├── app/                    # Next.js App Router + application code
-│   ├── config/                 # Application configuration (build/client/server)
-│   ├── constants/              # Shared constant definitions
-│   └── features/
-│       └── mcp/                # MCP (Model Context Protocol) integration
-├── src-tauri/                  # Tauri desktop shell and Rust backend
-├── tests/                      # Jest test suite (api, client, components, mcp, ...)
-├── tsconfig.json
-└── vercel.json
+│   ├── app/                 # Next App Router, API routes, remaining client code
+│   ├── components/ui/       # Shared UI primitives and emoji picker
+│   ├── config/              # Build, client, and server configuration
+│   ├── constants/           # Provider-independent constants and endpoint paths
+│   ├── domain/models/       # Domain model definitions
+│   ├── features/            # Feature components and feature-owned stores
+│   ├── i18n/                # Locale dictionaries and mask definitions/codegen
+│   ├── lib/                 # Audio, cloud, crypto, platform, and storage utilities
+│   ├── providers/           # Provider adapters and registry
+│   └── server/              # Server-side authorization helper
+├── src-tauri/               # Tauri desktop shell and Rust backend
+└── tests/                   # Jest unit and integration tests
 ```
 
-## `src/` module responsibilities
+## Current source boundaries
 
-### `src/app/` — Next.js application
+### `src/app/` — routes and remaining application shell
 
-Next.js App Router entry points live here (`layout.tsx`, `page.tsx`,
-`api/**/route.ts`). The directory still contains substantial application code
-that is planned to migrate to feature modules (see
-`REFACTORING_PLAN.md`).
+- `layout.tsx`, `page.tsx`, `polyfill.ts`, `command.ts`, `typing.ts`, and `global.d.ts` are the App Router and application entry points.
+- `api/` contains actual route handlers for provider dispatch, config, artifacts, Tencent, WebDAV, Upstash, and storage (Blob/KV). `storage/shared.ts` is a route helper. Provider implementations are no longer colocated here.
+- `client/` retains the browser API contract, controller, and provider platform adapters. Separate server/provider adapter modules are under `src/providers/adapters/`; do not treat these as interchangeable without tracing their callers.
+- `components/` retains application-specific artifacts/exporter/MCP-market UI, forms for masks/plugins, layout, markdown/Mermaid, and image-generation UI (`sd/`). Authentication, chat, settings, realtime, and voice UI have feature-owned locations.
+- `store/index.ts` remains as a compatibility barrel; most store implementations are feature-owned.
+- `utils/` retains app-specific helpers and persistence/sync utilities. Audio, crypto, desktop platform, storage, and cloud helpers have moved under `src/lib/`.
+- Global styles and SVG/image assets remain in `styles/` and `icons/`.
 
-| Path | Contents |
-| ---- | -------- |
-| `src/app/api/` | Route handlers (`route.ts`) plus shared server helpers and provider proxy modules (`openai.ts`, `anthropic.ts`, `google.ts`, `azure.ts`, `proxy.ts`, `common.ts`, `auth.ts`, ...) |
-| `src/app/api/[provider]/[...path]/route.ts` | Generic catch-all provider proxy route |
-| `src/app/client/` | Browser-side API client (`api.ts`, `controller.ts`) and per-provider client adapters (`platforms/*.ts`) |
-| `src/app/components/` | React components grouped by area: `auth`, `chat`, `settings`, `features` (artifacts, exporter, mcp-market), `forms`, `layout`, `markdown`, `realtime-chat`, `sd` (image generation), `ui`, `voice-print` |
-| `src/app/store/` | Zustand stores: `access`, `chat`, `config`, `mask`, `plugin`, `prompt`, `sd`, `sync`, `update`, plus `index.ts` barrel |
-| `src/app/utils/` | Shared utilities (~30 modules) plus `cloud/` (upstash, webdav) |
-| `src/app/locales/` | UI locale dictionaries (21 locales) and locale resolution logic |
-| `src/app/masks/` | Built-in prompt masks plus the `build.ts` codegen script (`pnpm mask`) |
-| `src/app/styles/` | Global SCSS (globals, markdown, highlight, window, animation) |
-| `src/app/icons/` | SVG icons consumed via `@svgr/webpack` |
-| `src/app/lib/` | Small shared helpers (`audio.ts`) |
-| `src/app/command.ts`, `typing.ts`, `polyfill.ts`, `global.d.ts` | App-level commands, shared types, polyfills, global declarations |
+### Feature modules
 
-### `src/config/` — application configuration
+| Feature                      | Current contents                                                  |
+| ---------------------------- | ----------------------------------------------------------------- |
+| `features/authentication/`   | Authentication and new-chat components; access store              |
+| `features/chat/`             | Chat, chat-list, search, message selector, error UI, chat store   |
+| `features/image-generation/` | Image-generation store; UI remains in `src/app/components/sd/`    |
+| `features/mcp/`              | MCP client, actions, schemas, logger, helpers, and default config |
+| `features/plugins/`          | Plugin store                                                      |
+| `features/prompts/`          | Mask and prompt stores                                            |
+| `features/realtime/`         | Realtime chat and configuration components                        |
+| `features/settings/`         | Settings/model/TTS components and config/update stores            |
+| `features/synchronization/`  | Sync store                                                        |
+| `features/voice/`            | Voice-print components                                            |
 
-- `build.ts` — build-time config (version from `src-tauri/tauri.conf.json`,
-  git commit info, `BUILD_MODE`/`BUILD_APP` env handling). Server-only.
-- `client.ts` — `getClientConfig()`: reads the `config` meta tag in the
-  browser, falls back to `getBuildConfig()` on the server.
-- `server.ts` — `getServerSideConfig()`: env-var driven server config
-  (API keys, feature flags, model defaults). **Server-only — must never be
-  imported by client components.**
+Feature extraction is partial: route entry points and some app-wide components/stores/utilities remain under `src/app/`. A feature directory is not automatically server-only or client-only; inspect its directives and imports.
 
-All imports use the `@/config/<name>` alias.
+### Shared and infrastructure modules
 
-### `src/constants/` — shared constants
+- `src/components/ui/`: shared UI library, button/input-range, emoji avatar and lazily loaded emoji picker.
+- `src/config/`: `build.ts`, `client.ts`, and `server.ts`. `server.ts` contains server configuration and must not enter a client bundle.
+- `src/constants/`: endpoints, paths, repo metadata, templates, TTS, vision, and the constants barrel. Provider/model definitions are also represented in extracted modules; inspect current exports before relocating or duplicating them.
+- `src/domain/models/`: model-domain definitions.
+- `src/i18n/locales/` and `src/i18n/masks/`: locale dictionaries/resolution and mask data/build script. The `pnpm mask` script points to `src/i18n/masks/build.ts`.
+- `src/lib/`: `audio/`, `cloud/`, `crypto/`, `platform/desktop/`, and `storage/` utilities.
+- `src/providers/adapters/` and `src/providers/registry/`: server/provider-facing adapters and registry.
+- `src/server/auth.ts`: shared server-side authorization helper.
+- There is no tracked `src/shared/` module in the current tree; shared UI currently lives in `src/components/ui/`.
 
-`endpoints`, `models`, `paths`, `providers`, `repo`, `templates`, `tts`,
-`vision`, `index`. Imported via the `@/constants` alias. This is the single
-source of truth for constants; the former `src/app/constant.ts` re-export
-shim has been removed.
+## Configuration and commands
 
-### `src/features/mcp/` — MCP feature module
+`tsconfig.json` maps `@/*` to `src/*`; Jest applies the same mapping. The package scripts include `dev`, `build`, `export`, `lint`, `typecheck`, `test:ci`, and `mask`. The current declared toolchain is Next.js 14, React 18, TypeScript 5.2, Jest 29, ESLint 8, pnpm 12, and Tauri 2; refer to `package.json` for exact ranges.
 
-Self-contained Model Context Protocol integration: `client.ts` (SDK client
-management), `actions.ts` (server actions), `types.ts`, `utils.ts`,
-`logger.ts`, `mcp_config.default.json` (template/example only — it is not
-read at runtime).
+## Current architecture questions (not assumptions)
 
-**Config resolution** (`resolveMcpConfigPath()` in `actions.ts`):
-
-1. `MCP_CONFIG_PATH` env var (absolute path recommended).
-2. Legacy `<cwd>/app/mcp/mcp_config.json`, only when the file already exists
-   (preserves configs created by earlier versions).
-3. Per-user config dir: `%APPDATA%/nextgpt` on Windows, otherwise
-   `$XDG_CONFIG_HOME/nextgpt` (default `~/.config/nextgpt`).
-
-The resolved file is `mcp_config.json`; when missing or unreadable,
-`getMcpConfigFromFile` falls back to `DEFAULT_MCP_CONFIG` in memory. Writes
-(`updateMcpConfig`) create the parent directory as needed and never overwrite
-on startup. Covered by `tests/mcp/mcp-config-path.test.ts`.
-
-> Note: `client.ts` lazy-loads the CJS MCP SDK via `eval("require(...)")` so
-> bundlers do not pull it into client bundles. Jest runs as ESM, so the MCP
-> test provides `createRequire` explicitly.
-
-## Alias map
-
-`tsconfig.json` defines `@/*` → `./src/*`. `jest.config.ts` maps the same
-alias to `<rootDir>/src/$1`.
-
-## Boundary rules (target)
-
-- `src/app/` should stay thin: routes, layouts, pages and route entry points.
-- Business features belong in `src/features/<name>/` (components, hooks,
-  stores, services, types).
-- Server-only code (provider credentials, Node APIs, `fs`, server config)
-  must live outside client-reachable modules. Today most of it still sits in
-  `src/app/api/` and `src/features/mcp/`; the target is `src/server/`.
-- `src/shared/` is for genuinely cross-feature code (UI primitives, hooks,
-  storage, types). Nothing has been migrated there yet.
-- `src/platform/` will isolate browser vs Tauri integrations (today mostly
-  `src/app/utils/tauri.ts` and `src/app/utils/cloud/`).
-
-## Known coupling that blocks further moves
-
-- `src/app/locales/*.ts` import `../store/config` (`SubmitKey`) and
-  `../config/client` (`getClientConfig`). Moving locales into `src/shared/`
-  would make shared code depend on app state — the dependency must be
-  inverted first.
-- `src/app/utils/sync.ts` ↔ `src/app/store/*` is a circular dependency
-  (store modules import the `../utils` barrel which re-exports `sync.ts`).
-  `LocalStateSetters` uses lazy getters to defer store access past module
-  evaluation; the cycle itself still exists and should be broken properly
-  (e.g. stores should not import the utils barrel) before utils are split.
-- `src/app/masks/*.ts` import `../store/mask` and `../store` for types, and
-  `build.ts` is a Node script run via `tsx`. Keep in place until the mask
-  store is decoupled.
-- `src/app/utils/cloud/{upstash,webdav}.ts` mix client and server
-  responsibilities; they need inspection before moving to `src/features/sync`
-  or `src/platform/`.
+- Trace whether client API adapters under `src/app/client/platforms/` and provider modules under `src/providers/adapters/` have overlapping responsibilities before consolidating them.
+- Re-check barrel-induced dependency cycles after the store moves; `src/app/store/index.ts` and `src/app/utils/index.ts` still exist.
+- Review provider key persistence, public config serialization, proxy destinations, and route authorization in the security phase. The existence of a client-side key store or generic proxy is a review lead, not by itself a confirmed vulnerability.
+- Re-run the architecture, dependency, and provider inventories before using historical line numbers or claiming a boundary violation.
