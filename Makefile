@@ -3,7 +3,7 @@ IMAGE_NAME ?= nextgpt
 IMAGE_TAG ?= latest
 DOCKER_IMAGE ?= $(if $(REGISTRY),$(REGISTRY)/,)$(IMAGE_NAME):$(IMAGE_TAG)
 
-.PHONY: help install bootstrap dev build start lint test test-ci mask app-dev app-build prompts proxy-dev vercel-storage-kv vercel-storage-blob clean docker-build docker-push docker-build-push
+.PHONY: help install bootstrap dev build start lint test test-ci mask app-dev app-build app-build-linux prompts proxy-dev vercel-storage-kv vercel-storage-blob clean docker-build docker-push docker-build-push
 
 .PHONY: help
 help: ## Show this help message
@@ -53,8 +53,12 @@ app-dev: ## Start Tauri dev mode (desktop app)
 	pnpm app:dev
 
 .PHONY: app-build
-app-build: ## Build the Tauri desktop app (deb + AppImage)
+app-build: ## Build the Tauri desktop app (all platform bundles)
 	pnpm app:build
+
+.PHONY: app-build-linux
+app-build-linux: ## Build the Tauri desktop app for Linux (deb + AppImage)
+	pnpm app:build:linux
 
 .PHONY: prompts
 prompts: ## Fetch prompt translations

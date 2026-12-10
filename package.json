@@ -15,6 +15,7 @@
     "export:dev": "concurrently -r \"pnpm mask:watch\"  \"cross-env BUILD_MODE=export BUILD_APP=1 next dev\"",
     "app:dev": "concurrently -r \"pnpm mask:watch\" \"pnpm tauri dev\"",
     "app:build": "pnpm mask && pnpm tauri build",
+    "app:build:linux": "pnpm mask && pnpm tauri build --bundles deb,appimage",
     "app:clear": "pnpm tauri dev",
     "prompts": "node ./scripts/fetch-prompts.mjs",
     "prepare": "husky install",

@@ -1,6 +1,6 @@
 [package]
 name = "nextgpt"
-version = "0.1.0"
+version = "2.16.1"
 description = "A cross platform app for LLM ChatBot."
 authors = ["KhulnaSoft"]
 license = "mit"
