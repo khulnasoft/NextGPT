@@ -1,5 +1,5 @@
 import md5 from "spark-md5";
-import { DEFAULT_MODELS, DEFAULT_GA_ID } from "@/constants";
+import { DEFAULT_MODELS } from "@/constants";
 import { isGPT4Model } from "@/app/utils/model";
 import { parsePluginProxyAllowedHosts } from "@/providers/adapters/proxy-policy";
 
@@ -50,8 +50,9 @@ declare global {
       GOOGLE_API_KEY?: string;
       GOOGLE_URL?: string;
 
-      // google tag manager
+      // google tag manager / analytics (explicit opt-in only, no default ID)
       GTM_ID?: string;
+      GA_ID?: string;
 
       // anthropic only
       ANTHROPIC_URL?: string;
@@ -272,7 +273,7 @@ export const getServerSideConfig = () => {
     ai302ApiKey: getApiKey(process.env.AI302_API_KEY),
 
     gtmId: process.env.GTM_ID,
-    gaId: process.env.GA_ID || DEFAULT_GA_ID,
+    gaId: process.env.GA_ID,
 
     needCode: ACCESS_CODES.size > 0,
     code: process.env.CODE,

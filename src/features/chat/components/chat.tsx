@@ -1653,20 +1653,11 @@ function ChatView() {
       result.length === 0 &&
       session.messages.at(0)?.content !== BOT_HELLO.content
     ) {
-      const copiedHello = Object.assign({}, BOT_HELLO);
-      if (!accessStore.isAuthorized) {
-        copiedHello.content = Locale.Error.Unauthorized;
-      }
-      result.push(copiedHello);
+      result.push(BOT_HELLO);
     }
 
     return result;
-  }, [
-    accessStore,
-    session.mask.context,
-    session.mask.hideContext,
-    session.messages,
-  ]);
+  }, [session.mask.context, session.mask.hideContext, session.messages]);
 
   // preview messages
   const renderMessages = useMemo(() => {
@@ -2123,6 +2114,37 @@ function ChatView() {
             setShowModal={setShowPromptModal}
           />
         </div>
+        {!accessStore.isAuthorized && session.messages.length === 0 && (
+          <div className={styles["setup-notice"]} role="status">
+            <div className={styles["setup-notice-content"]}>
+              <div className={styles["setup-notice-title"]}>
+                {Locale.Home.Setup.Title}
+              </div>
+              <div className={styles["setup-notice-description"]}>
+                {Locale.Home.Setup.Description}
+              </div>
+              <div className={styles["setup-notice-actions"]}>
+                <button
+                  type="button"
+                  className={clsx(
+                    styles["setup-notice-action"],
+                    styles["setup-notice-action-primary"],
+                  )}
+                  onClick={() => navigate(Path.Settings)}
+                >
+                  {Locale.Home.Setup.ProviderSettings}
+                </button>
+                <button
+                  type="button"
+                  className={styles["setup-notice-action"]}
+                  onClick={() => navigate(Path.Auth)}
+                >
+                  {Locale.Home.Setup.EnterAccessCode}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
         <div className={styles["chat-main"]}>
           <div className={styles["chat-body-container"]}>
             <div

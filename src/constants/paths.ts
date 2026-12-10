@@ -89,7 +89,5 @@ export const internalAllowedWebDavEndpoints = [
   "https://app.koofr.net/dav/Koofr",
 ];
 
-export const DEFAULT_GA_ID = "G-89WN60ZK2E";
-
 export const SAAS_CHAT_URL = "https://nextgpt.khulnasoft.com";
 export const SAAS_CHAT_UTM_URL = "https://nextgpt.khulnasoft.com?utm=github";

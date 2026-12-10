@@ -155,6 +155,13 @@ const bn = {
     DeleteChat: "确认删除选中的对话？",
     DeleteToast: "已删除会话",
     Revert: "撤销",
+    Setup: {
+      Title: "完成 NextGPT 初始设置",
+      Description:
+        "添加服务商 API 密钥或访问码后即可开始对话。对话记录仅保存在当前设备。",
+      ProviderSettings: "配置服务商",
+      EnterAccessCode: "输入访问码",
+    },
   },
   Settings: {
     Title: "设置",

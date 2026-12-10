@@ -312,6 +312,72 @@
   }
 }
 
+.setup-notice {
+  display: flex;
+  gap: var(--space-3, 12px);
+  align-items: flex-start;
+  margin: var(--space-4, 16px) var(--space-5, 20px) 0;
+  padding: var(--space-4, 16px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 10px);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text);
+  box-shadow: var(--card-shadow);
+
+  &-content {
+    min-width: 0;
+  }
+
+  &-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  &-description {
+    margin-top: var(--space-1, 4px);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+
+  &-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2, 8px);
+    margin-top: var(--space-3, 12px);
+  }
+
+  &-action {
+    padding: var(--space-2, 8px) var(--space-3, 12px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm, 8px);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--primary);
+    }
+
+    &-primary {
+      border-color: var(--primary);
+      background-color: var(--primary);
+      color: #fff;
+    }
+  }
+}
+
+@media only screen and (max-width: 600px) {
+  .setup-notice {
+    margin: var(--space-3, 12px) var(--space-3, 12px) 0;
+    padding: var(--space-3, 12px);
+  }
+}
+
 .chat-message {
   display: flex;
   flex-direction: row;
@@ -650,7 +716,6 @@
   font-family: inherit;
   padding: 10px 90px 10px 14px;
   resize: none;
-  outline: none;
   box-sizing: border-box;
   min-height: 68px;
 }

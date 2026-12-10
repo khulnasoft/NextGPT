@@ -10,7 +10,7 @@ import EyeIcon from "../../icons/eye.svg";
 import GithubIcon from "../../icons/github.svg";
 import { List, ListItem, Modal, showToast } from "@/components/ui/ui-lib";
 import { useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   addMcpServer,
   getClientsStatus,
@@ -60,6 +60,7 @@ export function McpMarketPage() {
   const [loadingStates, setLoadingStates] = useState<Record<string, string>>(
     {},
   );
+  const lastStatusesRef = useRef<Record<string, ServerStatusResponse>>({});
 
   // 检查 MCP 是否启用
   useEffect(() => {
@@ -73,37 +74,80 @@ export function McpMarketPage() {
     checkMcpStatus();
   }, [navigate]);
 
-  // 添加状态轮询
+  // Poll server status while the page is visible. Polling backs off when
+  // nothing changes and pauses entirely when the tab is hidden.
   useEffect(() => {
     if (!mcpEnabled || !config) return;
 
-    const updateStatuses = async () => {
-      const statuses = await getClientsStatus(accessCode);
-      setClientStatuses((prev) => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let delay = 1000;
+
+    const updateStatuses = async (): Promise<boolean> => {
+      try {
+        const statuses = await getClientsStatus(accessCode);
+        const previous = lastStatusesRef.current;
         const keys = Object.keys(statuses);
-        const prevKeys = Object.keys(prev);
+        const prevKeys = Object.keys(previous);
         const unchanged =
           keys.length === prevKeys.length &&
           keys.every((key) => {
-            const previous = prev[key];
-            const next = statuses[key];
+            const prevStatus = previous[key];
+            const nextStatus = statuses[key];
             return (
-              previous &&
-              next &&
-              previous.status === next.status &&
-              previous.errorMsg === next.errorMsg
+              prevStatus &&
+              nextStatus &&
+              prevStatus.status === nextStatus.status &&
+              prevStatus.errorMsg === nextStatus.errorMsg
             );
           });
-        return unchanged ? prev : statuses;
-      });
+
+        lastStatusesRef.current = statuses;
+        if (!unchanged) {
+          setClientStatuses(statuses);
+        }
+        return !unchanged;
+      } catch (error) {
+        console.error("[MCP] Failed to update client statuses:", error);
+        return false;
+      }
     };
 
-    // 立即执行一次
-    updateStatuses();
-    // 每 1000ms 轮询一次
-    const timer = setInterval(updateStatuses, 1000);
+    const schedule = (nextDelay: number) => {
+      if (!cancelled) {
+        timer = setTimeout(tick, nextDelay);
+      }
+    };
 
-    return () => clearInterval(timer);
+    const tick = async () => {
+      if (cancelled) return;
+
+      if (document.visibilityState === "hidden") {
+        schedule(10000);
+        return;
+      }
+
+      const changed = await updateStatuses();
+      delay = changed ? 1000 : Math.min(delay * 2, 10000);
+      schedule(delay);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        if (timer) clearTimeout(timer);
+        delay = 1000;
+        void tick();
+      }
+    };
+
+    void tick();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [mcpEnabled, config, accessCode]);
 
   // 加载预设服务器

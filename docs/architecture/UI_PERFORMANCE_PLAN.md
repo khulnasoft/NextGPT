@@ -111,7 +111,56 @@ Verification after the fifth tranche:
 - `pnpm build` — pass; `/` First Load JS **497 kB**, page size **403 kB**.
 - `pnpm export` — pass; `/` First Load JS **2.18 MB** (unchanged single chunk).
 
-Remaining work: P0 profiling/budgets, P2.2/P2.9, P3.6-P3.9, P4.1/P4.4-P4.6/P4.8 and P5 guardrails. P1, P2.1/P2.3-P2.8, P3.1-P3.5 and P4.2-P4.3 are recorded above as implemented.
+Sixth tranche implemented (P0 UX/accessibility, P1.5/P1.7/P4.1/P4.4 partial, P5 partial):
+
+- Mobile navigation drawer in `src/app/components/layout/home.tsx` and `home.module.scss`: opaque semantic surface, scrim, modal semantics, `inert` background content, focus trap, Escape/close/scrim dismissal, and route-aware close/reopen. At 390 × 844 the drawer is now `min(86vw, 360px)` and no longer shows chat content through the surface.
+- `src/app/styles/globals.scss`: removed the global `:focus-visible { outline: none }` suppression and added a theme-aware focus-ring token. Removed local outline suppression from the shared button, modal input, chat composer, markdown anchors, and TTS search field. Added semantic surface/text/border/status/focus/scrim tokens plus radius and spacing scales for incremental migration.
+- `src/app/components/layout/sidebar.tsx`: scalar config/chat-store selectors replace whole-store subscriptions. Sidebar drag now updates `--sidebar-width` directly and commits to persistence once on pointer-up instead of deep-cloning the store every ~20 ms.
+- `src/app/layout.tsx`: Noto Sans is linked from `<head>` with preconnect instead of being appended after hydration; only weights 400/600/700 are requested. The `loadAsyncGoogleFont` effect was removed from `home.tsx`.
+- `src/app/components/features/mcp-market.tsx`: status polling pauses while the tab is hidden, backs off to 10 s when unchanged, resets on change, and avoids duplicate state updates.
+- `.github/workflows/test.yml`: CI now runs `pnpm typecheck` and `pnpm lint` explicitly before Jest.
+
+Verification after the sixth tranche:
+
+- `pnpm lint` — exit 0, existing warnings only.
+- `pnpm typecheck` — pass.
+- `pnpm test:ci` — 48 suites / 216 tests pass.
+- `pnpm build` — pass; `/` First Load JS **493 kB**, page size **399 kB**.
+- Local Chrome check at 390 × 844: drawer width **335.4 px**, dark drawer background **rgb(22, 27, 34)** (opaque), scrim **rgba(1, 4, 9, 0.65)**, `#app-body` carries `inert`, focus lands on the Close button, and closing navigates to `#/chat` with `inert` removed.
+- Production build was recorded locally. Cold-cache production Web Vitals, bundle-analyzer output, stream render counts, and IndexedDB write counts are still required by P0 and are not yet claimed.
+
+Seventh tranche implemented (P2.2 first-run state):
+
+- `src/features/chat/components/chat.tsx`: empty chats no longer overwrite the greeting with `Locale.Error.Unauthorized`. Instead, an unauthorized empty session renders a compact setup notice above the transcript with **Configure provider** (`/#/settings`) and **Enter access code** (`/#/auth`) actions. The notice disappears once a message exists or the session becomes authorized. The greeting stays neutral and the transcript carries no configuration error.
+- `src/features/chat/components/chat.module.scss`: setup-notice styles use the shared semantic surface/border/radius/spacing/focus tokens and collapse to tighter margins below 600 px.
+- `src/i18n/locales/en.ts` and `src/i18n/locales/cn.ts`: added `Home.Setup` strings. Other locales fall back through the existing partial-locale merge.
+
+Verification after the seventh tranche:
+
+- `pnpm lint` — exit 0, existing warnings only.
+- `pnpm typecheck` — pass.
+- `pnpm test:ci` — 48 suites / 216 tests pass.
+- `pnpm build` — pass; `/` First Load JS **493 kB**, page size **399 kB**.
+- Local Chrome check at 390 × 844 and 1280 × 860: the setup notice renders with both actions, the transcript no longer contains the unauthorized error, and the desktop notice and chat body do not overlap. The mobile drawer and focus-ring checks from the sixth tranche continue to pass.
+
+Eighth tranche implemented (P2.9, P4.5, P4.6):
+
+- `src/features/chat/components/message-selector.tsx`: replaced whole-store `useChatStore()`/`useAppConfig()` and render-time `currentSession()` with scalar selectors (`sessions[currentSessionIndex]`, `avatar`). Rows are now a memoized `MessageSelectorRow` with memoized date/text formatting and a stable toggle handler, so selection changes re-render only affected rows. Search results are derived with `useMemo` instead of state updated per keystroke. `useMessageSelector` now uses a functional state update (stable callback, no stale `selection` closure). `src/features/chat/components/chat-list.tsx`: stable `onDragEnd` callback, memoized count label, and stable row click/delete handlers in the memoized `ChatItem`.
+- `src/features/mcp/enabled-client.ts`: new `getMcpEnabledOnce()` shares one in-flight MCP-enabled server-action request between Home and the sidebar (previously two requests for the same static flag) and clears its cache on failure. Covered by `tests/mcp/mcp-enabled-once.test.ts`.
+- `src/app/components/layout/home.tsx`: model-list loading and MCP client initialization are deferred to browser idle time (`requestIdleCallback` with a 2 s timeout, `setTimeout` fallback), so they no longer compete with hydration/first paint. The access-config fetch stays immediate because authorization depends on it.
+- Analytics opt-in: removed the hard-coded default GA ID (`G-89WN60ZK2E`) from `src/constants/paths.ts`; `src/config/server.ts` now uses `gaId: process.env.GA_ID` only (`GA_ID` added to the `ProcessEnv` interface). `src/app/layout.tsx` already rendered Google Analytics/Tag Manager only when an ID is configured, so third-party analytics now load only on explicit deployment opt-in.
+
+Verification after the eighth tranche:
+
+- `pnpm lint` — exit 0, 8 pre-existing warnings, no new warnings.
+- `pnpm typecheck` — pass.
+- `pnpm test:ci` — 49 suites / 218 tests pass (2 new MCP dedup tests).
+- `pnpm build` — pass; `/` First Load JS **493 kB**, page size **399 kB**.
+- `pnpm export` — pass; `/` First Load JS **2.18 MB** (unchanged single chunk).
+- Local Chrome checks: mobile drawer, focus ring, and first-run setup notice from tranches 6–7 still pass; the export modal renders the refactored `MessageSelector`; served HTML contains no Google Tag Manager/Analytics script when `GA_ID` is unset.
+
+Remaining work: P0 profiling/budgets, P3.6-P3.9, P4.8, settings information architecture, and P5 bundle budgets. P1, P2.1-P2.9, P3.1-P3.5, P4.1-P4.7 and the P0 accessibility fixes are recorded above as implemented.
+
 
 ---
 
@@ -142,7 +191,7 @@ No `useShallow`/`useShallow` equivalent is used anywhere, and there are ~21 `use
 - `html-to-image` is statically imported by `src/app/components/features/exporter.tsx:34`, reached from chat (`chat.tsx:116`).
 
 ### F6 — Webpack config can collapse all code splitting — **high for export/desktop**
-`next.config.mjs:4-5,21-25` enables `LimitChunkCountPlugin({ maxChunks: 1 })` for `DISABLE_CHUNK` or `BUILD_MODE=export`; `package.json:14` and `src-tauri/tauri.conf.json` use that mode. `next.config.mjs:41-44` sets `concatenateModules: false`, disabling scope hoisting for every build. `experimental.forceSwcTransforms: true` (`next.config.mjs:52-54`) combined with `.babelrc` gives ambiguous transform behavior.
+`next.config.mjs:4-5,21-25` enables `LimitChunkCountPlugin({ maxChunks: 1 })` for `DISABLE_CHUNK` or `BUILD_MODE=export`; `package.json:14` and `src-tauri/tauri.conf.json` use that mode. The original `concatenateModules: false` finding was removed in the second tranche; verify the current `next.config.mjs` before relying on historical line references. `experimental.forceSwcTransforms: true` (`next.config.mjs:47-49`) combined with `.babelrc` still deserves a build-mode check.
 
 ### F7 — Background loops and global mutations — **medium**
 - MCP market polls every 1 s unconditionally (`src/app/components/features/mcp-market.tsx:77-91`) and calls `checkServerStatus` from inside a sort comparator (`:419-421` agent-reported), i.e. O(n log n) status calls per render.

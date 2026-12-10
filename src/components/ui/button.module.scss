@@ -9,7 +9,6 @@
   transition: all 0.3s ease;
   overflow: hidden;
   user-select: none;
-  outline: none;
   border: none;
   color: var(--black);
 
@@ -43,7 +42,7 @@
   }
 
   &:hover,
-  &:focus {
+  &:focus-visible {
     border-color: var(--primary);
   }
 }

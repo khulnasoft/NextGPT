@@ -32,6 +32,35 @@
   --black-50: rgba(0, 0, 0, 0.5);
   --danger: rgb(207, 34, 46);
 
+  /* semantic color tokens */
+  --color-app-bg: var(--gray);
+  --color-surface: var(--white);
+  --color-surface-raised: var(--white);
+  --color-sidebar-bg: var(--white);
+  --color-text: var(--black);
+  --color-text-muted: var(--gray-500);
+  --color-border: rgba(0, 0, 0, 0.1);
+  --color-border-strong: var(--gray-300);
+  --color-focus-ring: var(--primary);
+  --color-danger: var(--danger);
+  --color-success: rgb(22, 101, 52);
+  --color-warning: rgb(194, 65, 12);
+  --color-scrim: rgba(0, 0, 0, 0.45);
+
+  /* shape tokens */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
   /* shadow */
   --shadow: 50px 50px 100px 10px rgb(0, 0, 0, 0.1);
   --card-shadow: 0px 2px 4px 0px rgb(0, 0, 0, 0.05);
@@ -65,6 +94,21 @@
   --gray-500: rgb(110, 118, 129);
   --black-50: rgba(230, 237, 243, 0.5);
   --danger: rgb(248, 81, 73);
+
+  /* semantic color tokens */
+  --color-app-bg: var(--gray);
+  --color-surface: var(--white);
+  --color-surface-raised: var(--gray-200);
+  --color-sidebar-bg: var(--white);
+  --color-text: var(--black);
+  --color-text-muted: var(--gray-500);
+  --color-border: var(--gray-300);
+  --color-border-strong: rgb(63, 71, 81);
+  --color-focus-ring: var(--primary);
+  --color-danger: var(--danger);
+  --color-success: rgb(74, 222, 128);
+  --color-warning: rgb(251, 146, 60);
+  --color-scrim: rgba(1, 4, 9, 0.65);
 
   div:not(.no-dark) > svg {
     filter: invert(0.5);
@@ -172,6 +216,13 @@ body.dark.theme-sunset {
   }
 }
 
+/* Keyboard focus must always be visible. Interactive components may add
+   their own focus styling, but they must not remove this indicator. */
+:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     @include dark;
@@ -217,10 +268,6 @@ body {
 
   @media only screen and (max-width: 600px) {
     background-color: var(--second);
-  }
-
-  *:focus-visible {
-    outline: none;
   }
 }
 

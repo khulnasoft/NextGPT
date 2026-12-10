@@ -2,7 +2,7 @@
 
 require("../../polyfill");
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./home.module.scss";
 
 import BotIcon from "../../icons/nextgpt-bot.svg";
@@ -21,6 +21,7 @@ import {
   Route,
   Routes,
   useLocation,
+  useNavigate,
 } from "react-router-dom";
 import { SideBar } from "./sidebar";
 import {
@@ -32,7 +33,26 @@ import { getClientConfig } from "@/config/client";
 import { type ClientApi, getClientApi } from "../../client/api";
 import { useAccessStore } from "../../store";
 import clsx from "clsx";
-import { initializeMcpSystem, isMcpEnabled } from "@/features/mcp/actions";
+import { initializeMcpSystem } from "@/features/mcp/actions";
+import { getMcpEnabledOnce } from "@/features/mcp/enabled-client";
+
+// Non-critical startup work (model list, MCP client init) runs once the
+// browser is idle so first paint and hydration stay unblocked. The timeout
+// bounds the delay on busy pages.
+function scheduleIdleTask(task: () => void, timeoutMs = 2000): () => void {
+  if (typeof window === "undefined") {
+    task();
+    return () => {};
+  }
+  if (typeof window.requestIdleCallback === "function") {
+    const handle = window.requestIdleCallback(() => task(), {
+      timeout: timeoutMs,
+    });
+    return () => window.cancelIdleCallback(handle);
+  }
+  const handle = window.setTimeout(task, 0);
+  return () => window.clearTimeout(handle);
+}
 
 export function Loading(props: { noLogo?: boolean }) {
   return (
@@ -142,24 +162,18 @@ const useHasHydrated = () => {
   return hasHydrated;
 };
 
-const loadAsyncGoogleFont = () => {
-  const linkEl = document.createElement("link");
-  const proxyFontUrl = "/google-fonts";
-  const remoteFontUrl = "https://fonts.googleapis.com";
-  const googleFontUrl =
-    getClientConfig()?.buildMode === "export" ? remoteFontUrl : proxyFontUrl;
-  linkEl.rel = "stylesheet";
-  linkEl.href =
-    googleFontUrl +
-    "/css2?family=" +
-    encodeURIComponent("Noto Sans:wght@300;400;700;900") +
-    "&display=swap";
-  document.head.appendChild(linkEl);
-};
-
-export function WindowContent(props: { children: React.ReactNode }) {
+export function WindowContent(props: {
+  children: React.ReactNode;
+  containerRef?: React.Ref<HTMLDivElement>;
+  inert?: boolean;
+}) {
   return (
-    <div className={styles["window-content"]} id={SlotID.AppBody}>
+    <div
+      ref={props.containerRef}
+      aria-hidden={props.inert || undefined}
+      className={styles["window-content"]}
+      id={SlotID.AppBody}
+    >
       {props?.children}
     </div>
   );
@@ -168,6 +182,7 @@ export function WindowContent(props: { children: React.ReactNode }) {
 function Screen() {
   const tightBorder = useAppConfig((state) => state.tightBorder);
   const location = useLocation();
+  const navigate = useNavigate();
   const isArtifact = location.pathname.includes(Path.Artifacts);
   const isHome = location.pathname === Path.Home;
   const isAuth = location.pathname === Path.Auth;
@@ -175,12 +190,40 @@ function Screen() {
   const isSdNew = location.pathname === Path.SdNew;
 
   const isMobileScreen = useMobileScreen();
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
   const shouldTightBorder =
     getClientConfig()?.isApp || (tightBorder && !isMobileScreen);
 
+  // On mobile the navigation drawer is the home state. Any route change
+  // closes it so the conversation is immediately interactive.
   useEffect(() => {
-    loadAsyncGoogleFont();
-  }, []);
+    setMobileSidebarOpen(isMobileScreen && isHome);
+  }, [isMobileScreen, isHome]);
+
+  // Keep the conversation out of the tab order and inaccessible while the
+  // drawer is open. `inert` is not yet in React's DOM typings.
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+
+    if (isMobileScreen && mobileSidebarOpen) {
+      content.setAttribute("inert", "");
+    } else {
+      content.removeAttribute("inert");
+    }
+
+    return () => content.removeAttribute("inert");
+  }, [isMobileScreen, mobileSidebarOpen]);
+
+  const closeMobileSidebar = useCallback(() => {
+    setMobileSidebarOpen(false);
+    // Closing the drawer leaves the conversation visible. Navigating to the
+    // chat route keeps the mobile back button available to reopen navigation.
+    if (isHome) {
+      navigate(Path.Chat);
+    }
+  }, [isHome, navigate]);
 
   if (isArtifact) {
     return (
@@ -193,14 +236,23 @@ function Screen() {
     if (isAuth) return <AuthPage />;
     if (isSd) return <Sd />;
     if (isSdNew) return <Sd />;
+    const mobileSidebarIsOpen = isMobileScreen && mobileSidebarOpen;
     return (
       <>
+        {mobileSidebarIsOpen && (
+          <div
+            className={styles["sidebar-backdrop"]}
+            aria-hidden="true"
+            onClick={closeMobileSidebar}
+          />
+        )}
         <SideBar
           className={clsx({
-            [styles["sidebar-show"]]: isHome,
+            [styles["sidebar-show"]]: mobileSidebarIsOpen,
           })}
+          onClose={mobileSidebarIsOpen ? closeMobileSidebar : undefined}
         />
-        <WindowContent>
+        <WindowContent containerRef={contentRef} inert={mobileSidebarIsOpen}>
           <Routes>
             <Route path={Path.Home} element={<Chat />} />
             <Route path={Path.NewChat} element={<NewChat />} />
@@ -235,10 +287,12 @@ export function useLoadData() {
   const api: ClientApi = getClientApi(providerName);
 
   useEffect(() => {
-    (async () => {
-      const models = await api.llm.models();
-      mergeModels(models);
-    })();
+    return scheduleIdleTask(() => {
+      void (async () => {
+        const models = await api.llm.models();
+        mergeModels(models);
+      })();
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 }
@@ -254,7 +308,7 @@ export function Home() {
 
     const initMcp = async () => {
       try {
-        const enabled = await isMcpEnabled();
+        const enabled = await getMcpEnabledOnce();
         if (enabled) {
           console.log("[MCP] initializing...");
           await initializeMcpSystem(useAccessStore.getState().accessCode);
@@ -264,7 +318,9 @@ export function Home() {
         console.error("[MCP] failed to initialize:", err);
       }
     };
-    initMcp();
+    return scheduleIdleTask(() => {
+      void initMcp();
+    });
   }, []);
 
   if (!useHasHydrated()) {
