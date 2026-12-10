@@ -2,7 +2,7 @@ import { jest } from "@jest/globals";
 import os from "os";
 import path from "path";
 import fs from "fs";
-import { resolveMcpConfigPath } from "../../src/features/mcp/actions";
+import { resolveMcpConfigPath } from "../../src/features/mcp/config-path";
 
 // resolveMcpConfigPath must not depend on the process working directory:
 // `next dev`, `next start`, standalone servers and Tauri all run with

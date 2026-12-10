@@ -8,7 +8,13 @@ import DeleteIcon from "../../icons/delete.svg";
 import RestartIcon from "../../icons/reload.svg";
 import EyeIcon from "../../icons/eye.svg";
 import GithubIcon from "../../icons/github.svg";
-import { List, ListItem, Modal, showToast } from "@/components/ui/ui-lib";
+import {
+  List,
+  ListItem,
+  Modal,
+  showConfirm,
+  showToast,
+} from "@/components/ui/ui-lib";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -19,6 +25,7 @@ import {
   isMcpEnabled,
   pauseMcpServer,
   restartAllClients,
+  removeMcpServer,
   resumeMcpServer,
 } from "@/features/mcp/actions";
 import {
@@ -28,6 +35,10 @@ import {
   ServerConfig,
   ServerStatusResponse,
 } from "@/features/mcp/types";
+import {
+  DEFAULT_MCP_PRESET_SOURCES,
+  normalizePresetServers,
+} from "@/features/mcp/presets";
 import clsx from "clsx";
 import PlayIcon from "../../icons/play.svg";
 import StopIcon from "../../icons/pause.svg";
@@ -160,14 +171,46 @@ export function McpMarketPage() {
   useEffect(() => {
     const loadPresetServers = async () => {
       if (!mcpEnabled) return;
+
+      const configuredSource = process.env.NEXT_PUBLIC_MCP_PRESETS_URL?.trim();
+      const presetSources = [
+        ...(configuredSource ? [configuredSource] : []),
+        ...DEFAULT_MCP_PRESET_SOURCES,
+      ];
+
       try {
         setLoadingPresets(true);
-        const response = await fetch("https://nextgpt.khulnasoft.com/mcp/list");
-        if (!response.ok) {
-          throw new Error("Failed to load preset servers");
+        let loaded: PresetServer[] = [];
+        let lastError: unknown;
+
+        for (const source of presetSources) {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 8000);
+
+          try {
+            const response = await fetch(source, { signal: controller.signal });
+            if (!response.ok) {
+              throw new Error(
+                `Failed to load preset servers (${response.status})`,
+              );
+            }
+            const normalized = normalizePresetServers(await response.json());
+            if (normalized.length > 0) {
+              loaded = normalized;
+              break;
+            }
+            // Keep trying if we got an empty/placeholder list.
+          } catch (err) {
+            lastError = err;
+          } finally {
+            clearTimeout(timeout);
+          }
         }
-        const data = await response.json();
-        setPresetServers(data?.data ?? []);
+
+        if (loaded.length === 0 && lastError) {
+          throw lastError;
+        }
+        setPresetServers(loaded);
       } catch (error) {
         console.error("Failed to load preset servers:", error);
         showToast("Failed to load preset servers");
@@ -364,6 +407,33 @@ export function McpMarketPage() {
       showToast("Server stopped successfully");
     } catch (error) {
       showToast("Failed to stop server");
+      console.error(error);
+    } finally {
+      updateLoadingState(id, null);
+    }
+  };
+
+  // Remove a configured server
+  const removeServer = async (id: string) => {
+    const confirmed = await showConfirm(
+      `Remove MCP server "${id}"? Its saved configuration will be deleted.`,
+    );
+    if (!confirmed) return;
+
+    try {
+      updateLoadingState(id, "Removing server...");
+      const newConfig = await removeMcpServer(id, accessCode);
+      setConfig(newConfig);
+      setClientStatuses((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+      showToast("Server removed successfully");
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : "Failed to remove server",
+      );
       console.error(error);
     } finally {
       updateLoadingState(id, null);
@@ -657,20 +727,12 @@ export function McpMarketPage() {
                     />
                   )}
                   {checkServerStatus(server.id).status === "paused" ? (
-                    <>
-                      <IconButton
-                        icon={<PlayIcon />}
-                        text="Start"
-                        onClick={() => restartServer(server.id)}
-                        disabled={isLoading}
-                      />
-                      {/* <IconButton
-                        icon={<DeleteIcon />}
-                        text="Remove"
-                        onClick={() => removeServer(server.id)}
-                        disabled={isLoading}
-                      /> */}
-                    </>
+                    <IconButton
+                      icon={<PlayIcon />}
+                      text="Start"
+                      onClick={() => restartServer(server.id)}
+                      disabled={isLoading}
+                    />
                   ) : (
                     <>
                       <IconButton
@@ -693,6 +755,12 @@ export function McpMarketPage() {
                       />
                     </>
                   )}
+                  <IconButton
+                    icon={<DeleteIcon />}
+                    text="Remove"
+                    onClick={() => removeServer(server.id)}
+                    disabled={isLoading}
+                  />
                 </>
               ) : (
                 <IconButton

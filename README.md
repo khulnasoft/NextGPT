@@ -360,6 +360,12 @@ Customize Stability API url.
 Enable MCP（Model Context Protocol）Feature. For security, MCP also requires
 `CODE` to be configured; all MCP server actions verify that access code.
 
+### `NEXT_PUBLIC_MCP_PRESETS_URL` (optional)
+
+Custom URL for the MCP Market preset list. It should return a JSON array, or an
+object containing a `data`, `servers`, or `items` array. When unset or
+unavailable, built-in fallback sources are used.
+
 ### `SILICONFLOW_API_KEY` (optional)
 
 SiliconFlow API Key.
