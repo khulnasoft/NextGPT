@@ -8,6 +8,28 @@ NextGPT is a mature multi-provider AI client spanning Next.js, browser/PWA, and 
 
 The checkout already has feature-oriented modules such as `src/features/chat`, `src/features/settings`, `src/features/plugins`, `src/i18n`, and `src/lib`. Some existing architecture documents still describe earlier locations under `src/app/`, and the performance plan records completed implementation tranches alongside older initial findings. Treat historical measurements and file references as leads, not as current-state facts, until re-verified.
 
+## Implementation kickoff — Phase 0 baseline
+
+**Run date:** 2026-12-10
+
+**Baseline commit:** `4d07ac57a08709ad87e1b9466d141b317672e2f6`
+
+**Working branch:** `v0/roadmap-phase-0`
+
+Checks run against this checkout:
+
+| Check | Result | Notes |
+|---|---|---|
+| `pnpm typecheck` | Pass | `tsc --noEmit`, no diagnostics |
+| `pnpm lint` | Pass with warnings | Existing hook-dependency and `<img>` warnings; no lint errors |
+| `pnpm test:ci` | Pass | 44 suites, 201 tests |
+| `pnpm build` | Pass with build warnings | Next.js 14.2.35 standalone build completed; webpack reported SCSS cache-serialization warnings |
+| `pnpm export` | Pass with build warnings | Static export completed; same SCSS cache-serialization warning class |
+
+The prior baseline figures in `REFACTORING_PLAN.md` and `UI_PERFORMANCE_PLAN.md` are historical and must not be treated as this checkout's current measurements. Current source includes extracted `src/features/chat`, `src/features/realtime`, `src/features/voice`, `src/components/ui`, and `src/i18n` modules; several architecture documents still describe the earlier `src/app/` locations. The 2026-12-10 run did not collect production Lighthouse/Web Vitals, bundle-size metrics, React Profiler counts, or IndexedDB write counts, so those remain unmeasured. This records an initial engineering baseline, not completion of Phase 0.
+
+The build configuration at `next.config.mjs` still sets `eslint.ignoreDuringBuilds` and `typescript.ignoreBuildErrors` to `true`. CI workflow `.github/workflows/test.yml` runs Jest only, so passing build output is not a substitute for the explicit typecheck and lint commands above.
+
 ## Current-state assessment
 
 ### Strengths
