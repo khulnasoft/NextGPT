@@ -274,7 +274,7 @@ const en: LocaleType = {
           NamespaceSubTitle: "Name used to identify this backup in the store",
           AccessKey: "Access Key",
           AccessKeySubTitle:
-            "Only required when VERCEL_STORAGE_ACCESS_KEY is set on the server",
+            "Required on the server and here to access Vercel Storage sync",
         },
       },
 
