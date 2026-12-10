@@ -1,5 +1,10 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 const mode = process.env.BUILD_MODE ?? "standalone";
 console.log("[Next] build mode", mode);
+
+const currentDir = path.dirname(fileURLToPath(import.meta.url));
 
 const disableChunk = !!process.env.DISABLE_CHUNK || mode === "export";
 console.log("[Next] build with chunk: ", !disableChunk);
@@ -37,6 +42,17 @@ const nextConfig = {
       crypto: false,
       stream: false,
     };
+
+    // Static export has no server runtime: replace the MCP server-action
+    // module with a client-safe stub so `output: "export"` can build.
+    if (mode === "export") {
+      config.plugins.push(
+        new webpack.NormalModuleReplacementPlugin(
+          /^@\/features\/mcp\/actions$/,
+          path.resolve(currentDir, "src/features/mcp/actions.export.ts"),
+        ),
+      );
+    }
 
     return config;
   },
@@ -116,3 +132,4 @@ if (mode !== "export") {
 }
 
 export default nextConfig;
+
