@@ -20,6 +20,7 @@ fs.writeFile(
   function (error) {
     if (error) {
       console.error("[Build] failed to build masks", error);
+      process.exitCode = 1;
     }
   },
 );

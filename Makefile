@@ -53,7 +53,7 @@ app-dev: ## Start Tauri dev mode (desktop app)
 	pnpm app:dev
 
 .PHONY: app-build
-app-build: ## Build the Tauri desktop app (all platform bundles)
+app-build: ## Build the Tauri desktop app (bundles for the current platform)
 	pnpm app:build
 
 .PHONY: app-build-linux
