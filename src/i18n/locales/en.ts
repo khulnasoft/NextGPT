@@ -158,6 +158,13 @@ const en: LocaleType = {
     DeleteChat: "Confirm to delete the selected conversation?",
     DeleteToast: "Chat Deleted",
     Revert: "Revert",
+    Setup: {
+      Title: "Finish setting up NextGPT",
+      Description:
+        "Add a provider API key or an access code to start chatting. Your conversation history stays on this device.",
+      ProviderSettings: "Configure provider",
+      EnterAccessCode: "Enter access code",
+    },
   },
   Settings: {
     Title: "Settings",

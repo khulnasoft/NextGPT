@@ -94,6 +94,21 @@
   }
 }
 
+.sidebar-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background-color: var(--color-scrim);
+  cursor: pointer;
+}
+
 .window-content {
   width: var(--window-content-width);
   height: 100%;
@@ -119,13 +134,19 @@
     position: absolute;
     left: -100%;
     z-index: 1000;
+    width: min(86vw, 360px);
     height: var(--full-height);
-    transition: all ease 0.3s;
-    box-shadow: none;
+    background-color: var(--color-sidebar-bg);
+    transition: left ease 0.3s;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
   }
 
   .sidebar-show {
     left: 0;
+  }
+
+  .sidebar-header {
+    padding-right: 56px;
   }
 
   .mobile {

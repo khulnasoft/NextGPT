@@ -35,5 +35,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Run TypeScript typecheck
+        run: pnpm typecheck
+
+      - name: Run ESLint
+        run: pnpm lint
+
       - name: Run Jest tests
         run: pnpm test:ci
+
+      - name: Build (standalone) for bundle budget
+        run: pnpm build
+
+      - name: Check bundle budgets (P0/P5)
+        run: pnpm bundle:check

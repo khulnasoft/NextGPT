@@ -8,16 +8,23 @@ import {
   OnDragEndResponder,
 } from "@hello-pangea/dnd";
 
-import { useChatStore } from "@/app/store";
+import { useChatStore } from "@/features/chat/store/chat";
 
 import Locale from "@/i18n/locales";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Path } from "@/constants";
 import { MaskAvatar } from "@/app/components/forms/mask";
 import { Mask } from "@/features/prompts/store/mask";
-import { memo, useCallback, useMemo, useRef, useEffect } from "react";
+import {
+  memo,
+  useCallback,
+  useMemo,
+  useRef,
+  useEffect,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
 import { showConfirm } from "@/components/ui/ui-lib";
-import { useMobileScreen } from "@/app/utils";
+import { useMobileScreen } from "@/app/utils/dom";
 import clsx from "clsx";
 
 function ChatItemBase(props: {
@@ -35,6 +42,22 @@ function ChatItemBase(props: {
   const time = useMemo(
     () => new Date(props.lastUpdate).toLocaleString(),
     [props.lastUpdate],
+  );
+  const countLabel = useMemo(
+    () => Locale.ChatItem.ChatItemCount(props.count),
+    [props.count],
+  );
+  const { onSelect, onDelete, index } = props;
+  const handleSelect = useCallback(() => {
+    onSelect?.(index);
+  }, [onSelect, index]);
+  const handleDelete = useCallback(
+    (e: ReactMouseEvent<HTMLDivElement>) => {
+      onDelete?.(index);
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    [onDelete, index],
   );
   const draggableRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -55,16 +78,14 @@ function ChatItemBase(props: {
               props.selected &&
               (currentPath === Path.Chat || currentPath === Path.Home),
           })}
-          onClick={() => props.onSelect?.(props.index)}
+          onClick={handleSelect}
           ref={(ele) => {
             draggableRef.current = ele;
             provided.innerRef(ele);
           }}
           {...provided.draggableProps}
           {...provided.dragHandleProps}
-          title={`${props.title}\n${Locale.ChatItem.ChatItemCount(
-            props.count,
-          )}`}
+          title={`${props.title}\n${countLabel}`}
         >
           {props.narrow ? (
             <div className={styles["chat-item-narrow"]}>
@@ -82,9 +103,7 @@ function ChatItemBase(props: {
             <>
               <div className={styles["chat-item-title"]}>{props.title}</div>
               <div className={styles["chat-item-info"]}>
-                <div className={styles["chat-item-count"]}>
-                  {Locale.ChatItem.ChatItemCount(props.count)}
-                </div>
+                <div className={styles["chat-item-count"]}>{countLabel}</div>
                 <div className={styles["chat-item-date"]}>{time}</div>
               </div>
             </>
@@ -92,11 +111,7 @@ function ChatItemBase(props: {
 
           <div
             className={styles["chat-item-delete"]}
-            onClickCapture={(e) => {
-              props.onDelete?.(props.index);
-              e.preventDefault();
-              e.stopPropagation();
-            }}
+            onClickCapture={handleDelete}
           >
             <DeleteIcon />
           </div>
@@ -137,21 +152,24 @@ export function ChatList(props: { narrow?: boolean }) {
     [deleteSession, isMobileScreen, props.narrow],
   );
 
-  const onDragEnd: OnDragEndResponder = (result) => {
-    const { destination, source } = result;
-    if (!destination) {
-      return;
-    }
+  const onDragEnd = useCallback<OnDragEndResponder>(
+    (result) => {
+      const { destination, source } = result;
+      if (!destination) {
+        return;
+      }
 
-    if (
-      destination.droppableId === source.droppableId &&
-      destination.index === source.index
-    ) {
-      return;
-    }
+      if (
+        destination.droppableId === source.droppableId &&
+        destination.index === source.index
+      ) {
+        return;
+      }
 
-    moveSession(source.index, destination.index);
-  };
+      moveSession(source.index, destination.index);
+    },
+    [moveSession],
+  );
 
   return (
     <DragDropContext onDragEnd={onDragEnd}>

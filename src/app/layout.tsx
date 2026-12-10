@@ -33,6 +33,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const serverConfig = getServerSideConfig();
+  const isExport = process.env.BUILD_MODE === "export";
+  const googleFontHost = isExport
+    ? "https://fonts.googleapis.com"
+    : "/google-fonts";
+  const googleFontStylesheet = `${googleFontHost}/css2?family=Noto+Sans:wght@400;600;700&display=swap`;
 
   return (
     <html lang="en">
@@ -42,6 +47,15 @@ export default function RootLayout({
           name="viewport"
           content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
         />
+        {isExport && (
+          <link rel="preconnect" href="https://fonts.googleapis.com" />
+        )}
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link rel="stylesheet" href={googleFontStylesheet} />
         <link
           rel="manifest"
           href="/site.webmanifest"
