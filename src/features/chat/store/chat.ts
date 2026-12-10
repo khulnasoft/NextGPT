@@ -36,6 +36,7 @@ import { collectModelsWithDefaultModel } from "@/app/utils/model";
 import { createEmptyMask, Mask, DEFAULT_TOPIC } from "@/features/prompts/store/mask";
 export { DEFAULT_TOPIC };
 import { executeMcpAction, getAllTools, isMcpEnabled } from "@/features/mcp/actions";
+import { getMcpEnabledOnce } from "@/features/mcp/enabled-client";
 import { extractMcpJson, isMcpJson } from "@/features/mcp/utils";
 
 let _localStorage: ReturnType<typeof safeLocalStorage> | null = null;
@@ -430,7 +431,7 @@ export const useChatStore = createPersistStore(
 
         get().updateStat(message, targetSession);
 
-        get().checkMcpJson(message);
+        void get().checkMcpJson(message);
 
         get().summarizeSession(false, targetSession);
       },
@@ -921,12 +922,12 @@ export const useChatStore = createPersistStore(
       },
 
       /** check if the message contains MCP JSON and execute the MCP action */
-      checkMcpJson(message: ChatMessage) {
-        const mcpEnabled = isMcpEnabled();
-        if (!mcpEnabled) return;
-        const content = getMessageTextContent(message);
-        if (isMcpJson(content)) {
-          try {
+      async checkMcpJson(message: ChatMessage) {
+        try {
+          if (!(await getMcpEnabledOnce())) return;
+
+          const content = getMessageTextContent(message);
+          if (isMcpJson(content)) {
             const mcpRequest = extractMcpJson(content);
             if (mcpRequest) {
               console.debug("[MCP Request]", mcpRequest);
@@ -950,9 +951,9 @@ export const useChatStore = createPersistStore(
                 })
                 .catch((error) => showToast("MCP execution failed", error));
             }
-          } catch (error) {
-            console.error("[Check MCP JSON]", error);
           }
+        } catch (error) {
+          console.error("[Check MCP JSON]", error);
         }
       },
     };

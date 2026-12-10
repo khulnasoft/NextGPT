@@ -59,10 +59,10 @@
     },
     "bundle": {
       "active": true,
-      "category": "DeveloperTool",
+      "category": "Utility",
       "copyright": "2023, Zhang Yifei All Rights Reserved.",
       "deb": {
-        "depends": []
+        "depends": ["libssl3"]
       },
       "externalBin": [],
       "icon": [

@@ -1,0 +1,7 @@
+# Tauri v1 / wry 0.24 does not compile on newer Rust stable (>= ~1.90)
+# because of a glob trait-import resolution change in `wry` (webkit2gtk
+# `SettingsExt`). Pin a toolchain that is validated for this desktop stack.
+# Remove this pin after migrating to Tauri v2.
+[toolchain]
+channel = "1.82.0"
+profile = "minimal"
