@@ -55,7 +55,19 @@ export default function RootLayout({
           href="https://fonts.gstatic.com"
           crossOrigin="anonymous"
         />
-        <link rel="stylesheet" href={googleFontStylesheet} />
+        {/* Load the font stylesheet at runtime so it cannot block first
+            paint; fallback fonts render until it arrives. */}
+        <link rel="preload" as="style" href={googleFontStylesheet} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function () { var link = document.createElement("link"); link.rel = "stylesheet"; link.href = ${JSON.stringify(
+              googleFontStylesheet,
+            )}; document.head.appendChild(link); })();`,
+          }}
+        />
+        <noscript>
+          <link rel="stylesheet" href={googleFontStylesheet} />
+        </noscript>
         <link
           rel="manifest"
           href="/site.webmanifest"

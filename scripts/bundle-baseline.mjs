@@ -33,12 +33,15 @@ const budgetsPath = resolve(
 // realtime voice, message export). Matched case-insensitively against the
 // initial chunk contents. Note "heic" alone legitimately appears in the
 // upload mime-type check, so match the library name instead.
+// For rt-client (realtime voice), use a protocol string literal emitted by
+// the package's bundle rather than the package name, which may not survive
+// minification/chunking.
 const FORBIDDEN_MARKERS = [
-  "mermaid",
-  "heic2any",
-  "emoji-picker",
-  "livekit",
-  "html-to-image",
+  { name: "mermaid", pattern: "mermaid" },
+  { name: "heic2any", pattern: "heic2any" },
+  { name: "emoji-picker", pattern: "emoji-picker" },
+  { name: "rt-client", pattern: "input_audio_buffer.speech_started" },
+  { name: "html-to-image", pattern: "html-to-image" },
 ];
 
 function fail(message) {
@@ -82,10 +85,20 @@ const largestChunk = chunks[0];
 
 const markerHits = [];
 for (const { file } of chunks) {
-  const content = readFileSync(join(nextDir, file), "utf8").toLowerCase();
+  const content = readFileSync(join(nextDir, file), "utf8");
+  const lower = content.toLowerCase();
   for (const marker of FORBIDDEN_MARKERS) {
-    if (content.includes(marker)) {
-      markerHits.push({ marker, file });
+    const pattern =
+      typeof marker === "string" ? marker : marker.pattern;
+    const name = typeof marker === "string" ? marker : marker.name;
+    // Package-name markers are matched case-insensitively; protocol/string
+    // literals from bundled code are matched as-is to avoid false positives.
+    const haystack =
+      typeof marker === "string" || /^[a-z0-9-]+$/.test(pattern)
+        ? lower
+        : content;
+    if (haystack.includes(pattern)) {
+      markerHits.push({ marker: name, file });
     }
   }
 }

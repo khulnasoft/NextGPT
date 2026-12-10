@@ -161,7 +161,7 @@ const en: LocaleType = {
     Setup: {
       Title: "Finish setting up NextGPT",
       Description:
-        "Add a provider API key or an access code to start chatting. Your conversation history stays on this device.",
+        "Add a provider API key or an access code to start chatting. Your conversation history stays on this device unless you use cloud sync.",
       ProviderSettings: "Configure provider",
       EnterAccessCode: "Enter access code",
     },

@@ -158,7 +158,7 @@ const bn = {
     Setup: {
       Title: "完成 NextGPT 初始设置",
       Description:
-        "添加服务商 API 密钥或访问码后即可开始对话。对话记录仅保存在当前设备。",
+        "添加服务商 API 密钥或访问码后即可开始对话。除非使用云同步，对话记录仅保存在当前设备。",
       ProviderSettings: "配置服务商",
       EnterAccessCode: "输入访问码",
     },

@@ -294,6 +294,10 @@ export function SideBar(props: { className?: string; onClose?: () => void }) {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        // A nested overlay (confirm dialog, modal) handles Escape itself.
+        // Suspend drawer closing so dismissing the overlay does not also
+        // close the drawer or navigate away.
+        if (document.querySelector(".modal-mask")) return;
         event.preventDefault();
         onClose();
         return;

@@ -1445,11 +1445,30 @@ function ChatView() {
       }
     }
     store.updateTargetSession(current, (session) => {
-      const target = [...session.mask.context, ...session.messages].find(
+      const messageIndex = session.messages.findIndex(
         (m) => m.id === message.id,
       );
-      if (target) {
-        target.content = newContent;
+      if (messageIndex >= 0) {
+        // Replace rather than mutate so memoized rows (and the text cache in
+        // MessageSelector) see the new content; other messages keep their
+        // identities.
+        session.messages[messageIndex] = {
+          ...session.messages[messageIndex],
+          content: newContent,
+        };
+        return;
+      }
+
+      const contextIndex = session.mask.context.findIndex(
+        (m) => m.id === message.id,
+      );
+      if (contextIndex >= 0) {
+        const context = session.mask.context.slice();
+        context[contextIndex] = {
+          ...context[contextIndex],
+          content: newContent,
+        };
+        session.mask = { ...session.mask, context };
       }
     });
   }, []);
@@ -1602,6 +1621,7 @@ function ChatView() {
       isAuthorized: state.isAuthorized(),
       disableFastLink: state.disableFastLink,
       update: state.update,
+      needCode: state.needCode,
     })),
   );
   const [speechStatus, setSpeechStatus] = useState(false);
@@ -1788,6 +1808,10 @@ function ChatView() {
   const [showPromptModal, setShowPromptModal] = useState(false);
 
   const clientConfig = useMemo(() => getClientConfig(), []);
+
+  // Access-code entry is only available on web builds with access control
+  // enabled. App builds route auth to Settings instead.
+  const showAccessCodeEntry = !clientConfig?.isApp && accessStore.needCode;
 
   const autoFocus = !isMobileScreen; // wont auto focus on mobile screen
   const showMaxIcon = !isMobileScreen && !clientConfig?.isApp;
@@ -2140,13 +2164,15 @@ function ChatView() {
                 >
                   {Locale.Home.Setup.ProviderSettings}
                 </button>
-                <button
-                  type="button"
-                  className={styles["setup-notice-action"]}
-                  onClick={() => navigate(Path.Auth)}
-                >
-                  {Locale.Home.Setup.EnterAccessCode}
-                </button>
+                {showAccessCodeEntry && (
+                  <button
+                    type="button"
+                    className={styles["setup-notice-action"]}
+                    onClick={() => navigate(Path.Auth)}
+                  >
+                    {Locale.Home.Setup.EnterAccessCode}
+                  </button>
+                )}
               </div>
             </div>
           </div>

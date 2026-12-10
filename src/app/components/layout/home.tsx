@@ -2,7 +2,13 @@
 
 require("../../polyfill");
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import styles from "./home.module.scss";
 
 import BotIcon from "../../icons/nextgpt-bot.svg";
@@ -203,7 +209,10 @@ function Screen() {
 
   // Keep the conversation out of the tab order and inaccessible while the
   // drawer is open. `inert` is not yet in React's DOM typings.
-  useEffect(() => {
+  // Layout cleanup removes inert before passive effect cleanups run, so the
+  // drawer can restore focus in its own effect cleanup without targeting
+  // inert content.
+  useLayoutEffect(() => {
     const content = contentRef.current;
     if (!content) return;
 

@@ -82,6 +82,7 @@ export function McpMarketPage() {
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let delay = 1000;
+    let inFlight = false;
 
     const updateStatuses = async (): Promise<boolean> => {
       try {
@@ -120,15 +121,20 @@ export function McpMarketPage() {
     };
 
     const tick = async () => {
-      if (cancelled) return;
+      if (cancelled || inFlight) return;
 
       if (document.visibilityState === "hidden") {
         schedule(10000);
         return;
       }
 
-      const changed = await updateStatuses();
-      delay = changed ? 1000 : Math.min(delay * 2, 10000);
+      inFlight = true;
+      try {
+        const changed = await updateStatuses();
+        delay = changed ? 1000 : Math.min(delay * 2, 10000);
+      } finally {
+        inFlight = false;
+      }
       schedule(delay);
     };
 
