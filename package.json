@@ -20,7 +20,9 @@
     "prepare": "husky install",
     "proxy-dev": "node ./scripts/proxy-dev.mjs",
     "test": "node --no-warnings --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
-    "test:ci": "node --no-warnings --experimental-vm-modules node_modules/jest/bin/jest.js --ci"
+    "test:ci": "node --no-warnings --experimental-vm-modules node_modules/jest/bin/jest.js --ci",
+    "bundle:report": "node scripts/bundle-baseline.mjs",
+    "bundle:check": "node scripts/bundle-baseline.mjs --check"
   },
   "dependencies": {
     "@fortaine/fetch-event-source": "^3.0.6",

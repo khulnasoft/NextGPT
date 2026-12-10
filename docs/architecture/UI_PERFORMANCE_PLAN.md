@@ -159,7 +159,20 @@ Verification after the eighth tranche:
 - `pnpm export` — pass; `/` First Load JS **2.18 MB** (unchanged single chunk).
 - Local Chrome checks: mobile drawer, focus ring, and first-run setup notice from tranches 6–7 still pass; the export modal renders the refactored `MessageSelector`; served HTML contains no Google Tag Manager/Analytics script when `GA_ID` is unset.
 
-Remaining work: P0 profiling/budgets, P3.6-P3.9, P4.8, settings information architecture, and P5 bundle budgets. P1, P2.1-P2.9, P3.1-P3.5, P4.1-P4.7 and the P0 accessibility fixes are recorded above as implemented.
+Ninth tranche implemented (P0.2/P0.4, P5 bundle budgets):
+
+- `scripts/bundle-baseline.mjs`: measures the `/` route from a standalone `pnpm build` — raw initial JS bytes (build-manifest `rootMainFiles` + app-build-manifest `/layout` + `/page`), largest initial chunk, top-10 chunks, and a scan that fails if code from lazily loaded features (`mermaid`, `heic2any`, `emoji-picker`, `livekit`, `html-to-image`) appears in initial chunks. Modes: default/`pnpm bundle:report` (report, `--json` supported) and `pnpm bundle:check` (exit 1 on budget/marker violation, exit 2 when no build output exists).
+- `scripts/bundle-budgets.json`: initial-JS budget **1,850,000 bytes** and largest-chunk budget **620,000 bytes** (raw), ~10% headroom over the measured baseline below. Adjust only with a recorded measurement.
+- CI (`.github/workflows/test.yml`) now also runs `pnpm build` + `pnpm bundle:check`, so bundle regressions fail CI. The export/Tauri build is excluded from the gate (single chunk by design) and continues to be measured separately.
+- P0.1 (React Profiler streaming trace) and P0.3 (cold-cache production Lighthouse) are still outstanding and are **not** claimed; the baseline table in §4 records bundle numbers only until those traces exist.
+
+Verification after the ninth tranche:
+
+- `pnpm bundle:report` on a fresh standalone build — initial JS **1,691,352 bytes** (11 files, raw), largest chunk **565,030 bytes** (`app/page-*.js`), 0 forbidden markers in initial chunks.
+- `pnpm bundle:check` — pass (exit 0). Negative checks verified: a 1-byte budget file exits 1 listing both violations; a missing `.next` dir exits 2 with a “run pnpm build” hint.
+- `pnpm lint` / `pnpm typecheck` / `pnpm test:ci` — unchanged from the eighth tranche (no source changes in this tranche besides CI/scripts).
+
+Remaining work: P0.1/P0.3 profiling traces, P3.6-P3.9, P4.8, settings information architecture. P1, P2.1-P2.9, P3.1-P3.5, P4.1-P4.7, P0.2/P0.4/P5 (bundle) and the P0 accessibility fixes are recorded above as implemented.
 
 
 ---
@@ -314,10 +327,12 @@ Plus P0-specific checks:
 
 Baseline table to be filled in P0:
 
+Measured with `pnpm bundle:report` after a standalone `pnpm build` (raw bytes), plus the route table printed by `next build`. Export mode collapses to one chunk by design (see F6) and is excluded from the budget gate.
+
 | Metric | Baseline (P0) | After P1 | After P2 | After P3 | After P4 |
 |---|---|---|---|---|---|
-| Streamed response renders | — | — | — | — | — |
-| IndexedDB writes / response | — | — | — | — | — |
-| Initial JS (build / export) | — | — | — | — | — |
-| Largest chunk | — | — | — | — | — |
-| LCP / TBT / TTI | — | — | — | — | — |
+| Streamed response renders | — (pending P0.1 Profiler trace) | — | — | — | — |
+| IndexedDB writes / response | — (pending P0.1 trace) | — | — | — | — |
+| Initial JS (build / export) | 921 kB First Load (first tranche, pre-lazy-loading) | 921 kB / 2.19 MB | 496 kB / 2.18 MB | 493 kB / 2.18 MB | 493 kB / 2.18 MB |
+| Largest chunk (initial, raw) | not recorded pre-tranche | — | — | 565,030 B (`app/page-*.js`); initial total 1,691,352 B raw (11 files) | unchanged; budget 620,000 B |
+| LCP / TBT / TTI | — (pending P0.3 cold-cache production Lighthouse; dev-only smoke sample in tranche 4 is not a baseline) | — | — | — | — |

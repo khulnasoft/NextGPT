@@ -43,3 +43,9 @@ jobs:
 
       - name: Run Jest tests
         run: pnpm test:ci
+
+      - name: Build (standalone) for bundle budget
+        run: pnpm build
+
+      - name: Check bundle budgets (P0/P5)
+        run: pnpm bundle:check
