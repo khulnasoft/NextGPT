@@ -8,7 +8,7 @@ import {
   OnDragEndResponder,
 } from "@hello-pangea/dnd";
 
-import { useChatStore } from "@/app/store";
+import { useChatStore } from "@/features/chat/store/chat";
 
 import Locale from "@/i18n/locales";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -24,7 +24,7 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import { showConfirm } from "@/components/ui/ui-lib";
-import { useMobileScreen } from "@/app/utils";
+import { useMobileScreen } from "@/app/utils/dom";
 import clsx from "clsx";
 
 function ChatItemBase(props: {

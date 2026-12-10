@@ -22,7 +22,8 @@ import CloseIcon from "../../icons/close.svg";
 
 import Locale from "@/i18n/locales";
 
-import { useAppConfig, useChatStore } from "../../store";
+import { useAppConfig } from "@/features/settings/store/config";
+import { useChatStore } from "@/features/chat/store/chat";
 
 import {
   DEFAULT_SIDEBAR_WIDTH,
@@ -34,7 +35,7 @@ import {
 } from "@/constants";
 
 import { Link, useNavigate } from "react-router-dom";
-import { isIOS, useMobileScreen } from "../../utils";
+import { isIOS, useMobileScreen } from "../../utils/dom";
 import dynamic from "next/dynamic";
 import { Selector, showConfirm } from "@/components/ui/ui-lib";
 import clsx from "clsx";

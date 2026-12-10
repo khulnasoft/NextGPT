@@ -14,7 +14,7 @@ import {
   useDeferredValue,
 } from "react";
 import dynamic from "next/dynamic";
-import { copyToClipboard, useWindowSize } from "../../utils";
+import { copyToClipboard, useWindowSize } from "../../utils/dom";
 import Locale from "@/i18n/locales";
 import LoadingIcon from "../../icons/three-dots.svg";
 import ReloadButtonIcon from "../../icons/reload.svg";
@@ -26,7 +26,7 @@ import {
   HTMLPreview,
   HTMLPreviewHandler,
 } from "../features/artifacts";
-import { useChatStore } from "../../store";
+import { useChatStore } from "@/features/chat/store/chat";
 import { IconButton } from "@/components/ui/button";
 
 import { useAppConfig } from "@/features/settings/store/config";

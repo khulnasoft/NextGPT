@@ -52,31 +52,37 @@ import McpToolIcon from "@/app/icons/tool.svg";
 import HeadphoneIcon from "@/app/icons/headphone.svg";
 import {
   BOT_HELLO,
-  ChatMessage,
   createMessage,
   DEFAULT_TOPIC,
-  ModelType,
+  useChatStore,
+  type ChatMessage,
+} from "@/features/chat/store/chat";
+import { useAccessStore } from "@/features/authentication/store/access";
+import {
   SubmitKey,
   Theme,
-  useAccessStore,
   useAppConfig,
-  useChatStore,
-  usePluginStore,
-} from "@/app/store";
+  type ModelType,
+} from "@/features/settings/store/config";
+import { usePluginStore } from "@/features/plugins/store/plugin";
 
 import {
   autoGrowTextArea,
   copyToClipboard,
+  selectOrCopy,
+  useMobileScreen,
+} from "@/app/utils/dom";
+import {
   getMessageImages,
   getMessageTextContent,
+} from "@/app/utils/message";
+import {
+  getModelSizes,
   isDalle3,
   isVisionModel,
-  getModelSizes,
-  supportsCustomSize,
-  useMobileScreen,
-  selectOrCopy,
   showPlugins,
-} from "@/app/utils";
+  supportsCustomSize,
+} from "@/app/utils/model-detect";
 import { safeLocalStorage } from "@/lib/storage/storage";
 
 import { uploadImage as uploadImageRemote } from "@/app/utils/chat";

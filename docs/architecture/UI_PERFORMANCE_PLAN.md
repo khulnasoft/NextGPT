@@ -172,7 +172,19 @@ Verification after the ninth tranche:
 - `pnpm bundle:check` — pass (exit 0). Negative checks verified: a 1-byte budget file exits 1 listing both violations; a missing `.next` dir exits 2 with a “run pnpm build” hint.
 - `pnpm lint` / `pnpm typecheck` / `pnpm test:ci` — unchanged from the eighth tranche (no source changes in this tranche besides CI/scripts).
 
-Remaining work: P0.1/P0.3 profiling traces, P3.6-P3.9, P4.8, settings information architecture. P1, P2.1-P2.9, P3.1-P3.5, P4.1-P4.7, P0.2/P0.4/P5 (bundle) and the P0 accessibility fixes are recorded above as implemented.
+Tenth tranche implemented (P3.7 core-route leaf imports, P3.8 config):
+
+- Core route files no longer import the wide barrels (`@/app/utils`, `@/app/store`): leaf imports in `src/app/components/layout/home.tsx`, `sidebar.tsx`, `src/app/components/markdown/markdown.tsx`, `src/features/chat/components/chat.tsx`, `chat-list.tsx`, and `message-selector.tsx` (e.g. `useChatStore` from `@/features/chat/store/chat`, `useMobileScreen`/`copyToClipboard` from `@/app/utils/dom`, `isVisionModel` from `@/app/utils/model-detect`). The barrels remain for non-core callers, but the initial route graph no longer evaluates unrelated utility/store modules through them. Non-core barrel imports (platforms, settings, SD, forms) are unchanged.
+- `next.config.mjs`: removed `experimental.forceSwcTransforms` and deleted `.babelrc` (its only content was a browserslist preset-env). With no Babel config in the repo, Next.js and Jest (via `next/jest`) both use SWC by default, so transform behavior is unambiguous. `LimitChunkCountPlugin` stays scoped to export/`DISABLE_CHUNK` (unchanged from tranche 2; `concatenateModules: false` was already removed).
+
+Verification after the tenth tranche:
+
+- `pnpm typecheck` — pass. `pnpm lint` — exit 0, 8 pre-existing warnings. `pnpm test:ci` — 49 suites / 218 tests pass (confirms the SWC Jest transform works without `.babelrc`).
+- `pnpm build` — pass; `/` First Load JS **493 kB**, raw initial JS **1,691,117 bytes** (was 1,691,352; −235 B — webpack already tree-shook the barrels, so the win is removing side-effect evaluation risk rather than size), largest chunk 564,795 B, `pnpm bundle:check` passes.
+- `pnpm export` — pass; `/` First Load JS **2.18 MB** (unchanged single chunk; `bundle:check` correctly rejects export output, which is why CI gates the standalone build only).
+- Browser smoke (dev server, 1280 × 860): app renders identically with the setup notice; no module-init errors from the leaf-import changes.
+
+Remaining work: P0.1/P0.3 profiling traces, P3.6 (locale code-splitting), P3.9 (markdown/highlight CSS into the markdown chunk, KaTeX fonts), P4.8 (image optimization), settings information architecture. P1, P2.1-P2.9, P3.1-P3.5/P3.7/P3.8, P4.1-P4.7, P0.2/P0.4/P5 (bundle) and the P0 accessibility fixes are recorded above as implemented.
 
 
 ---

@@ -1,5 +1,9 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
-import { ChatMessage, useAppConfig, useChatStore } from "@/app/store";
+import {
+  useChatStore,
+  type ChatMessage,
+} from "@/features/chat/store/chat";
+import { useAppConfig } from "@/features/settings/store/config";
 import { Updater } from "@/app/typing";
 import { IconButton } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/emoji";
@@ -7,7 +11,7 @@ import { MaskAvatar } from "@/app/components/forms/mask";
 import Locale from "@/i18n/locales";
 
 import styles from "./message-selector.module.scss";
-import { getMessageTextContent } from "@/app/utils";
+import { getMessageTextContent } from "@/app/utils/message";
 import clsx from "clsx";
 
 const LATEST_COUNT = 4;

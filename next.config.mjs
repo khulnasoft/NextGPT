@@ -44,9 +44,8 @@ const nextConfig = {
   images: {
     unoptimized: mode === "export",
   },
-  experimental: {
-    forceSwcTransforms: true,
-  },
+  // No experimental.forceSwcTransforms: with no Babel config in the repo,
+  // Next.js uses SWC by default for both builds and Jest (via next/jest).
 };
 
 const CorsHeaders = [

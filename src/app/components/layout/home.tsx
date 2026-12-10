@@ -8,7 +8,7 @@ import styles from "./home.module.scss";
 import BotIcon from "../../icons/nextgpt-bot.svg";
 import LoadingIcon from "../../icons/three-dots.svg";
 
-import { getCSSVar, useMobileScreen } from "../../utils";
+import { getCSSVar, useMobileScreen } from "../../utils/dom";
 
 import dynamic from "next/dynamic";
 import { Path, SlotID } from "@/constants";
@@ -31,7 +31,7 @@ import {
 import { AuthPage } from "@/features/authentication/components/auth";
 import { getClientConfig } from "@/config/client";
 import { type ClientApi, getClientApi } from "../../client/api";
-import { useAccessStore } from "../../store";
+import { useAccessStore } from "@/features/authentication/store/access";
 import clsx from "clsx";
 import { initializeMcpSystem } from "@/features/mcp/actions";
 import { getMcpEnabledOnce } from "@/features/mcp/enabled-client";
