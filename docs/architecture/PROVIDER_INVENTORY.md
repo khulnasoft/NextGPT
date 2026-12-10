@@ -3,6 +3,8 @@
 **Repository:** NextGPT (`/workspaces/NextGPT`)
 **Audit type:** Read-only Phase 0 baseline audit (no source files modified)
 
+> **Historical snapshot:** Provider implementation paths below predate the extraction to `src/providers/adapters/` visible on `main` at `42f8d3c`. The client-side adapters remain under `src/app/client/platforms/`. Re-check current imports and route behavior before relying on capability/auth details; see `ARCHITECTURE_INVENTORY.md` and `PROJECT_STRUCTURE.md` for the current module map.
+
 This document inventories every AI provider integration: server-side API route modules under `src/app/api/` and client-side platform adapters under `src/app/client/platforms/`. For each provider it notes the auth method, capabilities, contract consistency, request/response shape, error handling, and whether the file is a Next.js `route.ts` (an actual HTTP endpoint) or an internal module.
 
 ---

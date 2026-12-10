@@ -3,6 +3,8 @@
 **Repository:** NextGPT (`/workspaces/NextGPT`)
 **Audit type:** Read-only Phase 0 baseline audit (no source files modified)
 
+> **Historical snapshot:** This audit predates extractions now visible on `main` at `42f8d3c`. Its file paths and line numbers are not current findings. Access state now lives at `src/features/authentication/store/access.ts`; server authorization is at `src/server/auth.ts`; provider modules are under `src/providers/adapters/`; locale and utility paths have moved. Re-audit source before relying on any severity or boundary claim. See `ARCHITECTURE_INVENTORY.md` and `PROJECT_STRUCTURE.md` for the current module map.
+
 This document identifies client/server, feature, and infrastructure boundary violations. A "boundary violation" is code that crosses an architectural layer it should not: server-only code reachable from the browser, provider credentials in client-reachable modules, platform globals outside an abstraction layer, and Node APIs (`fs`/`path`) in modules that could be bundled to the client.
 
 ---
@@ -115,3 +117,12 @@ No `fs`/`path` usage was found in `src/app/components/`, `src/app/client/`, or `
 | 6 | `store` ↔ `utils` barrel module-eval cycle | `src/app/store/*` ↔ `src/app/utils/index.ts` → `src/app/utils/sync.ts` | Medium | Break before splitting `utils` into `src/lib` / `src/server` |
 | 7 | `fs`/`path`/`process.env.CODE` under a feature folder (MCP) | `src/features/mcp/actions.ts` | Low (server-side) | Treat as server-only; relocate toward `src/server/` or keep isolated |
 | 8 | `fs`/`path` in build script (not bundled) | `src/app/masks/build.ts` | Low | Update `package.json` `"mask"` script path if `build.ts` moves |
+
+## 7. Current review notes — 2026-12-10
+
+This section supersedes the legacy file paths above where they conflict with the current tree.
+
+- **Resolved: credential logging.** `src/server/auth.ts` previously logged access-code values/hashes and request IPs; `src/config/server.ts` logged configured provider API keys. Those logs have been removed. `tests/api/no-secret-logging.test.ts` covers the access/config logging paths.
+- **Local credential persistence remains.** Provider keys and `accessCode` are stored in `src/features/authentication/store/access.ts` through `createPersistStore` (IndexedDB with a localStorage fallback); this is browser storage, not a server-side secret vault. Cloud sync now filters these fields from uploads and preserves local credentials when merging legacy remote snapshots. Manual JSON export/import still includes secrets, and reset behavior remains to review.
+- **Vercel storage access policy needs a deployment decision.** The Blob/KV routes only require `x-vercel-storage-key` when `VERCEL_STORAGE_ACCESS_KEY` is configured. The variable is documented as optional; without it, enabled routes accept requests without that shared key. Decide whether this is intended public behavior before changing compatibility.
+- **Plugin proxy needs a defined destination policy.** `src/providers/adapters/proxy.ts` uses the client-supplied `x-base-url` and forwards plugin authorization headers. Define destination, redirect, and credential-forwarding rules and test them before tightening behavior. No proxy policy change was made during this pass.

@@ -1,7 +1,4 @@
-import {
-  ChatSession,
-  useChatStore,
-} from "@/features/chat/store/chat";
+import { ChatSession, useChatStore } from "@/features/chat/store/chat";
 import { useAccessStore } from "@/features/authentication/store/access";
 import { useAppConfig } from "@/features/settings/store/config";
 import { useMaskStore } from "@/features/prompts/store/mask";
@@ -156,6 +153,79 @@ export function mergeAppState(localState: AppState, remoteState: AppState) {
   });
 
   return localState;
+}
+
+const CLOUD_SYNC_SECRET_KEYS = [
+  "accessCode",
+  "openaiApiKey",
+  "azureApiKey",
+  "googleApiKey",
+  "anthropicApiKey",
+  "baiduApiKey",
+  "baiduSecretKey",
+  "bytedanceApiKey",
+  "alibabaApiKey",
+  "moonshotApiKey",
+  "stabilityApiKey",
+  "tencentSecretKey",
+  "tencentSecretId",
+  "iflytekApiKey",
+  "iflytekApiSecret",
+  "deepseekApiKey",
+  "xaiApiKey",
+  "chatglmApiKey",
+  "siliconflowApiKey",
+  "ai302ApiKey",
+  "token",
+] as const;
+
+const CLOUD_SYNC_SECRET_KEY_SET = new Set<string>(CLOUD_SYNC_SECRET_KEYS);
+type CloudSyncAccessState = Omit<
+  AppState[StoreKey.Access],
+  Extract<
+    (typeof CLOUD_SYNC_SECRET_KEYS)[number],
+    keyof AppState[StoreKey.Access]
+  >
+>;
+type CloudSyncState = Omit<AppState, StoreKey.Access> & {
+  [StoreKey.Access]: CloudSyncAccessState;
+};
+
+export function getCloudSyncState(appState: AppState): CloudSyncState {
+  const accessState = Object.fromEntries(
+    Object.entries(appState[StoreKey.Access]).filter(
+      ([key]) => !CLOUD_SYNC_SECRET_KEY_SET.has(key),
+    ),
+  ) as CloudSyncAccessState;
+
+  return { ...appState, [StoreKey.Access]: accessState };
+}
+
+export function mergeCloudSyncState(
+  localState: AppState,
+  remoteState: AppState,
+) {
+  const localAccessState = localState[StoreKey.Access] as Record<
+    string,
+    unknown
+  >;
+  const remoteAccessState = {
+    ...(remoteState[StoreKey.Access] as Record<string, unknown>),
+  };
+
+  CLOUD_SYNC_SECRET_KEYS.forEach((key) => {
+    if (Object.prototype.hasOwnProperty.call(localAccessState, key)) {
+      remoteAccessState[key] = localAccessState[key];
+    } else {
+      delete remoteAccessState[key];
+    }
+  });
+
+  const stateWithLocalSecrets = {
+    ...remoteState,
+    [StoreKey.Access]: remoteAccessState as AppState[StoreKey.Access],
+  };
+  return mergeAppState(localState, stateWithLocalSecrets);
 }
 
 /**

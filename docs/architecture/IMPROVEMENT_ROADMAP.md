@@ -18,13 +18,13 @@ The checkout already has feature-oriented modules such as `src/features/chat`, `
 
 Checks run against this checkout:
 
-| Check | Result | Notes |
-|---|---|---|
-| `pnpm typecheck` | Pass | `tsc --noEmit`, no diagnostics |
-| `pnpm lint` | Pass with warnings | Existing hook-dependency and `<img>` warnings; no lint errors |
-| `pnpm test:ci` | Pass | 44 suites, 201 tests |
-| `pnpm build` | Pass with build warnings | Next.js 14.2.35 standalone build completed; webpack reported SCSS cache-serialization warnings |
-| `pnpm export` | Pass with build warnings | Static export completed; same SCSS cache-serialization warning class |
+| Check            | Result                   | Notes                                                                                          |
+| ---------------- | ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `pnpm typecheck` | Pass                     | `tsc --noEmit`, no diagnostics                                                                 |
+| `pnpm lint`      | Pass with warnings       | Existing hook-dependency and `<img>` warnings; no lint errors                                  |
+| `pnpm test:ci`   | Pass                     | 44 suites, 201 tests                                                                           |
+| `pnpm build`     | Pass with build warnings | Next.js 14.2.35 standalone build completed; webpack reported SCSS cache-serialization warnings |
+| `pnpm export`    | Pass with build warnings | Static export completed; same SCSS cache-serialization warning class                           |
 
 The prior baseline figures in `REFACTORING_PLAN.md` and `UI_PERFORMANCE_PLAN.md` are historical and must not be treated as this checkout's current measurements. Current source includes extracted `src/features/chat`, `src/features/realtime`, `src/features/voice`, `src/components/ui`, and `src/i18n` modules; several architecture documents still describe the earlier `src/app/` locations. The 2026-12-10 run did not collect production Lighthouse/Web Vitals, bundle-size metrics, React Profiler counts, or IndexedDB write counts, so those remain unmeasured. This records an initial engineering baseline, not completion of Phase 0.
 
@@ -33,6 +33,7 @@ The build configuration at `next.config.mjs` still sets `eslint.ignoreDuringBuil
 ## Current-state assessment
 
 ### Strengths
+
 - Broad provider support is organized behind a shared client contract, with server-side proxy handlers and provider-specific adapters.
 - The product has explicit privacy intent: chats are stored locally, not in a central account database.
 - The codebase has automated Jest coverage and documented lint, typecheck, build, export, and Tauri checks.
@@ -40,8 +41,9 @@ The build configuration at `next.config.mjs` still sets `eslint.ignoreDuringBuil
 - The repository already documents architecture inventory, boundaries, provider behavior, and phased refactoring; this is a good foundation for incremental maintenance.
 
 ### Risks and opportunities
-1. **Security and privacy review should precede structural migrations.** `src/app/store/access.ts` is identified in the existing boundary audit as persisting provider API keys in browser state. The current product must clearly communicate that this device/browser storage is not a server-side secret vault. Review key persistence, export/sync behavior, logout/reset behavior, and provider request paths; avoid changing storage semantics until compatibility and threat model are understood.
-2. **Proxy and plugin trust boundaries need explicit tests.** The provider inventory describes a generic proxy that accepts a base URL, while the product supports OpenAPI plugins and MCP. Review destination allowlists/validation, redirect handling, private-network access, request header forwarding, response limits, and authorization per operation. These are review topics, not confirmed vulnerabilities.
+
+1. **Security and privacy review should precede structural migrations.** The access store is now at `src/features/authentication/store/access.ts`; the prior boundary audit describes persisted provider credentials there, but that data flow has not yet been re-traced on the current tree. Review key persistence, export/sync behavior, reset behavior, and provider request paths; avoid changing storage semantics until compatibility and threat model are understood.
+2. **Proxy and plugin trust boundaries need explicit tests.** Provider adapters are now under `src/providers/adapters/`, including the generic proxy; OpenAPI plugin state is under `src/features/plugins/`, and MCP remains under `src/features/mcp/`. Review destination validation, redirects, private-network access, forwarded headers, response limits, and authorization per operation. These are review topics, not confirmed vulnerabilities.
 3. **Historical architecture documents are out of sync.** The active tree has extracted feature modules and `src/i18n`/`src/lib`, while older documents describe corresponding code under `src/app`. The roadmap, inventory, dependency graph, and boundary tables should use one current snapshot and label completed vs. planned work.
 4. **Quality gates may not reflect actual health.** Prior documentation reports `next.config.mjs` ignores TypeScript/ESLint build failures and a historical non-zero typecheck baseline; verify current config and CI before relying on build success. Tests alone do not cover all route authorization, streaming failure, browser persistence, or Tauri paths.
 5. **The platform matrix increases regression surface.** Web, static export, PWA/service worker, and Tauri have different bundling and runtime constraints. Maintain separate verification for each supported target and avoid assuming a web build validates desktop behavior.
@@ -50,6 +52,7 @@ The build configuration at `next.config.mjs` still sets `eslint.ignoreDuringBuil
 ## Prioritized plan
 
 ### Phase 0 — Establish the real baseline (first)
+
 **Goal:** Make the improvement work measurable and prevent stale findings from driving changes.
 
 - Re-run `pnpm typecheck`, `pnpm lint`, `pnpm test:ci`, `pnpm build`, and `pnpm export`; record exact outcomes and known environmental blockers.
@@ -61,7 +64,12 @@ The build configuration at `next.config.mjs` still sets `eslint.ignoreDuringBuil
 **Exit criteria:** Current-state docs agree on module locations; CI/build/test baseline is reproducible; old findings are clearly labeled.
 
 ### Phase 1 — Security and data-handling assurance (highest risk)
+
 **Goal:** Validate sensitive-data handling and external-request boundaries without changing product behavior unexpectedly.
+
+**Initial review (2026-12-10):** Removed server-side logs that exposed configured provider API keys, raw access codes, hashed access-code sets, and request IP addresses. Added `tests/api/no-secret-logging.test.ts` to prevent credential/address logging regressions. The access store at `src/features/authentication/store/access.ts` is persisted through `createPersistStore` (IndexedDB with a localStorage fallback) and its provider keys are used by browser API adapters; this is local browser storage, not a server-side secret vault. Cloud sync now omits provider keys, provider secrets, legacy `token`, and `accessCode` from outgoing snapshots, and ignores those fields from older remote snapshots while preserving the local values. Existing remote data is not scrubbed out of band; each active namespace is replaced with the filtered snapshot on its next successful sync. Manual JSON export/import behavior remains unchanged and still includes access-store secrets; reset semantics remain to trace.
+
+Two policy reviews remain open without behavior changes: (1) Vercel Blob/KV storage accepts requests without `x-vercel-storage-key` when the optional `VERCEL_STORAGE_ACCESS_KEY` is unset, as described by the current deployment docs; decide whether public access is intended for each deployment mode. (2) The plugin proxy at `src/providers/adapters/proxy.ts` uses a client-provided `x-base-url` and forwards plugin authorization headers; define destination validation, redirect, and credential-forwarding policy before changing it. These are boundary risks to resolve, not claims of an exploitable vulnerability.
 
 - Trace provider-key lifecycle from entry/configuration through persisted stores, IndexedDB/localStorage, exports, sync, logs, and outbound requests. Document the data flow and deletion/reset behavior.
 - Review server-only config serialization and public config endpoints; confirm secrets are never returned to client-visible config or error output.
@@ -73,6 +81,7 @@ The build configuration at `next.config.mjs` still sets `eslint.ignoreDuringBuil
 **Exit criteria:** Threat model and key data-flow notes exist; sensitive routes have authorization tests; proxy policy is explicit and covered by regression tests.
 
 ### Phase 2 — Reliability and test coverage
+
 **Goal:** Turn existing behavior into stable, automated contracts.
 
 - Add tests for streaming completion/error/abort paths, ensuring buffered content flushes exactly once and persisted state is consistent.
@@ -85,11 +94,12 @@ The build configuration at `next.config.mjs` still sets `eslint.ignoreDuringBuil
 **Exit criteria:** Critical user workflows and protected boundaries have automated tests; failures identify the affected platform.
 
 ### Phase 3 — Architecture and maintainability
+
 **Goal:** Continue extraction only where it reduces coupling and operational risk.
 
 - Refresh dependency graph and identify the remaining live barrels/cycles from actual imports.
 - Break remaining store↔utility cycles and narrow imports in hot/core modules before moving more files.
-- Consolidate Tauri access behind a platform module; the current grep still finds direct `window.__TAURI__` use in settings update, plugin store, exporter, and other UI code.
+- Re-audit direct `window.__TAURI__` usage and consolidate remaining call sites behind `src/lib/platform/desktop/` if the current import graph still has bypasses; the old audit's file references predate the store extractions.
 - Separate client-safe and server-only provider/proxy code with explicit server-only boundaries; keep route files thin without changing endpoints.
 - Reduce oversized barrel exports where they pull unrelated platform/provider code into client graphs.
 - Move locale/mask modules only after eliminating app-store dependencies; avoid mechanical moves that merely relocate coupling.
@@ -97,17 +107,19 @@ The build configuration at `next.config.mjs` still sets `eslint.ignoreDuringBuil
 **Exit criteria:** Dependency direction is documented and enforced; server-only modules are not reachable from client bundles; migrations pass all platform checks.
 
 ### Phase 4 — Performance and bundle budgets
+
 **Goal:** Preserve prior gains and optimize based on production evidence.
 
 - Reproduce the reported web bundle reduction and identify current initial chunk contents; measure export separately since single-chunk constraints may remain for Tauri.
 - Profile a representative long streamed response and verify render counts, IndexedDB writes, and responsiveness under realistic message history.
-- Audit optional/heavy features (diagram rendering, emoji picker, image conversion, realtime audio, export) for lazy-loading in the *current* dependency graph.
+- Audit optional/heavy features (diagram rendering, emoji picker, image conversion, realtime audio, export) for lazy-loading in the _current_ dependency graph.
 - Add budgets only after a clean baseline and ensure CI checks the same build target users deploy.
 - Check loading and layout stability on mobile and desktop; avoid optimizing development-only chunk sizes as production evidence.
 
 **Exit criteria:** Production bundle/vitals and streaming metrics are recorded; regression thresholds are stable and enforced.
 
 ### Phase 5 — Supported-toolchain modernization
+
 **Goal:** Reduce maintenance and security exposure with controlled upgrades.
 
 - Create a dependency inventory grouped by runtime, build tooling, native modules, and provider SDKs; identify unused/outdated packages.
@@ -119,14 +131,14 @@ The build configuration at `next.config.mjs` still sets `eslint.ignoreDuringBuil
 
 ## Suggested sequencing and ownership
 
-| Order | Workstream | Priority | Why now |
-|---|---|---:|---|
-| 1 | Baseline and doc reconciliation | P0 | Avoid optimizing or fixing stale file paths and metrics |
-| 2 | Sensitive data + proxy authorization review | P0 | Highest potential impact; informs safe refactor boundaries |
-| 3 | Reliability test coverage | P1 | Protect streaming, persistence, and multi-platform behavior |
-| 4 | Remaining boundary/cycle work | P1 | Makes later feature work safer and reduces accidental coupling |
-| 5 | Performance budgets and targeted optimization | P2 | Preserve already-reported gains with measurable guardrails |
-| 6 | Framework/dependency modernization | P2 | Valuable, but best after the baseline and regression coverage exist |
+| Order | Workstream                                    | Priority | Why now                                                             |
+| ----- | --------------------------------------------- | -------: | ------------------------------------------------------------------- |
+| 1     | Baseline and doc reconciliation               |       P0 | Avoid optimizing or fixing stale file paths and metrics             |
+| 2     | Sensitive data + proxy authorization review   |       P0 | Highest potential impact; informs safe refactor boundaries          |
+| 3     | Reliability test coverage                     |       P1 | Protect streaming, persistence, and multi-platform behavior         |
+| 4     | Remaining boundary/cycle work                 |       P1 | Makes later feature work safer and reduces accidental coupling      |
+| 5     | Performance budgets and targeted optimization |       P2 | Preserve already-reported gains with measurable guardrails          |
+| 6     | Framework/dependency modernization            |       P2 | Valuable, but best after the baseline and regression coverage exist |
 
 ## Validation checklist
 

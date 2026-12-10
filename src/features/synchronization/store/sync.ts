@@ -3,9 +3,11 @@ import { ApiPath, STORAGE_KEY, StoreKey } from "@/constants";
 import { createPersistStore } from "@/app/utils/store";
 import {
   AppState,
+  getCloudSyncState,
   getLocalAppState,
   GetStoreState,
   mergeAppState,
+  mergeCloudSyncState,
   setLocalAppState,
 } from "@/app/utils/sync";
 import { downloadAs, readFromFile } from "@/app/utils/dom";
@@ -121,7 +123,7 @@ export const useSyncStore = createPersistStore(
       try {
         const remoteState = await client.get(key);
         if (!remoteState || remoteState === "") {
-          await client.set(key, JSON.stringify(localState));
+          await client.set(key, JSON.stringify(getCloudSyncState(localState)));
           console.log(
             "[Sync] Remote state is empty, using local state instead.",
           );
@@ -130,7 +132,7 @@ export const useSyncStore = createPersistStore(
           const parsedRemoteState = JSON.parse(
             await client.get(key),
           ) as AppState;
-          mergeAppState(localState, parsedRemoteState);
+          mergeCloudSyncState(localState, parsedRemoteState);
           setLocalAppState(localState);
         }
       } catch (e) {
@@ -138,7 +140,7 @@ export const useSyncStore = createPersistStore(
         throw e;
       }
 
-      await client.set(key, JSON.stringify(localState));
+      await client.set(key, JSON.stringify(getCloudSyncState(localState)));
 
       this.markSyncTime();
     },
