@@ -1,4 +1,4 @@
-import { isMcpEnabled } from "./actions";
+import { isMcpEnabled } from "@/features/mcp/actions";
 
 // The MCP feature flag is a static deployment setting, so every caller on
 // the page can share one in-flight check instead of issuing a server-action
