@@ -8,7 +8,7 @@ export interface McpRequestMessage {
   id?: string | number;
   method: "tools/call" | string;
   params?: {
-    [key: string]: unknown;
+    [key: string]: any;
   };
 }
 
@@ -23,7 +23,7 @@ export interface McpResponseMessage {
   jsonrpc?: "2.0";
   id?: string | number;
   result?: {
-    [key: string]: unknown;
+    [key: string]: any;
   };
   error?: {
     code: number;
@@ -49,7 +49,7 @@ export interface McpNotifications {
   jsonrpc?: "2.0";
   method: string;
   params?: {
-    [key: string]: unknown;
+    [key: string]: any;
   };
 }
 

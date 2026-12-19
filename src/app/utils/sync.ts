@@ -12,7 +12,7 @@ type NonFunctionKeys<T> = {
 type NonFunctionFields<T> = Pick<T, NonFunctionKeys<T>>;
 
 export function getNonFunctionFileds<T extends object>(obj: T) {
-  const ret: any = {};
+  const ret: Record<string, unknown> = {};
 
   Object.entries(obj).map(([k, v]) => {
     if (typeof v !== "function") {

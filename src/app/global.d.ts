@@ -39,5 +39,11 @@ declare interface Window {
         options?: Record<string, unknown>,
       ): Promise<Response<T>>;
     };
+    event: {
+      listen<T = unknown>(
+        event: string,
+        handler: (event: { payload: T }) => void,
+      ): Promise<() => void>;
+    };
   };
 }

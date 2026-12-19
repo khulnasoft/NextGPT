@@ -19,7 +19,7 @@ type StreamResponse = {
 };
 
 function getTauri() {
-  return (window as any).__TAURI__;
+  return window.__TAURI__;
 }
 
 async function toBodyBytes(

@@ -194,7 +194,7 @@ export function SideBarContainer(props: {
       {children}
       <div
         className={styles["sidebar-drag"]}
-        onPointerDown={(e) => onDragStart(e as any)}
+        onPointerDown={(e) => onDragStart(e.nativeEvent)}
       >
         <DragIcon />
       </div>
