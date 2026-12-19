@@ -110,6 +110,18 @@ export function auth(req: NextRequest, modelProvider: ModelProvider) {
       case ModelProvider.Mistral:
         systemApiKey = serverConfig.mistralApiKey;
         break;
+      case ModelProvider.GitHubModels:
+        systemApiKey = serverConfig.githubmodelsApiKey;
+        break;
+      case ModelProvider.Cerebras:
+        systemApiKey = serverConfig.cerebrasApiKey;
+        break;
+      case ModelProvider.SambaNova:
+        systemApiKey = serverConfig.sambanovaApiKey;
+        break;
+      case ModelProvider.Nvidia:
+        systemApiKey = serverConfig.nvidiaApiKey;
+        break;
       case ModelProvider.GPT:
       default:
         if (req.nextUrl.pathname.includes("azure/deployments")) {

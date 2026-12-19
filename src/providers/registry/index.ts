@@ -22,6 +22,10 @@ export enum ServiceProvider {
   Novita = "Novita",
   DeepInfra = "DeepInfra",
   Mistral = "Mistral",
+  GitHubModels = "GitHubModels",
+  Cerebras = "Cerebras",
+  SambaNova = "SambaNova",
+  Nvidia = "NVIDIA",
 }
 
 // Google API safety settings, see https://ai.google.dev/gemini-api/docs/safety-settings
@@ -56,4 +60,8 @@ export enum ModelProvider {
   Novita = "Novita",
   DeepInfra = "DeepInfra",
   Mistral = "Mistral",
+  GitHubModels = "GitHubModels",
+  Cerebras = "Cerebras",
+  SambaNova = "SambaNova",
+  Nvidia = "NVIDIA",
 }

@@ -14,6 +14,10 @@ describe("getClientApi provider registry", () => {
     [ServiceProvider.Novita, "NovitaApi"],
     [ServiceProvider.DeepInfra, "DeepInfraApi"],
     [ServiceProvider.Mistral, "MistralApi"],
+    [ServiceProvider.GitHubModels, "GitHubModelsApi"],
+    [ServiceProvider.Cerebras, "CerebrasApi"],
+    [ServiceProvider.SambaNova, "SambaNovaApi"],
+    [ServiceProvider.Nvidia, "NvidiaApi"],
     [ServiceProvider.OpenAI, "ChatGPTApi"],
     [ServiceProvider.Azure, "ChatGPTApi"],
   ])("maps %s to %s", (provider, expected) => {

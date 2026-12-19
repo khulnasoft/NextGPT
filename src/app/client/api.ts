@@ -32,6 +32,10 @@ import { FireworksApi } from "./platforms/fireworks";
 import { NovitaApi } from "./platforms/novita";
 import { DeepInfraApi } from "./platforms/deepinfra";
 import { MistralApi } from "./platforms/mistral";
+import { GitHubModelsApi } from "./platforms/githubmodels";
+import { CerebrasApi } from "./platforms/cerebras";
+import { SambaNovaApi } from "./platforms/sambanova";
+import { NvidiaApi } from "./platforms/nvidia";
 import {
   createCustomGatewayApi,
   findCustomProvider,
@@ -215,6 +219,10 @@ const PROVIDER_FACTORIES: Partial<Record<ModelProvider, () => LLMApi>> = {
   [ModelProvider.Novita]: () => new NovitaApi(),
   [ModelProvider.DeepInfra]: () => new DeepInfraApi(),
   [ModelProvider.Mistral]: () => new MistralApi(),
+  [ModelProvider.GitHubModels]: () => new GitHubModelsApi(),
+  [ModelProvider.Cerebras]: () => new CerebrasApi(),
+  [ModelProvider.SambaNova]: () => new SambaNovaApi(),
+  [ModelProvider.Nvidia]: () => new NvidiaApi(),
 };
 
 export class ClientApi {
@@ -318,6 +326,10 @@ const PROVIDER_API_KEY_GETTERS: Partial<
   [ServiceProvider.Novita]: (s) => s.novitaApiKey,
   [ServiceProvider.DeepInfra]: (s) => s.deepinfraApiKey,
   [ServiceProvider.Mistral]: (s) => s.mistralApiKey,
+  [ServiceProvider.GitHubModels]: (s) => s.githubmodelsApiKey,
+  [ServiceProvider.Cerebras]: (s) => s.cerebrasApiKey,
+  [ServiceProvider.SambaNova]: (s) => s.sambanovaApiKey,
+  [ServiceProvider.Nvidia]: (s) => s.nvidiaApiKey,
 };
 
 function getProviderApiKey(
@@ -421,6 +433,10 @@ const SERVICE_TO_MODEL: Partial<Record<ServiceProvider, ModelProvider>> = {
   [ServiceProvider.Novita]: ModelProvider.Novita,
   [ServiceProvider.DeepInfra]: ModelProvider.DeepInfra,
   [ServiceProvider.Mistral]: ModelProvider.Mistral,
+  [ServiceProvider.GitHubModels]: ModelProvider.GitHubModels,
+  [ServiceProvider.Cerebras]: ModelProvider.Cerebras,
+  [ServiceProvider.SambaNova]: ModelProvider.SambaNova,
+  [ServiceProvider.Nvidia]: ModelProvider.Nvidia,
 };
 
 export function getClientApi(provider: ServiceProvider): ClientApi {

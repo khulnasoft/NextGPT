@@ -126,6 +126,19 @@ declare global {
       // Mistral AI only
       MISTRAL_URL?: string;
       MISTRAL_API_KEY?: string;
+      // GitHub Models only
+      GITHUB_MODELS_URL?: string;
+      GITHUB_MODELS_API_KEY?: string;
+      GITHUB_TOKEN?: string;
+      // Cerebras only
+      CEREBRAS_URL?: string;
+      CEREBRAS_API_KEY?: string;
+      // SambaNova only
+      SAMBANOVA_URL?: string;
+      SAMBANOVA_API_KEY?: string;
+      // NVIDIA NIM only
+      NVIDIA_URL?: string;
+      NVIDIA_API_KEY?: string;
 
       // custom template for preprocessing user input
       DEFAULT_INPUT_TEMPLATE?: string;
@@ -201,6 +214,12 @@ export const getServerSideConfig = () => {
   const isNovita = !!process.env.NOVITA_API_KEY;
   const isDeepInfra = !!process.env.DEEPINFRA_API_KEY;
   const isMistral = !!process.env.MISTRAL_API_KEY;
+  const isGitHubModels = !!(
+    process.env.GITHUB_MODELS_API_KEY ?? process.env.GITHUB_TOKEN
+  );
+  const isCerebras = !!process.env.CEREBRAS_API_KEY;
+  const isSambaNova = !!process.env.SAMBANOVA_API_KEY;
+  const isNvidia = !!process.env.NVIDIA_API_KEY;
   // const apiKeyEnvVar = process.env.OPENAI_API_KEY ?? "";
   // const apiKeys = apiKeyEnvVar.split(",").map((v) => v.trim());
   // const randomIndex = Math.floor(Math.random() * apiKeys.length);
@@ -327,6 +346,23 @@ export const getServerSideConfig = () => {
     isMistral,
     mistralUrl: process.env.MISTRAL_URL,
     mistralApiKey: getApiKey(process.env.MISTRAL_API_KEY),
+    isGitHubModels,
+    githubmodelsUrl: process.env.GITHUB_MODELS_URL,
+    githubmodelsApiKey: getApiKey(
+      process.env.GITHUB_MODELS_API_KEY ?? process.env.GITHUB_TOKEN,
+    ),
+
+    isCerebras,
+    cerebrasUrl: process.env.CEREBRAS_URL,
+    cerebrasApiKey: getApiKey(process.env.CEREBRAS_API_KEY),
+
+    isSambaNova,
+    sambanovaUrl: process.env.SAMBANOVA_URL,
+    sambanovaApiKey: getApiKey(process.env.SAMBANOVA_API_KEY),
+
+    isNvidia,
+    nvidiaUrl: process.env.NVIDIA_URL,
+    nvidiaApiKey: getApiKey(process.env.NVIDIA_API_KEY),
 
     gtmId: process.env.GTM_ID,
     gaId: process.env.GA_ID,

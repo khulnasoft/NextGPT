@@ -25,6 +25,10 @@ import {
   NOVITA_BASE_URL,
   DEEPINFRA_BASE_URL,
   MISTRAL_BASE_URL,
+  GITHUB_MODELS_BASE_URL,
+  CEREBRAS_BASE_URL,
+  SAMBANOVA_BASE_URL,
+  NVIDIA_BASE_URL,
 } from "@/constants";
 import { getHeaders } from "@/app/client/api";
 import { getClientConfig } from "@/config/client";
@@ -107,6 +111,21 @@ const DEFAULT_DEEPINFRA_URL = isApp
 const DEFAULT_MISTRAL_URL = isApp
   ? MISTRAL_BASE_URL
   : ApiPath.Mistral;
+const DEFAULT_GITHUB_MODELS_URL = isApp
+  ? GITHUB_MODELS_BASE_URL
+  : ApiPath.GitHubModels;
+
+const DEFAULT_CEREBRAS_URL = isApp
+  ? CEREBRAS_BASE_URL
+  : ApiPath.Cerebras;
+
+const DEFAULT_SAMBANOVA_URL = isApp
+  ? SAMBANOVA_BASE_URL
+  : ApiPath.SambaNova;
+
+const DEFAULT_NVIDIA_URL = isApp
+  ? NVIDIA_BASE_URL
+  : ApiPath.Nvidia;
 
 const DEFAULT_ACCESS_STATE = {
   accessCode: "",
@@ -211,6 +230,21 @@ const DEFAULT_ACCESS_STATE = {
   // Mistral AI
   mistralUrl: DEFAULT_MISTRAL_URL,
   mistralApiKey: "",
+  // GitHub Models
+  githubmodelsUrl: DEFAULT_GITHUB_MODELS_URL,
+  githubmodelsApiKey: "",
+
+  // Cerebras
+  cerebrasUrl: DEFAULT_CEREBRAS_URL,
+  cerebrasApiKey: "",
+
+  // SambaNova
+  sambanovaUrl: DEFAULT_SAMBANOVA_URL,
+  sambanovaApiKey: "",
+
+  // NVIDIA NIM
+  nvidiaUrl: DEFAULT_NVIDIA_URL,
+  nvidiaApiKey: "",
 
   // user-defined OpenAI-compatible gateways
   customProviders: [] as CustomProvider[],
@@ -334,6 +368,22 @@ export const useAccessStore = createPersistStore(
       return ensure(get(), ["mistralApiKey"]);
     },
 
+    isValidGitHubModels() {
+      return ensure(get(), ["githubmodelsApiKey"]);
+    },
+
+    isValidCerebras() {
+      return ensure(get(), ["cerebrasApiKey"]);
+    },
+
+    isValidSambaNova() {
+      return ensure(get(), ["sambanovaApiKey"]);
+    },
+
+    isValidNvidia() {
+      return ensure(get(), ["nvidiaApiKey"]);
+    },
+
     isValidCustomProviders() {
       return (get().customProviders ?? []).some(
         (p) => !!p.baseUrl?.trim(),
@@ -367,6 +417,10 @@ export const useAccessStore = createPersistStore(
         this.isValidNovita() ||
         this.isValidDeepInfra() ||
         this.isValidMistral() ||
+        this.isValidGitHubModels() ||
+        this.isValidCerebras() ||
+        this.isValidSambaNova() ||
+        this.isValidNvidia() ||
         this.isValidCustomProviders() ||
         !this.enabledAccessControl() ||
         (this.enabledAccessControl() && ensure(get(), ["accessCode"]))

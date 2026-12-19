@@ -678,6 +678,50 @@ const bn = {
           SubTitle: "样例：",
         },
       },
+      GitHubModels: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用带 models 权限的 GitHub PAT",
+          Placeholder: "github_pat_...",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      Cerebras: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 Cerebras API Key",
+          Placeholder: "Cerebras API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      SambaNova: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 SambaNova API Key",
+          Placeholder: "SambaNova API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      Nvidia: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 NVIDIA API Key",
+          Placeholder: "NVIDIA API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
     },
 
     Model: "模型 (model)",

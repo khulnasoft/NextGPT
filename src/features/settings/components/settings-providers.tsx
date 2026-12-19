@@ -22,6 +22,10 @@ import {
   Novita,
   DeepInfra,
   Mistral,
+  GitHubModels,
+  Cerebras,
+  SambaNova,
+  Nvidia,
   OpenRouter,
   ServiceProvider,
   SiliconFlow,
@@ -287,6 +291,34 @@ const PROVIDER_CREDENTIALS: Array<{
     fields: [
       textField("mistralUrl", A.Mistral.Endpoint, Mistral.ExampleEndpoint),
       secretField("mistralApiKey", A.Mistral.ApiKey),
+    ],
+  },
+  {
+    provider: ServiceProvider.GitHubModels,
+    fields: [
+      textField("githubmodelsUrl", A.GitHubModels.Endpoint, GitHubModels.ExampleEndpoint),
+      secretField("githubmodelsApiKey", A.GitHubModels.ApiKey),
+    ],
+  },
+  {
+    provider: ServiceProvider.Cerebras,
+    fields: [
+      textField("cerebrasUrl", A.Cerebras.Endpoint, Cerebras.ExampleEndpoint),
+      secretField("cerebrasApiKey", A.Cerebras.ApiKey),
+    ],
+  },
+  {
+    provider: ServiceProvider.SambaNova,
+    fields: [
+      textField("sambanovaUrl", A.SambaNova.Endpoint, SambaNova.ExampleEndpoint),
+      secretField("sambanovaApiKey", A.SambaNova.ApiKey),
+    ],
+  },
+  {
+    provider: ServiceProvider.Nvidia,
+    fields: [
+      textField("nvidiaUrl", A.Nvidia.Endpoint, Nvidia.ExampleEndpoint),
+      secretField("nvidiaApiKey", A.Nvidia.ApiKey),
     ],
   },
 ];

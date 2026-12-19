@@ -34,6 +34,10 @@ export const FIREWORKS_BASE_URL = "https://api.fireworks.ai/inference";
 export const NOVITA_BASE_URL = "https://api.novita.ai/openai";
 export const DEEPINFRA_BASE_URL = "https://api.deepinfra.com/v1/openai";
 export const MISTRAL_BASE_URL = "https://api.mistral.ai";
+export const GITHUB_MODELS_BASE_URL = "https://models.github.ai";
+export const CEREBRAS_BASE_URL = "https://api.cerebras.ai/v1";
+export const SAMBANOVA_BASE_URL = "https://api.sambanova.ai/v1";
+export const NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1";
 
 export const CACHE_URL_PREFIX = "/api/cache";
 export const UPLOAD_URL = `${CACHE_URL_PREFIX}/upload`;
@@ -187,4 +191,25 @@ export const Mistral = {
   ChatPath: "v1/chat/completions",
   ListModelPath: "v1/models",
 };
+export const GitHubModels = {
+  ExampleEndpoint: GITHUB_MODELS_BASE_URL,
+  ChatPath: "inference/chat/completions",
+  ListModelPath: "catalog/models",
+};
+export const Cerebras = {
+  ExampleEndpoint: CEREBRAS_BASE_URL,
+  ChatPath: "chat/completions",
+  ListModelPath: "models",
+};
+export const SambaNova = {
+  ExampleEndpoint: SAMBANOVA_BASE_URL,
+  ChatPath: "chat/completions",
+  ListModelPath: "models",
+};
+export const Nvidia = {
+  ExampleEndpoint: NVIDIA_BASE_URL,
+  ChatPath: "chat/completions",
+  ListModelPath: "models",
+};
+
 

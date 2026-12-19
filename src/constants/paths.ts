@@ -39,6 +39,10 @@ export enum ApiPath {
   Novita = "/api/novita",
   DeepInfra = "/api/deepinfra",
   Mistral = "/api/mistral",
+  GitHubModels = "/api/githubmodels",
+  Cerebras = "/api/cerebras",
+  SambaNova = "/api/sambanova",
+  Nvidia = "/api/nvidia",
 }
 
 export enum SlotID {

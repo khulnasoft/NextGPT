@@ -23,6 +23,10 @@ import { handle as fireworksHandler } from "@/providers/adapters/fireworks";
 import { handle as novitaHandler } from "@/providers/adapters/novita";
 import { handle as deepinfraHandler } from "@/providers/adapters/deepinfra";
 import { handle as mistralHandler } from "@/providers/adapters/mistral";
+import { handle as githubmodelsHandler } from "@/providers/adapters/githubmodels";
+import { handle as cerebrasHandler } from "@/providers/adapters/cerebras";
+import { handle as sambanovaHandler } from "@/providers/adapters/sambanova";
+import { handle as nvidiaHandler } from "@/providers/adapters/nvidia";
 
 async function handle(
   req: NextRequest,
@@ -77,6 +81,14 @@ async function handle(
       return deepinfraHandler(req, { params: resolvedParams });
     case ApiPath.Mistral:
       return mistralHandler(req, { params: resolvedParams });
+    case ApiPath.GitHubModels:
+      return githubmodelsHandler(req, { params: resolvedParams });
+    case ApiPath.Cerebras:
+      return cerebrasHandler(req, { params: resolvedParams });
+    case ApiPath.SambaNova:
+      return sambanovaHandler(req, { params: resolvedParams });
+    case ApiPath.Nvidia:
+      return nvidiaHandler(req, { params: resolvedParams });
     default:
       return proxyHandler(req, { params: resolvedParams });
   }

@@ -684,6 +684,50 @@ const en: LocaleType = {
           SubTitle: "Example: ",
         },
       },
+      GitHubModels: {
+        ApiKey: {
+          Title: "GitHub Models API Key",
+          SubTitle: "GitHub Personal Access Token (PAT) with models scope",
+          Placeholder: "github_pat_...",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      Cerebras: {
+        ApiKey: {
+          Title: "Cerebras API Key",
+          SubTitle: "Use a custom Cerebras API Key",
+          Placeholder: "Cerebras API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      SambaNova: {
+        ApiKey: {
+          Title: "SambaNova API Key",
+          SubTitle: "Use a custom SambaNova API Key",
+          Placeholder: "SambaNova API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      Nvidia: {
+        ApiKey: {
+          Title: "NVIDIA API Key",
+          SubTitle: "Use a custom NVIDIA API Key",
+          Placeholder: "NVIDIA API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
     },
 
     Model: "Model",

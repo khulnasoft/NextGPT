@@ -256,6 +256,13 @@ const openrouterModels = [
   "meta-llama/llama-3.3-70b-instruct",
   "x-ai/grok-4",
   "mistralai/mistral-large-2411",
+  // free-tier variants
+  "deepseek/deepseek-r1:free",
+  "meta-llama/llama-3.3-70b-instruct:free",
+  "qwen/qwen-2.5-72b-instruct:free",
+  "google/gemma-3-27b-it:free",
+  "mistralai/mistral-small-3.1-24b-instruct:free",
+  "arcee-ai/trinity-large-preview:free",
 ];
 
 
@@ -303,6 +310,37 @@ const mistralModels = [
   "pixtral-large-latest",
   "open-mistral-nemo",
   "codestral-latest",
+];
+
+
+const githubmodelsModels = [
+  "openai/gpt-4o",
+  "openai/gpt-4o-mini",
+  "deepseek/DeepSeek-R1",
+  "meta/Llama-3.3-70B-Instruct",
+  "microsoft/Phi-4",
+  "mistral-ai/Mistral-Large-2407",
+];
+
+const cerebrasModels = [
+  "llama-3.3-70b",
+  "llama3.1-8b",
+  "gpt-oss-120b",
+  "zai-glm-4.7",
+];
+
+const sambanovaModels = [
+  "Meta-Llama-3.3-70B-Instruct",
+  "DeepSeek-V3.2",
+  "gpt-oss-120b",
+  "Llama-4-Maverick-17B-128E-Instruct",
+];
+
+const nvidiaModels = [
+  "meta/llama-3.3-70b-instruct",
+  "deepseek-ai/deepseek-r1",
+  "qwen/qwen3-235b-a22b",
+  "moonshotai/kimi-k2-instruct",
 ];
 
 export const SUMMARIZE_MODEL = "gpt-4o-mini";
@@ -588,6 +626,51 @@ export const DEFAULT_MODELS = [
       providerName: "Mistral AI",
       providerType: "mistral",
       sorted: 22,
+    },
+  })),
+
+  ...githubmodelsModels.map((name) => ({
+    name,
+    available: true,
+    sorted: seq++,
+    provider: {
+      id: "githubmodels",
+      providerName: "GitHub Models",
+      providerType: "githubmodels",
+      sorted: 23,
+    },
+  })),
+  ...cerebrasModels.map((name) => ({
+    name,
+    available: true,
+    sorted: seq++,
+    provider: {
+      id: "cerebras",
+      providerName: "Cerebras",
+      providerType: "cerebras",
+      sorted: 24,
+    },
+  })),
+  ...sambanovaModels.map((name) => ({
+    name,
+    available: true,
+    sorted: seq++,
+    provider: {
+      id: "sambanova",
+      providerName: "SambaNova",
+      providerType: "sambanova",
+      sorted: 25,
+    },
+  })),
+  ...nvidiaModels.map((name) => ({
+    name,
+    available: true,
+    sorted: seq++,
+    provider: {
+      id: "nvidia",
+      providerName: "NVIDIA NIM",
+      providerType: "nvidia",
+      sorted: 26,
     },
   })),
 ] as const;
