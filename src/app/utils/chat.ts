@@ -3,7 +3,12 @@ import {
   UPLOAD_URL,
   REQUEST_TIMEOUT_MS,
 } from "@/constants";
-import { MultimodalContent, RequestMessage } from "@/app/client/api";
+import {
+  MultimodalContent,
+  RequestMessage,
+  type ChatOptions,
+} from "@/app/client/api";
+import type { ChatMessageTool } from "@/features/chat/store/chat-utils";
 import Locale from "@/i18n/locales";
 import {
   EventStreamContentType,
@@ -12,13 +17,25 @@ import {
 import { prettyObject } from "./format";
 import { fetch as tauriFetch } from "./stream";
 
+type ToolCallMessage = {
+  role: string;
+  tool_calls: ChatMessageTool[];
+};
+
+type ToolCallResult = {
+  name: string;
+  role: string;
+  content: string;
+  tool_call_id?: string;
+};
+
 export async function compressImage(
   file: Blob,
   maxSize: number,
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = (readerEvent: any) => {
+    reader.onload = (readerEvent: ProgressEvent<FileReader>) => {
       const image = new Image();
       image.onload = () => {
         let canvas = document.createElement("canvas");
@@ -50,7 +67,7 @@ export async function compressImage(
         resolve(dataUrl);
       };
       image.onerror = reject;
-      image.src = readerEvent.target.result;
+      image.src = readerEvent.target?.result as string;
     };
     reader.onerror = reject;
 
@@ -78,7 +95,7 @@ export async function compressImage(
 
 export async function preProcessImageContentBase(
   content: RequestMessage["content"],
-  transformImageUrl: (url: string) => Promise<{ [key: string]: any }>,
+  transformImageUrl: (url: string) => Promise<Record<string, unknown>>,
 ) {
   if (typeof content === "string") {
     return content;
@@ -178,26 +195,29 @@ export function removeImage(imageUrl: string) {
   });
 }
 
-export function stream(
+export function stream<T extends object>(
   chatPath: string,
-  requestPayload: any,
-  headers: any,
-  tools: any[],
+  requestPayload: T,
+  headers: Record<string, string>,
+  tools: unknown[],
   funcs: Record<string, Function>,
   controller: AbortController,
-  parseSSE: (text: string, runTools: any[]) => string | undefined,
+  parseSSE: (
+    text: string,
+    runTools: ChatMessageTool[],
+  ) => string | undefined,
   processToolMessage: (
     requestPayload: any,
-    toolCallMessage: any,
-    toolCallResult: any[],
+    toolCallMessage: ToolCallMessage,
+    toolCallResult: ToolCallResult[],
   ) => void,
-  options: any,
+  options: ChatOptions,
 ) {
   let responseText = "";
   let remainText = "";
   let finished = false;
   let running = false;
-  let runTools: any[] = [];
+  let runTools: ChatMessageTool[] = [];
   let responseRes: Response;
 
   // animate response to make it looks smooth
@@ -238,11 +258,9 @@ export function stream(
           toolCallMessage.tool_calls.map((tool) => {
             options?.onBeforeTool?.(tool);
             return Promise.resolve(
-              // @ts-ignore
-              funcs[tool.function.name](
-                // @ts-ignore
-                tool?.function?.arguments
-                  ? JSON.parse(tool?.function?.arguments)
+              funcs[tool.function!.name]?.(
+                tool.function?.arguments
+                  ? JSON.parse(tool.function.arguments)
                   : {},
               ),
             )
@@ -275,7 +293,7 @@ export function stream(
                 return e.toString();
               })
               .then((content) => ({
-                name: tool.function.name,
+                name: tool.function!.name,
                 role: "tool",
                 content,
                 tool_call_id: tool.id,
@@ -305,9 +323,9 @@ export function stream(
 
   function chatApi(
     chatPath: string,
-    headers: any,
-    requestPayload: any,
-    tools: any,
+    headers: Record<string, string>,
+    requestPayload: T,
+    tools: unknown[],
   ) {
     const chatPayload = {
       method: "POST",
@@ -395,32 +413,32 @@ export function stream(
   chatApi(chatPath, headers, requestPayload, tools); // call fetchEventSource
 }
 
-export function streamWithThink(
+export function streamWithThink<T extends object>(
   chatPath: string,
-  requestPayload: any,
-  headers: any,
-  tools: any[],
+  requestPayload: T,
+  headers: Record<string, string>,
+  tools: unknown[],
   funcs: Record<string, Function>,
   controller: AbortController,
   parseSSE: (
     text: string,
-    runTools: any[],
+    runTools: ChatMessageTool[],
   ) => {
     isThinking: boolean;
     content: string | undefined;
   },
   processToolMessage: (
     requestPayload: any,
-    toolCallMessage: any,
-    toolCallResult: any[],
+    toolCallMessage: ToolCallMessage,
+    toolCallResult: ToolCallResult[],
   ) => void,
-  options: any,
+  options: ChatOptions,
 ) {
   let responseText = "";
   let remainText = "";
   let finished = false;
   let running = false;
-  let runTools: any[] = [];
+  let runTools: ChatMessageTool[] = [];
   let responseRes: Response;
   let isInThinkingMode = false;
   let lastIsThinking = false;
@@ -464,11 +482,9 @@ export function streamWithThink(
           toolCallMessage.tool_calls.map((tool) => {
             options?.onBeforeTool?.(tool);
             return Promise.resolve(
-              // @ts-ignore
-              funcs[tool.function.name](
-                // @ts-ignore
-                tool?.function?.arguments
-                  ? JSON.parse(tool?.function?.arguments)
+              funcs[tool.function!.name]?.(
+                tool.function?.arguments
+                  ? JSON.parse(tool.function.arguments)
                   : {},
               ),
             )
@@ -501,7 +517,7 @@ export function streamWithThink(
                 return e.toString();
               })
               .then((content) => ({
-                name: tool.function.name,
+                name: tool.function!.name,
                 role: "tool",
                 content,
                 tool_call_id: tool.id,
@@ -531,9 +547,9 @@ export function streamWithThink(
 
   function chatApi(
     chatPath: string,
-    headers: any,
-    requestPayload: any,
-    tools: any,
+    headers: Record<string, string>,
+    requestPayload: T,
+    tools: unknown[],
   ) {
     const chatPayload = {
       method: "POST",
