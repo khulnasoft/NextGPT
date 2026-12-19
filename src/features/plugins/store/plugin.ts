@@ -1,4 +1,8 @@
-import { OpenAPIClientAxios } from "openapi-client-axios";
+import {
+  OpenAPIClientAxios,
+  type OpenAPIV3,
+  type UnknownParamsObject,
+} from "openapi-client-axios";
 import { StoreKey } from "@/constants";
 import { nanoid } from "nanoid";
 import { createPersistStore } from "@/app/utils/store";
@@ -21,6 +25,22 @@ export type Plugin = {
   authLocation?: string;
   authHeader?: string;
   authToken?: string;
+};
+
+type PluginRegistryItem = {
+  id: string;
+  name: string;
+  schema: string;
+  authType?: string;
+  authLocation?: string;
+  authHeader?: string;
+};
+
+type PluginParameters = {
+  type?: string;
+  required?: string[];
+  properties?: Record<string, { type?: string; description?: string }>;
+  [key: string]: unknown;
 };
 
 export type FunctionToolItem = {
@@ -53,7 +73,7 @@ export const FunctionToolService = {
         ? `Bearer ${plugin?.authToken}`
         : plugin?.authToken;
     const authLocation = plugin?.authLocation || "header";
-    const definition = yaml.load(plugin.content) as any;
+    const definition = yaml.load(plugin.content) as OpenAPIV3.Document;
     const serverURL = definition?.servers?.[0]?.url;
     const baseURL = !isApp ? "/api/proxy" : serverURL;
     const headers: Record<string, string | undefined> = {
@@ -70,7 +90,7 @@ export const FunctionToolService = {
       }
     }
     const api = new OpenAPIClientAxios({
-      definition: yaml.load(plugin.content) as any,
+      definition,
       axiosConfigDefaults: {
         adapter: (window.__TAURI__ ? adapter : ["xhr"]) as any,
         baseURL,
@@ -93,9 +113,9 @@ export const FunctionToolService = {
         const parameters = (bodySchema ?? {
           type: "object",
           properties: {},
-        }) as Record<string, any>;
-        parameters["required"] ??= [];
-        parameters["properties"] ??= {};
+        }) as PluginParameters;
+        const required = (parameters.required ??= []);
+        const properties = (parameters.properties ??= {});
         if (o.parameters instanceof Array) {
           o.parameters.forEach((p) => {
             if (
@@ -105,12 +125,15 @@ export const FunctionToolService = {
               p.name
             ) {
               const name = p.name;
-              parameters["properties"][name] = {
-                type: "schema" in p ? (p.schema as any)?.type : undefined,
+              properties[name] = {
+                type:
+                  "schema" in p && p.schema && "type" in p.schema
+                    ? p.schema.type
+                    : undefined,
                 description: p.description,
               };
               if (p.required) {
-                parameters["required"].push(name);
+                required.push(name);
               }
             }
           });
@@ -125,8 +148,8 @@ export const FunctionToolService = {
         } as FunctionToolItem;
       }),
       funcs: operations.reduce((s, o) => {
-        s[getOperationId(o)] = function (args: Record<string, any>) {
-          const parameters: Record<string, any> = {};
+        s[getOperationId(o)] = function (args: Record<string, unknown>) {
+          const parameters: Record<string, unknown> = {};
           if (o.parameters instanceof Array) {
             o.parameters.forEach((p) => {
               if ("name" in p && p.name) {
@@ -146,7 +169,11 @@ export const FunctionToolService = {
               new Error(`Operation ${o.method} ${o.path} not found`),
             );
           }
-          return operation(parameters, args, api.axiosConfigDefaults);
+          return operation(
+            parameters as UnknownParamsObject,
+            args,
+            api.axiosConfigDefaults,
+          );
         };
         return s;
       }, {} as Record<string, Function>),
@@ -215,8 +242,7 @@ export const usePluginStore = createPersistStore(
         .filter((i) => i)
         .map((p) => FunctionToolService.add(p));
       return [
-        // @ts-ignore
-        selected.reduce((s, i) => s.concat(i.tools), []),
+        selected.reduce<FunctionToolItem[]>((s, i) => s.concat(i.tools), []),
         selected.reduce((s, i) => Object.assign(s, i.funcs), {}),
       ];
     },
@@ -242,7 +268,7 @@ export const usePluginStore = createPersistStore(
         .then((res) => res.json())
         .then((res) => {
           Promise.all(
-            res.map((item: any) =>
+            res.map((item: PluginRegistryItem) =>
               // skip get schema
               state.get(item.id)
                 ? item
@@ -254,10 +280,10 @@ export const usePluginStore = createPersistStore(
                     }))
                     .catch((e) => item),
             ),
-          ).then((builtinPlugins: any) => {
+          ).then((builtinPlugins) => {
             builtinPlugins
-              .filter((item: any) => item?.content)
-              .forEach((item: any) => {
+              .filter((item) => item?.content)
+              .forEach((item) => {
                 const plugin = state.create(item);
                 state.updatePlugin(plugin.id, (plugin) => {
                   const tool = FunctionToolService.add(plugin, true);
