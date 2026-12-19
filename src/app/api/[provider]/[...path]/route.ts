@@ -16,6 +16,7 @@ import { handle as xaiHandler } from "@/providers/adapters/xai";
 import { handle as chatglmHandler } from "@/providers/adapters/glm";
 import { handle as proxyHandler } from "@/providers/adapters/proxy";
 import { handle as ai302Handler } from "@/providers/adapters/302ai";
+import { handle as openrouterHandler } from "@/providers/adapters/openrouter";
 
 async function handle(
   req: NextRequest,
@@ -56,6 +57,8 @@ async function handle(
       return openaiHandler(req, { params: resolvedParams });
     case ApiPath.Ai302:
       return ai302Handler(req, { params: resolvedParams });
+    case ApiPath.OpenRouter:
+      return openrouterHandler(req, { params: resolvedParams });
     default:
       return proxyHandler(req, { params: resolvedParams });
   }

@@ -25,6 +25,7 @@ import { XAIApi } from "./platforms/xai";
 import { ChatGLMApi } from "./platforms/glm";
 import { SiliconflowApi } from "./platforms/siliconflow";
 import { Ai302Api } from "./platforms/ai302";
+import { OpenRouterApi } from "./platforms/openrouter";
 
 export const ROLES = ["system", "user", "assistant"] as const;
 export type MessageRole = (typeof ROLES)[number];
@@ -197,6 +198,7 @@ const PROVIDER_FACTORIES: Partial<Record<ModelProvider, () => LLMApi>> = {
   [ModelProvider.ChatGLM]: () => new ChatGLMApi(),
   [ModelProvider.SiliconFlow]: () => new SiliconflowApi(),
   [ModelProvider.Ai302]: () => new Ai302Api(),
+  [ModelProvider.OpenRouter]: () => new OpenRouterApi(),
 };
 
 export class ClientApi {
@@ -286,6 +288,7 @@ const PROVIDER_API_KEY_GETTERS: Partial<
       ? s.iflytekApiKey + ":" + s.iflytekApiSecret
       : "",
   [ServiceProvider.Ai302]: (s) => s.ai302ApiKey,
+  [ServiceProvider.OpenRouter]: (s) => s.openrouterApiKey,
 };
 
 function getProviderApiKey(
@@ -380,6 +383,7 @@ const SERVICE_TO_MODEL: Partial<Record<ServiceProvider, ModelProvider>> = {
   [ServiceProvider.ChatGLM]: ModelProvider.ChatGLM,
   [ServiceProvider.SiliconFlow]: ModelProvider.SiliconFlow,
   [ServiceProvider.Ai302]: ModelProvider.Ai302,
+  [ServiceProvider.OpenRouter]: ModelProvider.OpenRouter,
 };
 
 export function getClientApi(provider: ServiceProvider): ClientApi {

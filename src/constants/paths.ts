@@ -32,6 +32,7 @@ export enum ApiPath {
   DeepSeek = "/api/deepseek",
   SiliconFlow = "/api/siliconflow",
   Ai302 = "/api/302ai",
+  OpenRouter = "/api/openrouter",
 }
 
 export enum SlotID {

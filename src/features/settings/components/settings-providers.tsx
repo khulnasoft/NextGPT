@@ -16,6 +16,7 @@ import {
   Iflytek,
   Moonshot,
   OPENAI_BASE_URL,
+  OpenRouter,
   ServiceProvider,
   SiliconFlow,
   Stability,
@@ -231,6 +232,13 @@ const PROVIDER_CREDENTIALS: Array<{
     fields: [
       textField("ai302Url", A.AI302.Endpoint, AI302.ExampleEndpoint),
       secretField("ai302ApiKey", A.AI302.ApiKey),
+    ],
+  },
+  {
+    provider: ServiceProvider.OpenRouter,
+    fields: [
+      textField("openrouterUrl", A.OpenRouter.Endpoint, OpenRouter.ExampleEndpoint),
+      secretField("openrouterApiKey", A.OpenRouter.ApiKey),
     ],
   },
 ];

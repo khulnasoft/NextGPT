@@ -7,6 +7,7 @@ describe("getClientApi provider registry", () => {
     [ServiceProvider.Anthropic, "ClaudeApi"],
     [ServiceProvider.XAI, "XAIApi"],
     [ServiceProvider.Ai302, "Ai302Api"],
+    [ServiceProvider.OpenRouter, "OpenRouterApi"],
     [ServiceProvider.OpenAI, "ChatGPTApi"],
     [ServiceProvider.Azure, "ChatGPTApi"],
   ])("maps %s to %s", (provider, expected) => {
