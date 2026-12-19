@@ -4,34 +4,36 @@ export function safeLocalStorage(): {
   removeItem: (key: string) => void;
   clear: () => void;
 } {
-  let storage: Storage | null;
+  let storage: Storage | null = null;
 
   try {
     if (typeof window !== "undefined" && window.localStorage) {
       storage = window.localStorage;
-    } else {
-      storage = null;
     }
-  } catch (e) {
-    console.error("localStorage is not available:", e);
+  } catch {
+    // Browser blocked storage access (e.g. privacy mode); fall back to no-op.
     storage = null;
   }
+
+  // During SSR/prerender there is no browser storage; silently no-op.
+  const isServer = typeof window === "undefined";
 
   return {
     getItem(key: string): string | null {
       if (storage) {
         return storage.getItem(key);
-      } else {
+      }
+      if (!isServer) {
         console.warn(
           `Attempted to get item "${key}" from localStorage, but localStorage is not available.`,
         );
-        return null;
       }
+      return null;
     },
     setItem(key: string, value: string): void {
       if (storage) {
         storage.setItem(key, value);
-      } else {
+      } else if (!isServer) {
         console.warn(
           `Attempted to set item "${key}" in localStorage, but localStorage is not available.`,
         );
@@ -40,7 +42,7 @@ export function safeLocalStorage(): {
     removeItem(key: string): void {
       if (storage) {
         storage.removeItem(key);
-      } else {
+      } else if (!isServer) {
         console.warn(
           `Attempted to remove item "${key}" from localStorage, but localStorage is not available.`,
         );
@@ -49,7 +51,7 @@ export function safeLocalStorage(): {
     clear(): void {
       if (storage) {
         storage.clear();
-      } else {
+      } else if (!isServer) {
         console.warn(
           "Attempted to clear localStorage, but localStorage is not available.",
         );
