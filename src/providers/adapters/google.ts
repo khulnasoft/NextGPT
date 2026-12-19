@@ -4,13 +4,14 @@ import { getServerSideConfig } from "@/config/server";
 import { ApiPath, GEMINI_BASE_URL, ModelProvider } from "@/constants";
 import { prettyObject } from "@/app/utils/format";
 
+import { serverLog } from "@/server/logger";
 const serverConfig = getServerSideConfig();
 
 export async function handle(
   req: NextRequest,
   { params }: { params: { provider: string; path: string[] } },
 ) {
-  console.log("[Google Route] params ", params);
+  serverLog("[Google Route] params ", params);
 
   if (req.method === "OPTIONS") {
     return NextResponse.json({ body: "OK" }, { status: 200 });
@@ -83,8 +84,8 @@ async function request(req: NextRequest, apiKey: string) {
     baseUrl = baseUrl.slice(0, -1);
   }
 
-  console.log("[Proxy] ", path);
-  console.log("[Base Url]", baseUrl);
+  serverLog("[Proxy] ", path);
+  serverLog("[Base Url]", baseUrl);
 
   const timeoutId = setTimeout(
     () => {
@@ -96,7 +97,7 @@ async function request(req: NextRequest, apiKey: string) {
     req?.nextUrl?.searchParams?.get("alt") === "sse" ? "?alt=sse" : ""
   }`;
 
-  console.log("[Fetch Url] ", fetchUrl);
+  serverLog("[Fetch Url] ", fetchUrl);
   const fetchOptions: RequestInit = {
     headers: {
       "Content-Type": "application/json",

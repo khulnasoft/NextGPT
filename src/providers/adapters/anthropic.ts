@@ -12,13 +12,14 @@ import { auth } from "@/server/auth";
 import { isModelNotavailableInServer } from "@/app/utils/model";
 import { cloudflareAIGatewayUrl } from "@/app/utils/cloudflare";
 
+import { serverLog } from "@/server/logger";
 const ALLOWD_PATH = new Set([Anthropic.ChatPath, Anthropic.ChatPath1]);
 
 export async function handle(
   req: NextRequest,
   { params }: { params: { path: string[] } },
 ) {
-  console.log("[Anthropic Route] params ", params);
+  serverLog("[Anthropic Route] params ", params);
 
   if (req.method === "OPTIONS") {
     return NextResponse.json({ body: "OK" }, { status: 200 });
@@ -27,7 +28,7 @@ export async function handle(
   const subpath = params.path.join("/");
 
   if (!ALLOWD_PATH.has(subpath)) {
-    console.log("[Anthropic Route] forbidden path ", subpath);
+    serverLog("[Anthropic Route] forbidden path ", subpath);
     return NextResponse.json(
       {
         error: true,
@@ -80,8 +81,8 @@ async function request(req: NextRequest) {
     baseUrl = baseUrl.slice(0, -1);
   }
 
-  console.log("[Proxy] ", path);
-  console.log("[Base Url]", baseUrl);
+  serverLog("[Proxy] ", path);
+  serverLog("[Base Url]", baseUrl);
 
   const timeoutId = setTimeout(
     () => {
@@ -142,11 +143,11 @@ async function request(req: NextRequest) {
       console.error(`[Anthropic] filter`, e);
     }
   }
-  // console.log("[Anthropic request]", fetchOptions.headers, req.method);
+  // serverLog("[Anthropic request]", fetchOptions.headers, req.method);
   try {
     const res = await fetch(fetchUrl, fetchOptions);
 
-    // console.log(
+    // serverLog(
     //   "[Anthropic response]",
     //   res.status,
     //   "   ",
