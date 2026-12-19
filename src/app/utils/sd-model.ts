@@ -1,6 +1,28 @@
 import Locale from "@/i18n/locales";
 
-export const params = [
+export interface SdParamOption {
+  name: string;
+  value: string;
+}
+
+export interface SdParamColumn {
+  name: string;
+  value: string;
+  sub?: string;
+  rows?: number;
+  type?: string;
+  placeholder?: string;
+  required?: boolean;
+  default?: string | number;
+  support?: string[];
+  options?: SdParamOption[];
+  min?: number;
+  max?: number;
+}
+
+export type SdParamValues = Record<string, string | number>;
+
+export const params: SdParamColumn[] = [
   {
     name: Locale.SdPanel.Prompt,
     value: "prompt",
@@ -93,27 +115,33 @@ export const params = [
   },
 ];
 
-const sdCommonParams = (model: string, data: any) => {
+const sdCommonParams = (model: string, data: SdParamValues) => {
   return params.filter((item) => {
     return !(item.support && !item.support.includes(model));
   });
 };
 
-export const models = [
+export interface SdModel {
+  name: string;
+  value: string;
+  params: (data: SdParamValues) => SdParamColumn[];
+}
+
+export const models: SdModel[] = [
   {
     name: "Stable Image Ultra",
     value: "ultra",
-    params: (data: any) => sdCommonParams("ultra", data),
+    params: (data: SdParamValues) => sdCommonParams("ultra", data),
   },
   {
     name: "Stable Image Core",
     value: "core",
-    params: (data: any) => sdCommonParams("core", data),
+    params: (data: SdParamValues) => sdCommonParams("core", data),
   },
   {
     name: "Stable Diffusion 3",
     value: "sd3",
-    params: (data: any) => {
+    params: (data: SdParamValues) => {
       return sdCommonParams("sd3", data).filter((item) => {
         return !(
           data.model === "sd3-large-turbo" && item.value == "negative_prompt"
@@ -124,22 +152,28 @@ export const models = [
 ];
 
 export const getModelParamBasicData = (
-  columns: any[],
-  data: any,
+  columns: SdParamColumn[],
+  data: SdParamValues,
   clearText?: boolean,
-) => {
-  const newParams: any = {};
-  columns.forEach((item: any) => {
-    if (clearText && ["text", "textarea", "number"].includes(item.type)) {
+): SdParamValues => {
+  const newParams: SdParamValues = {};
+  columns.forEach((item) => {
+    if (
+      clearText &&
+      item.type &&
+      ["text", "textarea", "number"].includes(item.type)
+    ) {
       newParams[item.value] = item.default || "";
     } else {
-      // @ts-ignore
       newParams[item.value] = data[item.value] || item.default || "";
     }
   });
   return newParams;
 };
 
-export const getParams = (model: any, params: any) => {
+export const getParams = (
+  model: { value: string },
+  params: SdParamValues,
+): SdParamColumn[] => {
   return models.find((m) => m.value === model.value)?.params(params) || [];
 };

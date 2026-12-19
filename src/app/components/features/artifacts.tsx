@@ -1,4 +1,4 @@
-import {
+import React, {
   useEffect,
   useState,
   useRef,
@@ -50,7 +50,7 @@ export const HTMLPreview = forwardRef<HTMLPreviewHandler, HTMLPreviewProps>(
      */
 
     useEffect(() => {
-      const handleMessage = (e: any) => {
+      const handleMessage = (e: MessageEvent) => {
         const { id, height, title } = e.data;
         setTitle(title);
         if (id == frameId) {
@@ -116,7 +116,7 @@ export function ArtifactsShareButton({
 }: {
   getCode: () => string;
   id?: string;
-  style?: any;
+  style?: React.CSSProperties;
   fileName?: string;
 }) {
   const [loading, setLoading] = useState(false);

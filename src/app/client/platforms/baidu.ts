@@ -194,7 +194,7 @@ export class ErnieApi implements LLMApi {
         controller.signal.onabort = finish;
 
         fetchEventSource(chatPath, {
-          fetch: fetch as any,
+          fetch,
           ...chatPayload,
           async onopen(res) {
             clearTimeout(requestTimeoutId);
@@ -261,9 +261,8 @@ export class ErnieApi implements LLMApi {
         const res = await fetch(chatPath, chatPayload);
         clearTimeout(requestTimeoutId);
 
-        const resJson = await res.json();
-        const message = resJson?.result;
-        options.onFinish(message, res);
+        const resJson: { result?: string } = await res.json();
+        options.onFinish(resJson?.result ?? "", res);
       }
     } catch (e) {
       console.log("[Request] failed to make a chat request", e);

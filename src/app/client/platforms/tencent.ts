@@ -9,6 +9,7 @@ import {
   LLMModel,
   MultimodalContent,
   SpeechOptions,
+  TencentChatResponse,
 } from "../api";
 import Locale from "@/i18n/locales";
 import {
@@ -48,13 +49,13 @@ interface RequestPayload {
   TopP: number;
 }
 
-function capitalizeKeys(obj: any): any {
+function capitalizeKeys(obj: unknown): unknown {
   if (isArray(obj)) {
     return obj.map(capitalizeKeys);
   } else if (isObject(obj)) {
     return mapValues(
-      mapKeys(obj, (value: any, key: string) =>
-        key.replace(/(^|_)(\w)/g, (m, $1, $2) => $2.toUpperCase()),
+      mapKeys(obj as Record<string, unknown>, (_value, key) =>
+        key.replace(/(^|_)(\w)/g, (_m, $1, $2) => $2.toUpperCase()),
       ),
       capitalizeKeys,
     );
@@ -89,7 +90,7 @@ export class HunyuanApi implements LLMApi {
     return baseUrl;
   }
 
-  extractMessage(res: any) {
+  extractMessage(res: TencentChatResponse) {
     return res.Choices?.at(0)?.Message?.Content ?? "";
   }
 
@@ -113,13 +114,13 @@ export class HunyuanApi implements LLMApi {
       },
     };
 
-    const requestPayload: RequestPayload = capitalizeKeys({
+    const requestPayload = capitalizeKeys({
       model: modelConfig.model,
       messages,
       temperature: modelConfig.temperature,
       top_p: modelConfig.top_p,
       stream: options.config.stream,
-    });
+    }) as RequestPayload;
 
     console.log("[Request] Tencent payload: ", requestPayload);
 
@@ -183,7 +184,7 @@ export class HunyuanApi implements LLMApi {
         controller.signal.onabort = finish;
 
         fetchEventSource(chatPath, {
-          fetch: fetch as any,
+          fetch,
           ...chatPayload,
           async onopen(res) {
             clearTimeout(requestTimeoutId);

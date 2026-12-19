@@ -16,8 +16,11 @@ interface IErrorBoundaryState {
   info: React.ErrorInfo | null;
 }
 
-export class ErrorBoundary extends React.Component<any, IErrorBoundaryState> {
-  constructor(props: any) {
+export class ErrorBoundary extends React.Component<
+  { children?: React.ReactNode },
+  IErrorBoundaryState
+> {
+  constructor(props: { children?: React.ReactNode }) {
     super(props);
     this.state = { hasError: false, error: null, info: null };
   }

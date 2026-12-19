@@ -244,7 +244,7 @@ const tw = {
       },
 
       LocalState: "本機資料",
-      Overview: (overview: any) => {
+      Overview: (overview: { chat: number; message: number; prompt: number; mask: number }) => {
         return `${overview.chat} 次對話，${overview.message} 則訊息，${overview.prompt} 條提示詞，${overview.mask} 個角色範本`;
       },
       ImportFailed: "匯入失敗",
@@ -288,7 +288,7 @@ const tw = {
 
     Usage: {
       Title: "帳戶餘額",
-      SubTitle(used: any, total: any) {
+      SubTitle(used: number | string, total: number | string) {
         return `本月已使用 $${used}，訂閱總額 $${total}`;
       },
       IsChecking: "正在檢查…",
@@ -446,7 +446,7 @@ const tw = {
     Failed: "下載失敗。",
   },
   Context: {
-    Toast: (x: any) => `已設定 ${x} 條前置上下文`,
+    Toast: (x: number) => `已設定 ${x} 條前置上下文`,
     Edit: "前置上下文和歷史記憶",
     Add: "新增一則",
     Clear: "上下文已清除",
@@ -545,11 +545,13 @@ const tw = {
   },
 };
 
-type DeepPartial<T> = T extends object
-  ? {
-      [P in keyof T]?: DeepPartial<T[P]>;
-    }
-  : T;
+type DeepPartial<T> = T extends (...args: never[]) => unknown
+  ? T
+  : T extends object
+    ? {
+        [P in keyof T]?: DeepPartial<T[P]>;
+      }
+    : T;
 
 export type LocaleType = typeof tw;
 export type PartialLocaleType = DeepPartial<typeof tw>;

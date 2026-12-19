@@ -237,7 +237,7 @@ const pt: PartialLocaleType = {
       },
 
       LocalState: "Dados Locais",
-      Overview: (overview: any) => {
+      Overview: (overview) => {
         return `${overview.chat} chats，${overview.message} mensagens，${overview.prompt} prompts，${overview.mask} máscaras`;
       },
       ImportFailed: "Falha ao importar do arquivo",
@@ -283,7 +283,7 @@ const pt: PartialLocaleType = {
 
     Usage: {
       Title: "Saldo da Conta",
-      SubTitle(used: any, total: any) {
+      SubTitle(used, total) {
         return `Usado este mês ${used}, assinatura ${total}`;
       },
       IsChecking: "Verificando...",
@@ -428,7 +428,7 @@ const pt: PartialLocaleType = {
     Failed: "Falha no download.",
   },
   Context: {
-    Toast: (x: any) => `Com ${x} prompts contextuais`,
+    Toast: (x) => `Com ${x} prompts contextuais`,
     Edit: "Configurações do Chat Atual",
     Add: "Adicionar um Prompt",
     Clear: "Contexto Limpo",

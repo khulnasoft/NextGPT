@@ -19,7 +19,11 @@ import {
 } from "@/app/components/layout/sidebar";
 
 import { getParams, getModelParamBasicData } from "./sd-panel";
-import { useSdStore } from "@/features/image-generation/store/sd";
+import {
+  useSdStore,
+  type SdTaskInput,
+} from "@/features/image-generation/store/sd";
+import type { SdParamValues } from "@/app/utils/sd-model";
 import { showToast } from "@/components/ui/ui-lib";
 import { useMobileScreen } from "@/app/utils";
 
@@ -42,7 +46,7 @@ export function SideBar(props: { className?: string }) {
 
   const handleSubmit = () => {
     const columns = getParams?.(currentModel, params);
-    const reqParams: any = {};
+    const reqParams: Record<string, string | number | null> = {};
     for (let i = 0; i < columns.length; i++) {
       const item = columns[i];
       reqParams[item.value] = params[item.value] ?? null;
@@ -53,11 +57,11 @@ export function SideBar(props: { className?: string }) {
         }
       }
     }
-    let data: any = {
+    let data: SdTaskInput = {
       model: currentModel.value,
       model_name: currentModel.name,
       status: "wait",
-      params: reqParams,
+      params: reqParams as SdParamValues,
       created_at: new Date().toLocaleString(),
       img_data: "",
     };

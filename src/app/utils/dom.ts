@@ -16,8 +16,8 @@ export function trimTopic(topic: string) {
 
 export async function copyToClipboard(text: string) {
   try {
-    if (typeof window !== "undefined" && (window as any).__TAURI__) {
-      (window as any).__TAURI__.writeText(text);
+    if (typeof window !== "undefined" && window.__TAURI__) {
+      window.__TAURI__.writeText(text);
     } else {
       await navigator.clipboard.writeText(text);
     }
@@ -40,8 +40,8 @@ export async function copyToClipboard(text: string) {
 }
 
 export async function downloadAs(text: string, filename: string) {
-  if (typeof window !== "undefined" && (window as any).__TAURI__) {
-    const result = await (window as any).__TAURI__.dialog.save({
+  if (typeof window !== "undefined" && window.__TAURI__) {
+    const result = await window.__TAURI__.dialog.save({
       defaultPath: `${filename}`,
       filters: [
         {
@@ -57,7 +57,7 @@ export async function downloadAs(text: string, filename: string) {
 
     if (result !== null) {
       try {
-        await (window as any).__TAURI__.fs.writeTextFile(result, text);
+        await window.__TAURI__.fs.writeTextFile(result, text);
         showToast(Locale.Download.Success);
       } catch (error) {
         showToast(Locale.Download.Failed);
@@ -88,11 +88,12 @@ export function readFromFile() {
     fileInput.type = "file";
     fileInput.accept = "application/json";
 
-    fileInput.onchange = (event: any) => {
-      const file = event.target.files[0];
+    fileInput.onchange = (event: Event) => {
+      const file = (event.target as HTMLInputElement).files?.[0];
+      if (!file) return;
       const fileReader = new FileReader();
-      fileReader.onload = (e: any) => {
-        res(e.target.result);
+      fileReader.onload = (e: ProgressEvent<FileReader>) => {
+        res(e.target?.result as string);
       };
       fileReader.onerror = (e) => rej(e);
       fileReader.readAsText(file);

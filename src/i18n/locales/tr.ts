@@ -240,7 +240,7 @@ const tr: PartialLocaleType = {
       },
 
       LocalState: "Yerel Veri",
-      Overview: (overview: any) => {
+      Overview: (overview) => {
         return `${overview.chat} konuşma, ${overview.message} mesaj, ${overview.prompt} ipucu, ${overview.mask} maske`;
       },
       ImportFailed: "İçeri aktarma başarısız",
@@ -287,7 +287,7 @@ const tr: PartialLocaleType = {
 
     Usage: {
       Title: "Bakiye Sorgulama",
-      SubTitle(used: any, total: any) {
+      SubTitle(used, total) {
         return `Bu ay kullanılan $${used}, toplam abonelik ücreti $${total}`;
       },
       IsChecking: "Kontrol ediliyor…",
@@ -494,7 +494,7 @@ const tr: PartialLocaleType = {
     Failed: "İndirme başarısız.",
   },
   Context: {
-    Toast: (x: any) => `${x} tane önceden tanımlı ipucu içeriyor`,
+    Toast: (x) => `${x} tane önceden tanımlı ipucu içeriyor`,
     Edit: "Mevcut sohbet ayarları",
     Add: "Yeni bir sohbet ekle",
     Clear: "Bağlam temizlendi",

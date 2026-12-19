@@ -286,7 +286,7 @@ const en: LocaleType = {
       },
 
       LocalState: "Local Data",
-      Overview: (overview: any) => {
+      Overview: (overview) => {
         return `${overview.chat} chats，${overview.message} messages，${overview.prompt} prompts，${overview.mask} masks`;
       },
       ImportFailed: "Failed to import from file",
@@ -331,7 +331,7 @@ const en: LocaleType = {
 
     Usage: {
       Title: "Account Balance",
-      SubTitle(used: any, total: any) {
+      SubTitle(used, total) {
         return `Used this month $${used}, subscription $${total}`;
       },
       IsChecking: "Checking...",
@@ -684,7 +684,7 @@ const en: LocaleType = {
     Failed: "Download failed.",
   },
   Context: {
-    Toast: (x: any) => `With ${x} contextual prompts`,
+    Toast: (x) => `With ${x} contextual prompts`,
     Edit: "Current Chat Settings",
     Add: "Add a Prompt",
     Clear: "Context Cleared",

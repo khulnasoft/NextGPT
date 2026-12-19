@@ -1,5 +1,7 @@
 import { useDebouncedCallback } from "use-debounce";
-import OpenAPIClientAxios from "openapi-client-axios";
+import OpenAPIClientAxios, {
+  type OpenAPIV3,
+} from "openapi-client-axios";
 import yaml from "js-yaml";
 import { PLUGINS_REPO_URL } from "@/constants";
 import { IconButton } from "@/components/ui/button";
@@ -61,7 +63,7 @@ export function PluginPage() {
     const content = e.target.innerText;
     try {
       const api = new OpenAPIClientAxios({
-        definition: yaml.load(content) as any,
+        definition: yaml.load(content) as OpenAPIV3.Document,
       });
       api
         .init()

@@ -16,6 +16,7 @@ import {
   LLMModel,
   SpeechOptions,
 } from "../api";
+import type { ChatCompletionResponse } from "../api";
 import { getClientConfig } from "@/config/client";
 import {
   getMessageTextContent,
@@ -55,7 +56,7 @@ export class DeepSeekApi implements LLMApi {
     return [baseUrl, path].join("/");
   }
 
-  extractMessage(res: any) {
+  extractMessage(res: ChatCompletionResponse) {
     return res.choices?.at(0)?.message?.content ?? "";
   }
 
@@ -146,7 +147,7 @@ export class DeepSeekApi implements LLMApi {
           chatPath,
           requestPayload,
           getHeaders(),
-          tools as any,
+          tools,
           funcs,
           controller,
           // parseSSE
@@ -213,8 +214,8 @@ export class DeepSeekApi implements LLMApi {
           // processToolMessage, include tool_calls message and tool call results
           (
             requestPayload: RequestPayload,
-            toolCallMessage: any,
-            toolCallResult: any[],
+            toolCallMessage,
+            toolCallResult,
           ) => {
             // @ts-ignore
             requestPayload?.messages?.splice(

@@ -239,7 +239,7 @@ const cs: PartialLocaleType = {
       },
 
       LocalState: "Lokální data",
-      Overview: (overview: any) => {
+      Overview: (overview) => {
         return `${overview.chat} konverzací, ${overview.message} zpráv, ${overview.prompt} promptů, ${overview.mask} masek`;
       },
       ImportFailed: "Import selhal",
@@ -285,7 +285,7 @@ const cs: PartialLocaleType = {
 
     Usage: {
       Title: "Kontrola zůstatku",
-      SubTitle(used: any, total: any) {
+      SubTitle(used, total) {
         return `Tento měsíc použito $${used}, celkový předplatný objem $${total}`;
       },
       IsChecking: "Probíhá kontrola…",
@@ -490,7 +490,7 @@ const cs: PartialLocaleType = {
     Failed: "Stahování selhalo.",
   },
   Context: {
-    Toast: (x: any) => `Obsahuje ${x} přednastavených promptů`,
+    Toast: (x) => `Obsahuje ${x} přednastavených promptů`,
     Edit: "Nastavení aktuální konverzace",
     Add: "Přidat novou konverzaci",
     Clear: "Kontext byl vymazán",

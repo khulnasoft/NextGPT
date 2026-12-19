@@ -215,7 +215,6 @@ export function MessageSelector(props: {
   );
 
   const defaultSelectAll = props.defaultSelectAll;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (defaultSelectAll) {
       selectAll();

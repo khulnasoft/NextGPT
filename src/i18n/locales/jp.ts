@@ -238,7 +238,7 @@ const jp: PartialLocaleType = {
       },
 
       LocalState: "ローカルデータ",
-      Overview: (overview: any) => {
+      Overview: (overview) => {
         return `${overview.chat} 回の対話、${overview.message} 件のメッセージ、${overview.prompt} 件のプロンプト、${overview.mask} 件のマスク`;
       },
       ImportFailed: "インポートに失敗しました",
@@ -282,7 +282,7 @@ const jp: PartialLocaleType = {
 
     Usage: {
       Title: "残高確認",
-      SubTitle(used: any, total: any) {
+      SubTitle(used, total) {
         return `今月の使用量 $${used}、サブスクリプション合計 $${total}`;
       },
       IsChecking: "確認中…",
@@ -485,7 +485,7 @@ const jp: PartialLocaleType = {
     Failed: "ダウンロードに失敗しました",
   },
   Context: {
-    Toast: (x: any) => `${x} 件のプリセットプロンプトが含まれています`,
+    Toast: (x) => `${x} 件のプリセットプロンプトが含まれています`,
     Edit: "現在の対話設定",
     Add: "対話を追加",
     Clear: "コンテキストがクリアされました",

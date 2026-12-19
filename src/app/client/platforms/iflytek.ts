@@ -14,6 +14,7 @@ import {
   LLMModel,
   SpeechOptions,
 } from "../api";
+import type { ChatCompletionResponse } from "../api";
 import Locale from "@/i18n/locales";
 import {
   EventStreamContentType,
@@ -56,7 +57,7 @@ export class SparkApi implements LLMApi {
     return [baseUrl, path].join("/");
   }
 
-  extractMessage(res: any) {
+  extractMessage(res: ChatCompletionResponse) {
     return res.choices?.at(0)?.message?.content ?? "";
   }
 
@@ -151,7 +152,7 @@ export class SparkApi implements LLMApi {
         controller.signal.onabort = finish;
 
         fetchEventSource(chatPath, {
-          fetch: fetch as any,
+          fetch,
           ...chatPayload,
           async onopen(res) {
             clearTimeout(requestTimeoutId);

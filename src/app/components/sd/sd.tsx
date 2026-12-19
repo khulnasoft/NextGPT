@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- renders arbitrary user/generated/remote images (blob:, data:, CDN) that next/image cannot optimize */
 import chatStyles from "@/features/chat/components/chat.module.scss";
 import styles from "@/app/components/sd/sd.module.scss";
 import homeStyles from "@/app/components/layout/home.module.scss";
@@ -22,7 +23,10 @@ import DeleteIcon from "@/app/icons/clear.svg";
 import CopyIcon from "@/app/icons/copy.svg";
 import PromptIcon from "@/app/icons/prompt.svg";
 import ResetIcon from "@/app/icons/reload.svg";
-import { useSdStore } from "@/features/image-generation/store/sd";
+import {
+  useSdStore,
+  type SdDrawItem,
+} from "@/features/image-generation/store/sd";
 import LoadingIcon from "@/app/icons/three-dots.svg";
 import ErrorIcon from "@/app/icons/delete.svg";
 import SDIcon from "@/app/icons/sd.svg";
@@ -37,7 +41,7 @@ import { WindowContent } from "@/app/components/layout/home";
 import { params } from "./sd-panel";
 import clsx from "clsx";
 
-function getSdTaskStatus(item: any) {
+function getSdTaskStatus(item: SdDrawItem) {
   let s: string;
   let color: string | undefined = undefined;
   switch (item.status) {
@@ -58,7 +62,7 @@ function getSdTaskStatus(item: any) {
       color = "blue";
       break;
     default:
-      s = item.status.toUpperCase();
+      s = String(item.status).toUpperCase();
   }
   return (
     <p className={styles["line-1"]} title={item.error} style={{ color: color }}>
@@ -153,7 +157,7 @@ export function Sd() {
           <div className={chatStyles["chat-body"]} ref={scrollRef}>
             <div className={styles["sd-img-list"]}>
               {sdImages.length > 0 ? (
-                sdImages.map((item: any) => {
+                sdImages.map((item) => {
                   return (
                     <div
                       key={item.id}
@@ -167,7 +171,7 @@ export function Sd() {
                           alt={item.id}
                           onClick={(e) =>
                             showImageModal(
-                              item.img_data,
+                              item.img_data!,
                               true,
                               isMobileScreen
                                 ? { width: "100%", height: "fit-content" }
@@ -195,7 +199,7 @@ export function Sd() {
                           {Locale.SdPanel.Prompt}:{" "}
                           <span
                             className="clickable"
-                            title={item.params.prompt}
+                            title={item.params.prompt?.toString()}
                             onClick={() => {
                               showModal({
                                 title: Locale.Sd.Detail,
@@ -245,7 +249,7 @@ export function Sd() {
                                             break;
                                           case "output_format":
                                             label = Locale.SdPanel.OutFormat;
-                                            value = value?.toUpperCase();
+                                            value = value?.toString().toUpperCase();
                                             break;
                                           case "style":
                                             label = Locale.SdPanel.ImageStyle;
@@ -256,7 +260,7 @@ export function Sd() {
                                               )
                                               ?.options?.find(
                                                 (item) => item.value === value,
-                                              )?.name;
+                                              )?.name ?? value;
                                             break;
                                           default:
                                             break;
@@ -284,7 +288,7 @@ export function Sd() {
                                 copyToClipboard(
                                   getMessageTextContent({
                                     role: "user",
-                                    content: item.params.prompt,
+                                    content: item.params.prompt?.toString() ?? "",
                                   }),
                                 )
                               }
@@ -296,7 +300,7 @@ export function Sd() {
                                 const reqData = {
                                   model: item.model,
                                   model_name: item.model_name,
-                                  status: "wait",
+                                  status: "wait" as const,
                                   params: { ...item.params },
                                   created_at: new Date().toLocaleString(),
                                   img_data: "",
@@ -312,9 +316,9 @@ export function Sd() {
                                   await showConfirm(Locale.Sd.Danger.Delete)
                                 ) {
                                   // remove img_data + remove item in list
-                                  removeImage(item.img_data).finally(() => {
+                                  removeImage(item.img_data!).finally(() => {
                                     sdStore.draw = sdImages.filter(
-                                      (i: any) => i.id !== item.id,
+                                      (i) => i.id !== item.id,
                                     );
                                     sdStore.getNextId();
                                   });

@@ -2,6 +2,8 @@ import { ApiPath, Google } from "@/constants";
 import {
   ChatOptions,
   getHeaders,
+  GoogleChatResponse,
+  GoogleContentPart,
   LLMApi,
   LLMModel,
   LLMUsage,
@@ -58,10 +60,12 @@ export class GeminiProApi implements LLMApi {
 
     return chatPath;
   }
-  extractMessage(res: any) {
+  extractMessage(res: GoogleChatResponse) {
     console.log("[Response] gemini-pro response: ", res);
 
-    const getTextFromParts = (parts: any[]) => {
+    const getTextFromParts = (
+      parts: Array<GoogleContentPart | null> | null | undefined,
+    ) => {
       if (!Array.isArray(parts)) return "";
 
       return parts
@@ -77,10 +81,12 @@ export class GeminiProApi implements LLMApi {
       });
     }
 
+    const single = Array.isArray(res) ? undefined : res;
+
     return (
-      getTextFromParts(res?.candidates?.at(0)?.content?.parts) ||
+      getTextFromParts(single?.candidates?.at(0)?.content?.parts) ||
       content || //getTextFromParts(res?.at(0)?.candidates?.at(0)?.content?.parts) ||
-      res?.error?.message ||
+      single?.error?.message ||
       ""
     );
   }
@@ -99,7 +105,10 @@ export class GeminiProApi implements LLMApi {
       _messages.push({ role: v.role, content });
     }
     const messages = _messages.map((v) => {
-      let parts: any[] = [{ text: getMessageTextContent(v) }];
+      let parts: Array<
+        | { text: string }
+        | { inline_data: { mime_type?: string; data?: string } }
+      > = [{ text: getMessageTextContent(v) }];
       if (isVisionModel(options.config.model)) {
         const images = getMessageImages(v);
         if (images.length > 0) {
@@ -249,8 +258,8 @@ export class GeminiProApi implements LLMApi {
           // processToolMessage, include tool_calls message and tool call results
           (
             requestPayload: RequestPayload,
-            toolCallMessage: any,
-            toolCallResult: any[],
+            toolCallMessage,
+            toolCallResult,
           ) => {
             // @ts-ignore
             requestPayload?.contents?.splice(
@@ -290,8 +299,11 @@ export class GeminiProApi implements LLMApi {
       } else {
         const res = await fetch(chatPath, chatPayload);
         clearTimeout(requestTimeoutId);
-        const resJson = await res.json();
-        if (resJson?.promptFeedback?.blockReason) {
+        const resJson: GoogleChatResponse = await res.json();
+        if (
+          !Array.isArray(resJson) &&
+          resJson?.promptFeedback?.blockReason
+        ) {
           // being blocked
           options.onError?.(
             new Error(

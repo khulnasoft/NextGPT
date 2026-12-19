@@ -253,7 +253,7 @@ const da: PartialLocaleType = {
         },
       },
       LocalState: "Lokale data",
-      Overview: (overview: any) =>
+      Overview: (overview) =>
         `${overview.chat} chats, ${overview.message} beskeder, ${overview.prompt} prompts, ${overview.mask} personaer`,
       ImportFailed: "Import mislykkedes",
     },
@@ -296,7 +296,7 @@ const da: PartialLocaleType = {
     },
     Usage: {
       Title: "Brug og saldo",
-      SubTitle(used: any, total: any) {
+      SubTitle(used, total) {
         return `Du har brugt $${used} i denne måned, og din grænse er $${total}.`;
       },
       IsChecking: "Tjekker...",
@@ -630,7 +630,7 @@ const da: PartialLocaleType = {
     Failed: "Download fejlede.",
   },
   Context: {
-    Toast: (x: any) => `Inkluderer ${x} ekstra prompts`,
+    Toast: (x) => `Inkluderer ${x} ekstra prompts`,
     Edit: "Chatindstillinger",
     Add: "Tilføj prompt",
     Clear: "Kontekst ryddet",

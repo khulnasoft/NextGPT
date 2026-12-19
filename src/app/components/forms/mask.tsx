@@ -37,7 +37,7 @@ import Locale, { AllLangs, ALL_LANG_OPTIONS, Lang } from "@/i18n/locales";
 import { useNavigate } from "react-router-dom";
 
 import chatStyle from "@/features/chat/components/chat.module.scss";
-import { useState } from "react";
+import { useState, type JSX } from "react";
 import {
   copyToClipboard,
   downloadAs,
@@ -278,7 +278,7 @@ function ContextPromptItem(props: {
             onChange={(e) =>
               props.update({
                 ...props.prompt,
-                role: e.target.value as any,
+                role: e.target.value as ChatMessage["role"],
               })
             }
           >
@@ -305,7 +305,7 @@ function ContextPromptItem(props: {
         onInput={(e) =>
           props.update({
             ...props.prompt,
-            content: e.currentTarget.value as any,
+            content: e.currentTarget.value,
           })
         }
       />

@@ -8,6 +8,25 @@ import { TextDecoder, TextEncoder } from "util";
 // time.
 Object.assign(global, { TextDecoder, TextEncoder });
 
+// react-dom@19 (scheduler and Fizz server) requires MessageChannel, which
+// jsdom lacks. Both call sites only use `port1.onmessage = fn` and
+// `port2.postMessage(null)` to schedule tasks, so a minimal fake avoids the
+// real worker_threads ports keeping the Jest worker alive.
+class JestMessageChannel {
+  port1 = {
+    onmessage: null as null | (() => void),
+    postMessage: () => {},
+  };
+  port2 = {
+    onmessage: null as null | (() => void),
+    postMessage: () => {
+      const handler = this.port1.onmessage;
+      if (handler) setTimeout(handler, 0);
+    },
+  };
+}
+Object.assign(global, { MessageChannel: JestMessageChannel });
+
 global.fetch = jest.fn((input: RequestInfo | URL) => {
   const url = typeof input === "string" ? input : input.toString();
   // The prompt store expects { en, tw, cn } prompt lists from prompts.json;

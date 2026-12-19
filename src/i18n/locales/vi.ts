@@ -239,7 +239,7 @@ const vi: PartialLocaleType = {
       },
 
       LocalState: "Dữ liệu cục bộ",
-      Overview: (overview: any) => {
+      Overview: (overview) => {
         return `${overview.chat} cuộc trò chuyện, ${overview.message} tin nhắn, ${overview.prompt} lệnh, ${overview.mask} mặt nạ`;
       },
       ImportFailed: "Nhập không thành công",
@@ -284,7 +284,7 @@ const vi: PartialLocaleType = {
 
     Usage: {
       Title: "Tra cứu số dư",
-      SubTitle(used: any, total: any) {
+      SubTitle(used, total) {
         return `Đã sử dụng trong tháng: $${used}, Tổng số đăng ký: $${total}`;
       },
       IsChecking: "Đang kiểm tra…",
@@ -489,7 +489,7 @@ const vi: PartialLocaleType = {
     Failed: "Tải xuống thất bại.",
   },
   Context: {
-    Toast: (x: any) => `Bao gồm ${x} lệnh gợi ý đã định sẵn`,
+    Toast: (x) => `Bao gồm ${x} lệnh gợi ý đã định sẵn`,
     Edit: "Cài đặt cuộc trò chuyện hiện tại",
     Add: "Thêm một cuộc trò chuyện",
     Clear: "Ngữ cảnh đã được xóa",

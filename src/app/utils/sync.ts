@@ -7,12 +7,12 @@ import { StoreKey } from "@/constants";
 import { merge } from "./merge";
 
 type NonFunctionKeys<T> = {
-  [K in keyof T]: T[K] extends (...args: any[]) => any ? never : K;
+  [K in keyof T]: T[K] extends (...args: never[]) => unknown ? never : K;
 }[keyof T];
 type NonFunctionFields<T> = Pick<T, NonFunctionKeys<T>>;
 
 export function getNonFunctionFileds<T extends object>(obj: T) {
-  const ret: any = {};
+  const ret: Record<string, unknown> = {};
 
   Object.entries(obj).map(([k, v]) => {
     if (typeof v !== "function") {

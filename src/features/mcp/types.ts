@@ -62,13 +62,15 @@ export const McpNotificationsSchema: z.ZodType<McpNotifications> = z.object({
 ////////////
 // Next Chat
 ////////////
+export interface McpTool {
+  name?: string;
+  description?: string;
+  inputSchema?: object;
+  [key: string]: unknown;
+}
+
 export interface ListToolsResponse {
-  tools: {
-    name?: string;
-    description?: string;
-    inputSchema?: object;
-    [key: string]: any;
-  };
+  tools: McpTool[];
 }
 
 export type McpClientData =

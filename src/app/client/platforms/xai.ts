@@ -16,6 +16,7 @@ import {
   LLMModel,
   SpeechOptions,
 } from "../api";
+import type { ChatCompletionResponse } from "../api";
 import { getClientConfig } from "@/config/client";
 import { getTimeoutMSByModel } from "@/app/utils";
 import { preProcessImageContent } from "@/app/utils/chat";
@@ -52,7 +53,7 @@ export class XAIApi implements LLMApi {
     return [baseUrl, path].join("/");
   }
 
-  extractMessage(res: any) {
+  extractMessage(res: ChatCompletionResponse) {
     return res.choices?.at(0)?.message?.content ?? "";
   }
 
@@ -117,7 +118,7 @@ export class XAIApi implements LLMApi {
           chatPath,
           requestPayload,
           getHeaders(),
-          tools as any,
+          tools,
           funcs,
           controller,
           // parseSSE
@@ -154,8 +155,8 @@ export class XAIApi implements LLMApi {
           // processToolMessage, include tool_calls message and tool call results
           (
             requestPayload: RequestPayload,
-            toolCallMessage: any,
-            toolCallResult: any[],
+            toolCallMessage,
+            toolCallResult,
           ) => {
             // @ts-ignore
             requestPayload?.messages?.splice(

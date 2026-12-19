@@ -19,6 +19,7 @@ import {
   SpeechOptions,
   MultimodalContent,
   MultimodalContentForAlibaba,
+  DashScopeResponse,
 } from "../api";
 import { getClientConfig } from "@/config/client";
 import {
@@ -40,8 +41,14 @@ export interface OpenAIListModelResponse {
 
 interface RequestInput {
   messages: {
-    role: "system" | "user" | "assistant";
-    content: string | MultimodalContent[];
+    role: "system" | "user" | "assistant" | "tool";
+    content?:
+      | string
+      | MultimodalContent[]
+      | MultimodalContentForAlibaba[];
+    name?: string;
+    tool_calls?: ChatMessageTool[];
+    tool_call_id?: string;
   }[];
 }
 interface RequestParam {
@@ -85,7 +92,7 @@ export class QwenApi implements LLMApi {
     return [baseUrl, path].join("/");
   }
 
-  extractMessage(res: any) {
+  extractMessage(res: DashScopeResponse) {
     return res?.output?.choices?.at(0)?.message?.content ?? "";
   }
 
@@ -104,15 +111,14 @@ export class QwenApi implements LLMApi {
 
     const visionModel = isVisionModel(options.config.model);
 
-    const messages: ChatOptions["messages"] = [];
+    const messages: RequestInput["messages"] = [];
     for (const v of options.messages) {
-      const content = (
+      const content =
         visionModel
           ? await preProcessImageContentForAlibabaDashScope(v.content)
           : v.role === "assistant"
           ? getMessageTextContentWithoutThinking(v)
-          : getMessageTextContent(v)
-      ) as any;
+          : getMessageTextContent(v);
 
       messages.push({ role: v.role, content });
     }
@@ -165,7 +171,7 @@ export class QwenApi implements LLMApi {
           chatPath,
           requestPayload,
           headers,
-          tools as any,
+          tools,
           funcs,
           controller,
           // parseSSE
@@ -238,8 +244,8 @@ export class QwenApi implements LLMApi {
           // processToolMessage, include tool_calls message and tool call results
           (
             requestPayload: RequestPayload,
-            toolCallMessage: any,
-            toolCallResult: any[],
+            toolCallMessage,
+            toolCallResult,
           ) => {
             requestPayload?.input?.messages?.splice(
               requestPayload?.input?.messages?.length,

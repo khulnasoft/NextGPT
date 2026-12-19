@@ -35,5 +35,8 @@ export function createSyncClient<T extends ProviderType>(
   provider: T,
   config: SyncClientConfig[T],
 ): SyncClient {
-  return SyncClients[provider](config as any) as any;
+  const factory = SyncClients[provider] as (
+    config: SyncClientConfig[T],
+  ) => SyncClient;
+  return factory(config);
 }

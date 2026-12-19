@@ -27,8 +27,8 @@ import { Avatar } from "./emoji";
 import clsx from "clsx";
 
 export function Popover(props: {
-  children: JSX.Element;
-  content: JSX.Element;
+  children: React.JSX.Element;
+  content: React.JSX.Element;
   open?: boolean;
   onClose?: () => void;
 }) {
@@ -45,7 +45,7 @@ export function Popover(props: {
   );
 }
 
-export function Card(props: { children: JSX.Element[]; className?: string }) {
+export function Card(props: { children: React.JSX.Element[]; className?: string }) {
   return (
     <div className={clsx(styles.card, props.className)}>{props.children}</div>
   );
@@ -53,9 +53,9 @@ export function Card(props: { children: JSX.Element[]; className?: string }) {
 
 export function ListItem(props: {
   title?: string;
-  subTitle?: string | JSX.Element;
-  children?: JSX.Element | JSX.Element[];
-  icon?: JSX.Element;
+  subTitle?: string | React.JSX.Element;
+  children?: React.JSX.Element | React.JSX.Element[];
+  icon?: React.JSX.Element;
   className?: string;
   onClick?: (e: MouseEvent) => void;
   vertical?: boolean;
@@ -112,8 +112,8 @@ export function Loading() {
 }
 
 interface ModalProps {
-  title: string;
-  children?: any;
+  title: React.ReactNode;
+  children?: React.ReactNode;
   actions?: React.ReactNode[];
   defaultMax?: boolean;
   footer?: React.ReactNode;
@@ -321,7 +321,7 @@ export function Select(
   );
 }
 
-export function showConfirm(content: any) {
+export function showConfirm(content: React.ReactNode) {
   const div = document.createElement("div");
   div.className = "modal-mask";
   document.body.appendChild(div);
@@ -394,7 +394,7 @@ function PromptInput(props: {
   );
 }
 
-export function showPrompt(content: any, value = "", rows = 3) {
+export function showPrompt(content: React.ReactNode, value = "", rows = 3) {
   const div = document.createElement("div");
   div.className = "modal-mask";
   document.body.appendChild(div);
@@ -552,9 +552,14 @@ export function Selector<T>(props: {
     </div>
   );
 }
-export function FullScreen(props: any) {
+export function FullScreen(
+  props: React.ComponentPropsWithoutRef<"div"> & {
+    right?: number;
+    top?: number;
+  },
+) {
   const { children, right = 10, top = 10, ...rest } = props;
-  const ref = useRef<HTMLDivElement>();
+  const ref = useRef<HTMLDivElement | null>(null);
   const [fullScreen, setFullScreen] = useState(false);
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -564,7 +569,7 @@ export function FullScreen(props: any) {
     }
   }, []);
   useEffect(() => {
-    const handleScreenChange = (e: any) => {
+    const handleScreenChange = (e: Event) => {
       if (e.target === ref.current) {
         setFullScreen(!!document.fullscreenElement);
       }

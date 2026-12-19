@@ -16,6 +16,7 @@ import {
   MultimodalContent,
   SpeechOptions,
 } from "../api";
+import type { ChatCompletionResponse } from "../api";
 
 import { streamWithThink } from "@/app/utils/chat";
 import { getClientConfig } from "@/config/client";
@@ -37,8 +38,11 @@ export interface OpenAIListModelResponse {
 
 interface RequestPayloadForByteDance {
   messages: {
-    role: "system" | "user" | "assistant";
-    content: string | MultimodalContent[];
+    role: "system" | "user" | "assistant" | "tool";
+    content?: string | MultimodalContent[];
+    name?: string;
+    tool_calls?: ChatMessageTool[];
+    tool_call_id?: string;
   }[];
   stream?: boolean;
   model: string;
@@ -76,7 +80,7 @@ export class DoubaoApi implements LLMApi {
     return [baseUrl, path].join("/");
   }
 
-  extractMessage(res: any) {
+  extractMessage(res: ChatCompletionResponse) {
     return res.choices?.at(0)?.message?.content ?? "";
   }
 
@@ -141,7 +145,7 @@ export class DoubaoApi implements LLMApi {
           chatPath,
           requestPayload,
           getHeaders(),
-          tools as any,
+          tools,
           funcs,
           controller,
           // parseSSE
@@ -211,8 +215,8 @@ export class DoubaoApi implements LLMApi {
           // processToolMessage, include tool_calls message and tool call results
           (
             requestPayload: RequestPayloadForByteDance,
-            toolCallMessage: any,
-            toolCallResult: any[],
+            toolCallMessage,
+            toolCallResult,
           ) => {
             requestPayload?.messages?.splice(
               requestPayload?.messages?.length,

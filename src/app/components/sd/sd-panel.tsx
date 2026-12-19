@@ -9,6 +9,10 @@ import {
   models,
   getModelParamBasicData,
   getParams,
+  type SdModel,
+  type SdParamColumn,
+  type SdParamOption,
+  type SdParamValues,
 } from "@/app/utils/sd-model";
 
 export { params, models, getModelParamBasicData, getParams } from "@/app/utils/sd-model";
@@ -17,7 +21,7 @@ export function ControlParamItem(props: {
   title: string;
   subTitle?: string;
   required?: boolean;
-  children?: JSX.Element | JSX.Element[];
+  children?: React.JSX.Element | React.JSX.Element[];
   className?: string;
 }) {
   return (
@@ -41,14 +45,14 @@ export function ControlParamItem(props: {
 }
 
 export function ControlParam(props: {
-  columns: any[];
-  data: any;
-  onChange: (field: string, val: any) => void;
+  columns: SdParamColumn[];
+  data: SdParamValues;
+  onChange: (field: string, val: string | number) => void;
 }) {
   return (
     <>
       {props.columns?.map((item) => {
-        let element: null | JSX.Element;
+        let element: null | React.JSX.Element;
         switch (item.type) {
           case "textarea":
             element = (
@@ -83,7 +87,7 @@ export function ControlParam(props: {
                     props.onChange(item.value, e.currentTarget.value);
                   }}
                 >
-                  {item.options.map((opt: any) => {
+                  {item.options!.map((opt: SdParamOption) => {
                     return (
                       <option value={opt.value} key={opt.value}>
                         {opt.name}
@@ -146,13 +150,13 @@ export function SdPanel() {
   const params = sdStore.currentParams;
   const setParams = sdStore.setCurrentParams;
 
-  const handleValueChange = (field: string, val: any) => {
+  const handleValueChange = (field: string, val: string | number) => {
     setParams({
       ...params,
       [field]: val,
     });
   };
-  const handleModelChange = (model: any) => {
+  const handleModelChange = (model: SdModel) => {
     setCurrentModel(model);
     setParams(getModelParamBasicData(model.params({}), params));
   };
@@ -175,7 +179,7 @@ export function SdPanel() {
         </div>
       </ControlParamItem>
       <ControlParam
-        columns={getParams?.(currentModel, params) as any[]}
+        columns={getParams(currentModel, params)}
         data={params}
         onChange={handleValueChange}
       ></ControlParam>

@@ -276,7 +276,7 @@ export function RenderExport(props: {
       const [role, _] = v.id.split(":");
       return {
         id: i.toString(),
-        role: role as any,
+        role: role as ChatMessage["role"],
         content: role === "user" ? v.textContent ?? "" : v.innerHTML,
         date: "",
       };

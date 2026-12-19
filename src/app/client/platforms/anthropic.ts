@@ -1,5 +1,11 @@
 import { Anthropic, ApiPath } from "@/constants";
-import { ChatOptions, getHeaders, LLMApi, SpeechOptions } from "../api";
+import {
+  AnthropicMessageResponse,
+  ChatOptions,
+  getHeaders,
+  LLMApi,
+  SpeechOptions,
+} from "../api";
 import {
   useAccessStore,
   useAppConfig,
@@ -12,11 +18,15 @@ import { ANTHROPIC_BASE_URL } from "@/constants";
 import { getMessageTextContent, isVisionModel } from "@/app/utils";
 import { preProcessImageContent, stream } from "@/app/utils/chat";
 import { cloudflareAIGatewayUrl } from "@/app/utils/cloudflare";
-import { RequestPayload } from "./openai";
 import { fetch } from "@/app/utils/stream";
 
 export type MultiBlockContent = {
-  type: "image" | "text";
+  type: "image" | "text" | "tool_use" | "tool_result";
+  id?: string;
+  name?: string;
+  input?: unknown;
+  tool_use_id?: string;
+  content?: string;
   source?: {
     type: string;
     media_type: string;
@@ -78,10 +88,10 @@ export class ClaudeApi implements LLMApi {
     throw new Error("Method not implemented.");
   }
 
-  extractMessage(res: any) {
+  extractMessage(res: AnthropicMessageResponse) {
     console.log("[Response] claude response: ", res);
 
-    return res?.content?.[0]?.text;
+    return res?.content?.at(0)?.text ?? "";
   }
   async chat(options: ChatOptions): Promise<void> {
     const visionModel = isVisionModel(options.config.model);
@@ -109,22 +119,19 @@ export class ClaudeApi implements LLMApi {
 
     // roles must alternate between "user" and "assistant" in claude, so add a fake assistant message between two user messages
     for (let i = 0; i < messages.length - 1; i++) {
-      const message = messages[i];
-      const nextMessage = messages[i + 1];
-
-      if (keys.includes(message.role) && keys.includes(nextMessage.role)) {
-        messages[i] = [
-          message,
-          {
-            role: "assistant",
-            content: ";",
-          },
-        ] as any;
+      if (
+        keys.includes(messages[i].role) &&
+        keys.includes(messages[i + 1].role)
+      ) {
+        messages.splice(i + 1, 0, {
+          role: "assistant",
+          content: ";",
+        });
+        i++;
       }
     }
 
     const prompt = messages
-      .flat()
       .filter((v) => {
         if (!v.content) return false;
         if (typeof v.content === "string" && !v.content.trim()) return false;
@@ -273,9 +280,9 @@ export class ClaudeApi implements LLMApi {
         },
         // processToolMessage, include tool_calls message and tool call results
         (
-          requestPayload: RequestPayload,
-          toolCallMessage: any,
-          toolCallResult: any[],
+
+          toolCallMessage,
+          toolCallResult,
         ) => {
           // reset index value
           index = -1;

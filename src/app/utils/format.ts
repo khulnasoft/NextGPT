@@ -1,15 +1,14 @@
-export function prettyObject(msg: any) {
+export function prettyObject(msg: unknown): string {
   const obj = msg;
-  if (typeof msg !== "string") {
-    msg = JSON.stringify(msg, null, "  ");
+  const text =
+    typeof msg === "string" ? msg : (JSON.stringify(msg, null, "  ") ?? "");
+  if (text === "{}") {
+    return String(obj);
   }
-  if (msg === "{}") {
-    return obj.toString();
+  if (text.startsWith("```json")) {
+    return text;
   }
-  if (msg.startsWith("```json")) {
-    return msg;
-  }
-  return ["```json", msg, "```"].join("\n");
+  return ["```json", text, "```"].join("\n");
 }
 
 export function* chunks(s: string, maxBytes = 1000 * 1000) {
