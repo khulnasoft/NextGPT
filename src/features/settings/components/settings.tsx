@@ -61,6 +61,7 @@ import {
   UserPromptModal,
 } from "./settings-items";
 import { ProviderConfigSection } from "./settings-providers";
+import { CustomProvidersSection } from "./settings-custom-providers";
 
 export function Settings() {
   const navigate = useNavigate();
@@ -544,6 +545,8 @@ export function Settings() {
           {accessCodeComponent}
 
           <ProviderConfigSection />
+
+          <CustomProvidersSection />
 
           {!shouldHideBalanceQuery && !clientConfig?.isApp ? (
             <ListItem

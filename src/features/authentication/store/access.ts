@@ -33,6 +33,18 @@ import { ensure } from "@/app/utils/clone";
 import { DEFAULT_CONFIG } from "@/features/settings/store/config";
 import { getModelProvider } from "@/app/utils/model";
 
+export interface CustomProvider {
+  /** stable slug used as provider id */
+  id: string;
+  /** display name; also the `@Name` suffix in model selectors */
+  name: string;
+  /** OpenAI-compatible base URL, e.g. https://api.example.com/v1 */
+  baseUrl: string;
+  apiKey: string;
+  /** model ids offered by this gateway */
+  models: string[];
+}
+
 let fetchState = 0; // 0 not fetch, 1 fetching, 2 done
 
 const isApp = getClientConfig()?.buildMode === "export";
@@ -200,6 +212,9 @@ const DEFAULT_ACCESS_STATE = {
   mistralUrl: DEFAULT_MISTRAL_URL,
   mistralApiKey: "",
 
+  // user-defined OpenAI-compatible gateways
+  customProviders: [] as CustomProvider[],
+
   // server config
   needCode: true,
   hideUserApiKey: false,
@@ -319,6 +334,12 @@ export const useAccessStore = createPersistStore(
       return ensure(get(), ["mistralApiKey"]);
     },
 
+    isValidCustomProviders() {
+      return (get().customProviders ?? []).some(
+        (p) => !!p.baseUrl?.trim(),
+      );
+    },
+
     isAuthorized() {
       this.fetch();
 
@@ -346,6 +367,7 @@ export const useAccessStore = createPersistStore(
         this.isValidNovita() ||
         this.isValidDeepInfra() ||
         this.isValidMistral() ||
+        this.isValidCustomProviders() ||
         !this.enabledAccessControl() ||
         (this.enabledAccessControl() && ensure(get(), ["accessCode"]))
       );

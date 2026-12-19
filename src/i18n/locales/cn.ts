@@ -561,6 +561,35 @@ const bn = {
         Title: "自定义模型名",
         SubTitle: "增加自定义模型可选项，使用英文逗号隔开",
       },
+      CustomProviders: {
+        Title: "自定义服务商",
+        SubTitle: "用户自定义的 OpenAI 兼容 AI 网关",
+        Add: {
+          Title: "添加服务商",
+        },
+        Name: {
+          Title: "名称",
+          Placeholder: "我的网关",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "OpenAI 兼容的 Base URL，例如 ",
+          Placeholder: "https://api.example.com/v1",
+        },
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "无密钥端点可留空",
+          Placeholder: "sk-...",
+        },
+        Models: {
+          Title: "模型",
+          SubTitle: "逗号分隔的模型 ID",
+          Placeholder: "model-a,model-b",
+        },
+        Delete: {
+          Title: "删除",
+        },
+      },
       AI302: {
         ApiKey: {
           Title: "接口密钥",

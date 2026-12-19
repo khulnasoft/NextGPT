@@ -546,6 +546,35 @@ const en: LocaleType = {
         Title: "Custom Models",
         SubTitle: "Custom model options, seperated by comma",
       },
+      CustomProviders: {
+        Title: "Custom Providers",
+        SubTitle: "User-defined OpenAI-compatible AI gateways",
+        Add: {
+          Title: "Add Provider",
+        },
+        Name: {
+          Title: "Name",
+          Placeholder: "My Gateway",
+        },
+        Endpoint: {
+          Title: "Endpoint",
+          SubTitle: "OpenAI-compatible base URL, e.g. ",
+          Placeholder: "https://api.example.com/v1",
+        },
+        ApiKey: {
+          Title: "API Key",
+          SubTitle: "Leave empty for keyless endpoints",
+          Placeholder: "sk-...",
+        },
+        Models: {
+          Title: "Models",
+          SubTitle: "Comma-separated model IDs",
+          Placeholder: "model-a,model-b",
+        },
+        Delete: {
+          Title: "Delete",
+        },
+      },
       Google: {
         ApiKey: {
           Title: "API Key",

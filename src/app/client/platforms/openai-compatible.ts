@@ -51,13 +51,18 @@ export type OpenAIMessagePreparer = (
 
 export interface OpenAICompatibleConfig {
   /** Proxy route path, e.g. ApiPath.DeepSeek */
-  apiPath: ApiPath;
+  apiPath?: ApiPath;
   /** Native base URL used in app (Tauri) mode */
   defaultBaseUrl: string;
   /** Reads the user-configured custom endpoint URL from the access store */
   customUrl: (
     s: ReturnType<typeof useAccessStore.getState>,
   ) => string;
+  /**
+   * When set, resolves the request base URL directly (e.g. user-defined
+   * gateways) and takes precedence over customUrl/apiPath/defaultBaseUrl.
+   */
+  baseUrl?: (s: ReturnType<typeof useAccessStore.getState>) => string;
   /** Chat completions path appended to the base URL */
   chatPath: string;
   /** Use streamWithThink (reasoning_content) instead of plain stream */
@@ -228,13 +233,19 @@ export class OpenAICompatibleApi implements LLMApi {
 
     let baseUrl = "";
 
-    if (accessStore.useCustomConfig) {
-      baseUrl = this.config.customUrl(accessStore);
-    }
+    if (this.config.baseUrl) {
+      baseUrl = this.config.baseUrl(accessStore);
+    } else {
+      if (accessStore.useCustomConfig) {
+        baseUrl = this.config.customUrl(accessStore);
+      }
 
-    if (baseUrl.length === 0) {
-      const isApp = !!getClientConfig()?.isApp;
-      baseUrl = isApp ? this.config.defaultBaseUrl : this.config.apiPath;
+      if (baseUrl.length === 0) {
+        const isApp = !!getClientConfig()?.isApp;
+        baseUrl = isApp
+          ? this.config.defaultBaseUrl
+          : (this.config.apiPath ?? "");
+      }
     }
 
     if (baseUrl.endsWith("/")) {
@@ -242,7 +253,7 @@ export class OpenAICompatibleApi implements LLMApi {
     }
     if (
       !baseUrl.startsWith("http") &&
-      !baseUrl.startsWith(this.config.apiPath)
+      !(this.config.apiPath && baseUrl.startsWith(this.config.apiPath))
     ) {
       baseUrl = "https://" + baseUrl;
     }

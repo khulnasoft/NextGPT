@@ -292,18 +292,51 @@ function Screen() {
 export function useLoadData() {
   const providerName = useAppConfig((state) => state.modelConfig.providerName);
   const mergeModels = useAppConfig((state) => state.mergeModels);
+  const syncCustomProviderModels = useAppConfig(
+    (state) => state.syncCustomProviderModels,
+  );
 
   const api: ClientApi = getClientApi(providerName);
+
+  const mergeCustomProviderModels = useCallback(() => {
+    const customs = useAccessStore.getState().customProviders ?? [];
+    const models = customs.flatMap((g, i) =>
+      (g.models ?? []).map((m, j) => ({
+        name: m,
+        available: true,
+        sorted: j,
+        provider: {
+          id: g.id,
+          providerName: g.name || g.id,
+          providerType: "custom",
+          sorted: 100 + i,
+        },
+      })),
+    );
+    syncCustomProviderModels(models);
+  }, [syncCustomProviderModels]);
 
   useEffect(() => {
     return scheduleIdleTask(() => {
       void (async () => {
         const models = await api.llm.models();
         mergeModels(models);
+        mergeCustomProviderModels();
       })();
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    return useAccessStore.subscribe((state, prev) => {
+      if (
+        JSON.stringify(state.customProviders) !==
+        JSON.stringify(prev.customProviders)
+      ) {
+        mergeCustomProviderModels();
+      }
+    });
+  }, [mergeCustomProviderModels]);
 }
 
 export function Home() {

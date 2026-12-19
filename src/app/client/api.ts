@@ -32,6 +32,10 @@ import { FireworksApi } from "./platforms/fireworks";
 import { NovitaApi } from "./platforms/novita";
 import { DeepInfraApi } from "./platforms/deepinfra";
 import { MistralApi } from "./platforms/mistral";
+import {
+  createCustomGatewayApi,
+  findCustomProvider,
+} from "./platforms/custom";
 
 export const ROLES = ["system", "user", "assistant"] as const;
 export type MessageRole = (typeof ROLES)[number];
@@ -216,7 +220,14 @@ const PROVIDER_FACTORIES: Partial<Record<ModelProvider, () => LLMApi>> = {
 export class ClientApi {
   public llm: LLMApi;
 
-  constructor(provider: ModelProvider = ModelProvider.GPT) {
+  constructor(
+    provider: ModelProvider = ModelProvider.GPT,
+    llm?: LLMApi,
+  ) {
+    if (llm) {
+      this.llm = llm;
+      return;
+    }
     const factory = PROVIDER_FACTORIES[provider];
     this.llm = factory ? factory() : new ChatGPTApi();
   }
@@ -317,7 +328,9 @@ function getProviderApiKey(
     providerName != null
       ? PROVIDER_API_KEY_GETTERS[providerName as ServiceProvider]
       : undefined;
-  return getter ? getter(accessStore) : accessStore.openaiApiKey;
+  if (getter) return getter(accessStore);
+  const customProvider = findCustomProvider(providerName);
+  return customProvider?.apiKey ?? accessStore.openaiApiKey;
 }
 
 export function getHeaders(ignoreHeaders: boolean = false) {
@@ -411,6 +424,13 @@ const SERVICE_TO_MODEL: Partial<Record<ServiceProvider, ModelProvider>> = {
 };
 
 export function getClientApi(provider: ServiceProvider): ClientApi {
+  const customProvider = findCustomProvider(provider);
+  if (customProvider) {
+    return new ClientApi(
+      ModelProvider.GPT,
+      createCustomGatewayApi(customProvider),
+    );
+  }
   const modelProvider = SERVICE_TO_MODEL[provider] ?? ModelProvider.GPT;
   return new ClientApi(modelProvider);
 }
