@@ -17,12 +17,12 @@ import {
 import { prettyObject } from "./format";
 import { fetch as tauriFetch } from "./stream";
 
-type ToolCallMessage = {
+export type ToolCallMessage = {
   role: "assistant";
   tool_calls: ChatMessageTool[];
 };
 
-type ToolCallResult = {
+export type ToolCallResult = {
   name: string;
   role: "tool";
   content: string;
