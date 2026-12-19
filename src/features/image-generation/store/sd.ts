@@ -23,7 +23,7 @@ export interface SdDrawItem {
   params: SdParamValues;
   created_at?: string;
   img_data?: string;
-  error?: unknown;
+  error?: string;
 }
 
 type SdTaskInput = Omit<SdDrawItem, "id" | "status"> & {
@@ -114,7 +114,7 @@ export const useSdStore = createPersistStore<
               this.updateDraw({
                 ...data,
                 status: "error",
-                error: resData.errors[0],
+                error: String(resData.errors[0]),
               });
               this.getNextId();
               return;

@@ -7,7 +7,7 @@ import { StoreKey } from "@/constants";
 import { merge } from "./merge";
 
 type NonFunctionKeys<T> = {
-  [K in keyof T]: T[K] extends (...args: any[]) => any ? never : K;
+  [K in keyof T]: T[K] extends (...args: never[]) => unknown ? never : K;
 }[keyof T];
 type NonFunctionFields<T> = Pick<T, NonFunctionKeys<T>>;
 

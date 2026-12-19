@@ -1,7 +1,11 @@
 import { sign, hash as getHash, hex } from "@/lib/crypto/hmac";
 
 // 使用 SHA-256 和 secret 进行 HMAC 加密
-function sha256(message: any, secret: any, encoding?: string) {
+function sha256(
+  message: string,
+  secret: string | Uint8Array,
+  encoding?: string,
+): string | Uint8Array {
   const result = sign(secret, message);
   return encoding == "hex" ? hex(result).toString() : result;
 }
@@ -15,7 +19,7 @@ function getDate(timestamp: number) {
 }
 
 export async function getHeader(
-  payload: any,
+  payload: string,
   SECRET_ID: string,
   SECRET_KEY: string,
 ) {
