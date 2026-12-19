@@ -8,9 +8,12 @@ import {
   usePluginStore,
 } from "@/app/store";
 import { stream } from "@/app/utils/chat";
+import { ModelConfig } from "@/features/settings/store/config";
 import {
   ChatOptions,
+  ChatCompletionResponse,
   getHeaders,
+  ImageGenerationResponse,
   LLMApi,
   LLMModel,
   SpeechOptions,
@@ -75,7 +78,10 @@ export class ChatGLMApi implements LLMApi {
 
   private createPayload(
     messages: ChatOptions["messages"],
-    modelConfig: any,
+    modelConfig: Pick<
+      ModelConfig,
+      "model" | "temperature" | "top_p" | "presence_penalty" | "frequency_penalty"
+    >,
     options: ChatOptions,
   ): BasePayload {
     const modelType = this.getModelType(modelConfig.model);
@@ -105,7 +111,10 @@ export class ChatGLMApi implements LLMApi {
     }
   }
 
-  private parseResponse(modelType: ModelType, json: any): string {
+  private parseResponse(
+    modelType: ModelType,
+    json: ChatCompletionResponse & ImageGenerationResponse,
+  ) {
     switch (modelType) {
       case "image": {
         const imageUrl = json.data?.[0]?.url;
@@ -145,7 +154,7 @@ export class ChatGLMApi implements LLMApi {
     return [baseUrl, path].join("/");
   }
 
-  extractMessage(res: any) {
+  extractMessage(res: ChatCompletionResponse) {
     return res.choices?.at(0)?.message?.content ?? "";
   }
 

@@ -16,6 +16,7 @@ import {
   MultimodalContent,
   SpeechOptions,
 } from "../api";
+import type { ChatCompletionResponse } from "../api";
 
 import { streamWithThink } from "@/app/utils/chat";
 import { getClientConfig } from "@/config/client";
@@ -79,7 +80,7 @@ export class DoubaoApi implements LLMApi {
     return [baseUrl, path].join("/");
   }
 
-  extractMessage(res: any) {
+  extractMessage(res: ChatCompletionResponse) {
     return res.choices?.at(0)?.message?.content ?? "";
   }
 

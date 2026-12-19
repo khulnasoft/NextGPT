@@ -50,11 +50,16 @@ async function toBodyBytes(
   return [];
 }
 
-export function fetch(url: string, options?: RequestInit): Promise<Response> {
+export function fetch(
+  url: RequestInfo | URL,
+  options?: RequestInit,
+): Promise<Response> {
   const tauri = getTauri();
   if (!tauri) {
     return window.fetch(url, options);
   }
+  const urlString =
+    typeof url === "string" ? url : url instanceof URL ? url.href : url.url;
 
   const {
     signal,
@@ -127,7 +132,7 @@ export function fetch(url: string, options?: RequestInit): Promise<Response> {
     .then((bodyBytes) =>
       tauri.invoke("stream_fetch", {
         method: method.toUpperCase(),
-        url,
+        url: urlString,
         headers,
         body: bodyBytes,
       }),

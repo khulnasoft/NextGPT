@@ -33,6 +33,7 @@ import {
   LLMModel,
   LLMUsage,
   MultimodalContent,
+  OpenAIChatResponse,
   SpeechOptions,
 } from "../api";
 import Locale from "@/i18n/locales";
@@ -124,7 +125,9 @@ export class ChatGPTApi implements LLMApi {
     return cloudflareAIGatewayUrl([baseUrl, path].join("/"));
   }
 
-  async extractMessage(res: any) {
+  async extractMessage(
+    res: OpenAIChatResponse,
+  ): Promise<string | MultimodalContent[]> {
     if (res.error) {
       return "```\n" + JSON.stringify(res, null, 4) + "\n```";
     }
@@ -145,7 +148,7 @@ export class ChatGPTApi implements LLMApi {
         },
       ];
     }
-    return res.choices?.at(0)?.message?.content ?? res;
+    return res.choices?.at(0)?.message?.content ?? "";
   }
 
   async speech(options: SpeechOptions): Promise<ArrayBuffer> {

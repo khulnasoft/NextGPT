@@ -78,7 +78,10 @@ export interface ChatOptions {
   config: LLMConfig;
 
   onUpdate?: (message: string, chunk: string) => void;
-  onFinish: (message: string, responseRes: Response) => void;
+  onFinish: (
+    message: string | MultimodalContent[],
+    responseRes: Response,
+  ) => void;
   onError?: (err: Error) => void;
   onController?: (controller: AbortController) => void;
   onBeforeTool?: (tool: ChatMessageTool) => void;
@@ -103,6 +106,74 @@ export interface LLMModelProvider {
   providerName: string;
   providerType: string;
   sorted: number;
+}
+
+export interface ChatCompletionMessage {
+  content?: string | MultimodalContent[] | null;
+}
+
+export interface ChatCompletionResponse {
+  choices?: Array<{
+    message?: ChatCompletionMessage | null;
+  } | null> | null;
+  error?: unknown;
+}
+
+export interface OpenAIChatResponse extends ChatCompletionResponse {
+  data?: Array<{
+    url?: string;
+    b64_json?: string;
+  } | null> | null;
+}
+
+export interface DashScopeResponse {
+  output?: {
+    choices?: Array<{
+      message?: ChatCompletionMessage | null;
+    } | null> | null;
+  } | null;
+  error?: unknown;
+}
+
+export interface TencentChatResponse {
+  Choices?: Array<{
+    Message?: {
+      Content?: string | null;
+    } | null;
+  } | null> | null;
+  error?: unknown;
+}
+
+export interface AnthropicMessageResponse {
+  content?: Array<{
+    text?: string | null;
+  } | null> | null;
+  error?: { message?: string } | null;
+}
+
+export interface GoogleContentPart {
+  text?: string | null;
+}
+
+export interface GoogleCandidateResponse {
+  promptFeedback?: {
+    blockReason?: string;
+  } | null;
+  candidates?: Array<{
+    content?: {
+      parts?: Array<GoogleContentPart | null> | null;
+    } | null;
+  } | null> | null;
+  error?: { message?: string } | null;
+}
+
+export type GoogleChatResponse = GoogleCandidateResponse | GoogleCandidateResponse[];
+
+export interface ImageGenerationResponse {
+  data?: Array<{
+    url?: string;
+  } | null> | null;
+  error?: unknown;
 }
 
 export abstract class LLMApi {

@@ -21,6 +21,7 @@ import {
   LLMModel,
   SpeechOptions,
 } from "../api";
+import type { ChatCompletionResponse } from "../api";
 import { getClientConfig } from "@/config/client";
 import { getMessageTextContent } from "@/app/utils";
 import { RequestPayload } from "./openai";
@@ -56,7 +57,7 @@ export class MoonshotApi implements LLMApi {
     return [baseUrl, path].join("/");
   }
 
-  extractMessage(res: any) {
+  extractMessage(res: ChatCompletionResponse) {
     return res.choices?.at(0)?.message?.content ?? "";
   }
 

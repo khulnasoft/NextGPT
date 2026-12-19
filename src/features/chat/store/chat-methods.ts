@@ -333,7 +333,7 @@ export function createChatMethods(
         };
 
         const flushContent = (
-          finalContent?: string,
+          finalContent?: string | MultimodalContent[],
           patch?: Partial<ChatMessage>,
         ) => {
           if (flushTimer !== null) {
@@ -657,7 +657,9 @@ export function createChatMethods(
                   session,
                   (session) =>
                     (session.topic =
-                      message.length > 0 ? trimTopic(message) : DEFAULT_TOPIC),
+                      typeof message === "string" && message.length > 0
+                        ? trimTopic(message)
+                        : DEFAULT_TOPIC),
                 );
               }
             },
@@ -721,10 +723,10 @@ export function createChatMethods(
             },
             onFinish(message, responseRes) {
               if (responseRes?.status === 200) {
-                console.log("[Memory] ", message);
+                const text = typeof message === "string" ? message : "";
                 get().updateTargetSession(session, (session) => {
                   session.lastSummarizeIndex = lastSummarizeIndex;
-                  session.memoryPrompt = message; // Update the memory prompt for stored it in local storage
+                  session.memoryPrompt = text; // Update the memory prompt for stored it in local storage
                 });
               }
             },

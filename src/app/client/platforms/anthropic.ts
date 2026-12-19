@@ -1,5 +1,11 @@
 import { Anthropic, ApiPath } from "@/constants";
-import { ChatOptions, getHeaders, LLMApi, SpeechOptions } from "../api";
+import {
+  AnthropicMessageResponse,
+  ChatOptions,
+  getHeaders,
+  LLMApi,
+  SpeechOptions,
+} from "../api";
 import {
   useAccessStore,
   useAppConfig,
@@ -82,10 +88,10 @@ export class ClaudeApi implements LLMApi {
     throw new Error("Method not implemented.");
   }
 
-  extractMessage(res: any) {
+  extractMessage(res: AnthropicMessageResponse) {
     console.log("[Response] claude response: ", res);
 
-    return res?.content?.[0]?.text;
+    return res?.content?.at(0)?.text ?? "";
   }
   async chat(options: ChatOptions): Promise<void> {
     const visionModel = isVisionModel(options.config.model);
@@ -113,22 +119,19 @@ export class ClaudeApi implements LLMApi {
 
     // roles must alternate between "user" and "assistant" in claude, so add a fake assistant message between two user messages
     for (let i = 0; i < messages.length - 1; i++) {
-      const message = messages[i];
-      const nextMessage = messages[i + 1];
-
-      if (keys.includes(message.role) && keys.includes(nextMessage.role)) {
-        messages[i] = [
-          message,
-          {
-            role: "assistant",
-            content: ";",
-          },
-        ] as any;
+      if (
+        keys.includes(messages[i].role) &&
+        keys.includes(messages[i + 1].role)
+      ) {
+        messages.splice(i + 1, 0, {
+          role: "assistant",
+          content: ";",
+        });
+        i++;
       }
     }
 
     const prompt = messages
-      .flat()
       .filter((v) => {
         if (!v.content) return false;
         if (typeof v.content === "string" && !v.content.trim()) return false;
