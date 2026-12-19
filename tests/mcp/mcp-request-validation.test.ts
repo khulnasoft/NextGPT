@@ -1,3 +1,4 @@
+import { jest } from "@jest/globals";
 import { executeMcpAction } from "../../src/features/mcp/actions";
 
 describe("executeMcpAction request validation", () => {
