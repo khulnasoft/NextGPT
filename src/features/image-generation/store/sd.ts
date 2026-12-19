@@ -8,7 +8,11 @@ import { getBearerToken } from "@/app/client/api";
 import { createPersistStore } from "@/app/utils/store";
 import { nanoid } from "nanoid";
 import { uploadImage, base64Image2Blob } from "@/app/utils/chat";
-import { models, getModelParamBasicData } from "@/app/utils/sd-model";
+import {
+  models,
+  getModelParamBasicData,
+  type SdParamValues,
+} from "@/app/utils/sd-model";
 import { useAccessStore } from "@/features/authentication/store/access";
 
 export interface SdDrawItem {
@@ -16,7 +20,7 @@ export interface SdDrawItem {
   model: string;
   model_name?: string;
   status: "wait" | "running" | "success" | "error";
-  params: Record<string, any>;
+  params: SdParamValues;
   created_at?: string;
   img_data?: string;
   error?: unknown;
@@ -45,14 +49,14 @@ export const useSdStore = createPersistStore<
     currentId: number;
     draw: SdDrawItem[];
     currentModel: typeof defaultModel;
-    currentParams: Record<string, any>;
+    currentParams: SdParamValues;
   },
   {
     getNextId: () => number;
     sendTask: (data: SdTaskInput, okCall?: () => void) => void;
     updateDraw: (draw: SdDrawItem) => void;
     setCurrentModel: (model: typeof defaultModel) => void;
-    setCurrentParams: (data: Record<string, any>) => void;
+    setCurrentParams: (data: SdParamValues) => void;
   }
 >(
   DEFAULT_SD_STATE,
@@ -97,7 +101,7 @@ export const useSdStore = createPersistStore<
         const path = `${prefix}/${Stability.GeneratePath}/${data.model}`;
         const formData = new FormData();
         for (let paramsKey in data.params) {
-          formData.append(paramsKey, data.params[paramsKey]);
+          formData.append(paramsKey, String(data.params[paramsKey]));
         }
         fetch(path, {
           method: "POST",
@@ -162,7 +166,7 @@ export const useSdStore = createPersistStore<
       setCurrentModel(model: typeof defaultModel) {
         set({ currentModel: model });
       },
-      setCurrentParams(data: Record<string, any>) {
+      setCurrentParams(data: SdParamValues) {
         set({
           currentParams: data,
         });

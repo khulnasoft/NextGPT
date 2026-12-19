@@ -8,6 +8,8 @@ export interface SdParamOption {
 export interface SdParamColumn {
   name: string;
   value: string;
+  sub?: string;
+  rows?: number;
   type?: string;
   placeholder?: string;
   required?: boolean;
@@ -18,7 +20,7 @@ export interface SdParamColumn {
   max?: number;
 }
 
-export type SdParamValues = Record<string, any>;
+export type SdParamValues = Record<string, string | number>;
 
 export const params: SdParamColumn[] = [
   {
@@ -119,11 +121,13 @@ const sdCommonParams = (model: string, data: SdParamValues) => {
   });
 };
 
-export const models: {
+export interface SdModel {
   name: string;
   value: string;
   params: (data: SdParamValues) => SdParamColumn[];
-}[] = [
+}
+
+export const models: SdModel[] = [
   {
     name: "Stable Image Ultra",
     value: "ultra",
