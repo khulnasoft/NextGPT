@@ -3,6 +3,7 @@ import { getServerSideConfig } from "@/config/server";
 import md5 from "spark-md5";
 import { ACCESS_CODE_PREFIX, ModelProvider } from "@/constants";
 
+import { serverLog } from "@/server/logger";
 function parseApiKey(bearToken: string) {
   const token = bearToken.trim().replaceAll("Bearer ", "").trim();
   const isApiKey = !token.startsWith(ACCESS_CODE_PREFIX);
@@ -98,13 +99,13 @@ export function auth(req: NextRequest, modelProvider: ModelProvider) {
     }
 
     if (systemApiKey) {
-      console.log("[Auth] use system api key");
+      serverLog("[Auth] use system api key");
       req.headers.set("Authorization", `Bearer ${systemApiKey}`);
     } else {
-      console.log("[Auth] admin did not provide an api key");
+      serverLog("[Auth] admin did not provide an api key");
     }
   } else {
-    console.log("[Auth] use user api key");
+    serverLog("[Auth] use user api key");
   }
 
   return {

@@ -1,0 +1,159 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "YouTube Data API",
+    "description": "YouTube Data API v3. useful for video search, video details, channel info, and playlists. requires an API key passed as the `key` query parameter.",
+    "version": "v1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://www.googleapis.com/youtube/v3"
+    }
+  ],
+  "paths": {
+    "/search": {
+      "get": {
+        "operationId": "YouTubeSearch",
+        "description": "Search for YouTube videos. input should be a search query.",
+        "parameters": [
+          {
+            "name": "part",
+            "in": "query",
+            "required": true,
+            "description": "always `snippet`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "search query.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "video, channel, or playlist. default video.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "maxResults",
+            "in": "query",
+            "description": "number of results, max 50. default 5.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "date, rating, relevance, title, videoCount, viewCount.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "publishedAfter",
+            "in": "query",
+            "description": "ISO 8601 datetime, only results published after this.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "regionCode",
+            "in": "query",
+            "description": "2-letter country code to bias results.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/videos": {
+      "get": {
+        "operationId": "YouTubeGetVideos",
+        "description": "Get video details (title, statistics, content details) for up to 50 video IDs, comma-separated.",
+        "parameters": [
+          {
+            "name": "part",
+            "in": "query",
+            "required": true,
+            "description": "comma-separated parts, e.g. `snippet,statistics,contentDetails`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "comma-separated video IDs.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/channels": {
+      "get": {
+        "operationId": "YouTubeGetChannels",
+        "description": "Get channel details by channel IDs (comma-separated) or a username.",
+        "parameters": [
+          {
+            "name": "part",
+            "in": "query",
+            "required": true,
+            "description": "comma-separated parts, e.g. `snippet,statistics`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "description": "comma-separated channel IDs.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "forUsername",
+            "in": "query",
+            "description": "channel username (without @).",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "forHandle",
+            "in": "query",
+            "description": "channel handle, e.g. `@GoogleDevelopers`.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/playlistItems": {
+      "get": {
+        "operationId": "YouTubeGetPlaylistItems",
+        "description": "Get items in a YouTube playlist.",
+        "parameters": [
+          {
+            "name": "part",
+            "in": "query",
+            "required": true,
+            "description": "comma-separated parts, e.g. `snippet,contentDetails`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "playlistId",
+            "in": "query",
+            "required": true,
+            "description": "playlist ID.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "maxResults",
+            "in": "query",
+            "description": "number of results, max 50. default 5.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "pageToken",
+            "in": "query",
+            "description": "token for the next page of results.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

@@ -1,4 +1,4 @@
-import OpenAPIClientAxios from "openapi-client-axios";
+import { OpenAPIClientAxios } from "openapi-client-axios";
 import { StoreKey } from "@/constants";
 import { nanoid } from "nanoid";
 import { createPersistStore } from "@/app/utils/store";
@@ -85,29 +85,30 @@ export const FunctionToolService = {
       api,
       length: operations.length,
       tools: operations.map((o) => {
-        // @ts-ignore
-        const parameters = o?.requestBody?.content["application/json"]
-          ?.schema || {
+        const requestBody = o.requestBody;
+        const bodySchema =
+          requestBody && !("$ref" in requestBody)
+            ? requestBody.content?.["application/json"]?.schema
+            : undefined;
+        const parameters = (bodySchema ?? {
           type: "object",
           properties: {},
-        };
-        if (!parameters["required"]) {
-          parameters["required"] = [];
-        }
+        }) as Record<string, any>;
+        parameters["required"] ??= [];
+        parameters["properties"] ??= {};
         if (o.parameters instanceof Array) {
           o.parameters.forEach((p) => {
-            // @ts-ignore
-            if (p?.in == "query" || p?.in == "path") {
-              // const name = `${p.in}__${p.name}`
-              // @ts-ignore
-              const name = p?.name;
+            if (
+              "in" in p &&
+              (p.in === "query" || p.in === "path") &&
+              "name" in p &&
+              p.name
+            ) {
+              const name = p.name;
               parameters["properties"][name] = {
-                // @ts-ignore
-                type: p.schema.type,
-                // @ts-ignore
+                type: "schema" in p ? (p.schema as any)?.type : undefined,
                 description: p.description,
               };
-              // @ts-ignore
               if (p.required) {
                 parameters["required"].push(name);
               }
@@ -124,15 +125,14 @@ export const FunctionToolService = {
         } as FunctionToolItem;
       }),
       funcs: operations.reduce((s, o) => {
-        // @ts-ignore
-        s[getOperationId(o)] = function (args) {
+        s[getOperationId(o)] = function (args: Record<string, any>) {
           const parameters: Record<string, any> = {};
           if (o.parameters instanceof Array) {
             o.parameters.forEach((p) => {
-              // @ts-ignore
-              parameters[p?.name] = args[p?.name];
-              // @ts-ignore
-              delete args[p?.name];
+              if ("name" in p && p.name) {
+                parameters[p.name] = args[p.name];
+                delete args[p.name];
+              }
             });
           }
           if (authLocation == "query") {
@@ -140,15 +140,16 @@ export const FunctionToolService = {
           } else if (authLocation == "body") {
             args[headerName] = tokenValue;
           }
-          // @ts-ignore if o.operationId is null, then using o.path and o.method
-          return api.client.paths[o.path][o.method](
-            parameters,
-            args,
-            api.axiosConfigDefaults,
-          );
+          const operation = api.client.paths[o.path]?.[o.method];
+          if (!operation) {
+            return Promise.reject(
+              new Error(`Operation ${o.method} ${o.path} not found`),
+            );
+          }
+          return operation(parameters, args, api.axiosConfigDefaults);
         };
         return s;
-      }, {}),
+      }, {} as Record<string, Function>),
     });
   },
   get(id: string) {

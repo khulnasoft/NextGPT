@@ -1,3 +1,4 @@
+import { jest } from "@jest/globals";
 import { executeMcpAction } from "../../src/features/mcp/actions";
 
 describe("executeMcpAction request validation", () => {
@@ -7,9 +8,11 @@ describe("executeMcpAction request validation", () => {
   beforeEach(() => {
     process.env.ENABLE_MCP = "true";
     process.env.CODE = "test-code";
+    jest.spyOn(console, "log").mockImplementation(() => {});
   });
 
   afterEach(() => {
+    jest.restoreAllMocks();
     if (ORIGINAL_ENABLE_MCP === undefined) {
       delete process.env.ENABLE_MCP;
     } else {

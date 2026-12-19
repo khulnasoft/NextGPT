@@ -1,0 +1,126 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAlex",
+    "description": "OpenAlex API for scholarly works, authors, and sources. useful for academic and research queries, broader than arXiv. free, no authentication required; add `mailto` param for the polite pool.",
+    "version": "v1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.openalex.org"
+    }
+  ],
+  "paths": {
+    "/works": {
+      "get": {
+        "operationId": "OpenAlexSearchWorks",
+        "description": "Search scholarly works (papers, books, datasets). input should be a search query.",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": true,
+            "description": "search query.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "per-page",
+            "in": "query",
+            "description": "results per page, max 200. default 25.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "page number.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "filter expressions, e.g. `publication_year:2023`, `type:article`, `is_oa:true`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "relevance_score:desc, publication_date:desc, cited_by_count:desc.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "mailto",
+            "in": "query",
+            "description": "your email for the polite pool (higher rate limits).",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/works/{id}": {
+      "get": {
+        "operationId": "OpenAlexGetWork",
+        "description": "Get a single work by ID or DOI.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "work ID, e.g. `W2741809807`, or DOI like `https://doi.org/10.xxxx`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "mailto",
+            "in": "query",
+            "description": "your email for the polite pool.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/authors": {
+      "get": {
+        "operationId": "OpenAlexSearchAuthors",
+        "description": "Search researchers/authors by name or affiliation.",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": true,
+            "description": "search query, e.g. an author name.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "per-page",
+            "in": "query",
+            "description": "results per page, max 200. default 25.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    },
+    "/sources": {
+      "get": {
+        "operationId": "OpenAlexSearchSources",
+        "description": "Search journals, conferences, and repositories (sources).",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": true,
+            "description": "search query, e.g. a journal name.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "per-page",
+            "in": "query",
+            "description": "results per page, max 200. default 25.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

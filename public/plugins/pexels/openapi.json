@@ -1,0 +1,146 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Pexels",
+    "description": "Pexels API for stock photos and videos. useful for finding images and videos. requires an API key configured as custom auth header `Authorization` (sent without a Bearer prefix).",
+    "version": "v1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.pexels.com"
+    }
+  ],
+  "paths": {
+    "/v1/search": {
+      "get": {
+        "operationId": "PexelsSearchPhotos",
+        "description": "Search for stock photos. input should be a search query.",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "search query.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "results per page, max 80. default 15.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "page number.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "orientation",
+            "in": "query",
+            "description": "landscape, portrait, or square.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "large, medium, or small.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "color",
+            "in": "query",
+            "description": "filter by color, e.g. `red`, `blue`, `black-and-white`.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/v1/curated": {
+      "get": {
+        "operationId": "PexelsCuratedPhotos",
+        "description": "Get Pexels' curated photo collection.",
+        "parameters": [
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "results per page, max 80. default 15.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "page number.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    },
+    "/v1/photos/{id}": {
+      "get": {
+        "operationId": "PexelsGetPhoto",
+        "description": "Get a single photo by ID.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "photo ID.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    },
+    "/v1/videos/search": {
+      "get": {
+        "operationId": "PexelsSearchVideos",
+        "description": "Search for stock videos. input should be a search query.",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "search query.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "results per page, max 80. default 15.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "page number.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "orientation",
+            "in": "query",
+            "description": "landscape, portrait, or square.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/v1/videos/{id}": {
+      "get": {
+        "operationId": "PexelsGetVideo",
+        "description": "Get a single video by ID.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "video ID.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

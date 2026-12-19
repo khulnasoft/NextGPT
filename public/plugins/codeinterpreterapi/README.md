@@ -21,9 +21,3 @@ https://github.com/leezhuuuuu/Code-Interpreter-Api
 ```
 type: none
 ```
-
-## Preview
-
-![Preview](./preview.png)
-
-

@@ -28,9 +28,3 @@ location: header
 ```
 please get `datasetId` which name is "NextChat README", and query context from this dataset, and then answer user's question.
 ```
-
-## Preview
-
-![Preview](./preview.png)
-
-

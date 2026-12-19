@@ -2,15 +2,21 @@ import { MCPClientLogger } from "./logger";
 import type { Client as McpClient } from "@modelcontextprotocol/sdk/client/index.js";
 import { ListToolsResponse, McpRequestMessage, ServerConfig } from "./types";
 import { z } from "zod";
+import { createRequire } from "node:module";
 
 const logger = new MCPClientLogger();
 
+// The MCP SDK ships dual ESM/CJS builds. Require its CJS entry points lazily
+// so webpack does not bundle child_process-dependent transports into the
+// server build (child_process is stubbed in next.config.mjs fallbacks).
+const nodeRequire = createRequire(import.meta.url);
+
 function loadStdioModule() {
-  return eval("require('@modelcontextprotocol/sdk/client/stdio.js')");
+  return nodeRequire("@modelcontextprotocol/sdk/client/stdio.js");
 }
 
 function loadClientModule() {
-  return eval("require('@modelcontextprotocol/sdk/client/index.js')");
+  return nodeRequire("@modelcontextprotocol/sdk/client/index.js");
 }
 
 export function getMcpChildEnvironment(

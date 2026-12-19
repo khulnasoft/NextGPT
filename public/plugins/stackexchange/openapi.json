@@ -1,0 +1,172 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Stack Exchange",
+    "description": "Stack Exchange API. useful for programming Q&A from Stack Overflow and 170+ Stack Exchange sites. no authentication required for basic use; an API key raises rate limits.",
+    "version": "v1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.stackexchange.com/2.3"
+    }
+  ],
+  "paths": {
+    "/search/advanced": {
+      "get": {
+        "operationId": "StackExchangeSearch",
+        "description": "Advanced full-text search across Stack Exchange questions. input should be a search query. useful for programming and technical questions.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "search query text.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "site",
+            "in": "query",
+            "required": true,
+            "description": "site to search, e.g. `stackoverflow`, `serverfault`, `superuser`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "desc or asc. default desc.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "activity, creation, votes, relevance. default relevance.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "pagesize",
+            "in": "query",
+            "description": "results per page, max 100. default 30.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "page number.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "accepted",
+            "in": "query",
+            "description": "true to only return questions with accepted answers.",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "answers",
+            "in": "query",
+            "description": "minimum number of answers.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "tagged",
+            "in": "query",
+            "description": "semicolon-separated tags, e.g. `python;javascript`.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/questions/{id}/answers": {
+      "get": {
+        "operationId": "StackExchangeGetAnswers",
+        "description": "Get answers for a question by ID.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "question ID.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "site",
+            "in": "query",
+            "required": true,
+            "description": "site name, e.g. `stackoverflow`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "activity, creation, votes. default votes.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "pagesize",
+            "in": "query",
+            "description": "results per page, max 100.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "response filter to include/exclude fields, e.g. `withbody`.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/questions/{id}": {
+      "get": {
+        "operationId": "StackExchangeGetQuestion",
+        "description": "Get a single question by ID.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "question ID.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "site",
+            "in": "query",
+            "required": true,
+            "description": "site name, e.g. `stackoverflow`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "response filter, e.g. `withbody`.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/tags/{tag}/info": {
+      "get": {
+        "operationId": "StackExchangeTagInfo",
+        "description": "Get info about a tag on a Stack Exchange site.",
+        "parameters": [
+          {
+            "name": "tag",
+            "in": "path",
+            "required": true,
+            "description": "tag name, e.g. `python`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "site",
+            "in": "query",
+            "required": true,
+            "description": "site name, e.g. `stackoverflow`.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Open-Meteo Geocoding",
+    "description": "Open-Meteo geocoding API. converts place names to latitude/longitude coordinates, e.g. for use with the Open-Meteo weather plugin. free, no authentication required.",
+    "version": "v1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://geocoding-api.open-meteo.com/v1"
+    }
+  ],
+  "paths": {
+    "/search": {
+      "get": {
+        "operationId": "OpenMeteoGeocode",
+        "description": "Convert a place name to latitude/longitude coordinates.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "description": "place name, e.g. `Berlin` or `New York`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "number of results. default 1.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "description": "language for results, e.g. `en`.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

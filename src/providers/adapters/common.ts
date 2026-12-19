@@ -4,6 +4,7 @@ import { OPENAI_BASE_URL, ServiceProvider } from "@/constants";
 import { cloudflareAIGatewayUrl } from "@/app/utils/cloudflare";
 import { getModelProvider, isModelNotavailableInServer } from "@/app/utils/model";
 
+import { serverLog } from "@/server/logger";
 const serverConfig = getServerSideConfig();
 
 export async function requestOpenai(req: NextRequest) {
@@ -40,8 +41,8 @@ export async function requestOpenai(req: NextRequest) {
     baseUrl = baseUrl.slice(0, -1);
   }
 
-  console.log("[Proxy] ", path);
-  console.log("[Base Url]", baseUrl);
+  serverLog("[Proxy] ", path);
+  serverLog("[Base Url]", baseUrl);
 
   const timeoutId = setTimeout(
     () => {
@@ -82,14 +83,14 @@ export async function requestOpenai(req: NextRequest) {
           }
         });
       if (realDeployName) {
-        console.log("[Replace with DeployId", realDeployName);
+        serverLog("[Replace with DeployId", realDeployName);
         path = path.replaceAll(modelName, realDeployName);
       }
     }
   }
 
   const fetchUrl = cloudflareAIGatewayUrl(`${baseUrl}/${path}`);
-  console.log("fetchUrl", fetchUrl);
+  serverLog("fetchUrl", fetchUrl);
   const fetchOptions: RequestInit = {
     headers: {
       "Content-Type": "application/json",
@@ -152,9 +153,9 @@ export async function requestOpenai(req: NextRequest) {
     // Check if serverConfig.openaiOrgId is defined and not an empty string
     if (serverConfig.openaiOrgId && serverConfig.openaiOrgId.trim() !== "") {
       // If openaiOrganizationHeader is present, log it; otherwise, log that the header is not present
-      console.log("[Org ID]", openaiOrganizationHeader);
+      serverLog("[Org ID]", openaiOrganizationHeader);
     } else {
-      console.log("[Org ID] is not set up.");
+      serverLog("[Org ID] is not set up.");
     }
 
     // to prevent browser prompt for credentials

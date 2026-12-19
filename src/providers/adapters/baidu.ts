@@ -11,13 +11,14 @@ import { auth } from "@/server/auth";
 import { isModelNotavailableInServer } from "@/app/utils/model";
 import { getAccessToken } from "@/app/utils/baidu";
 
+import { serverLog } from "@/server/logger";
 const serverConfig = getServerSideConfig();
 
 export async function handle(
   req: NextRequest,
   { params }: { params: { path: string[] } },
 ) {
-  console.log("[Baidu Route] params ", params);
+  serverLog("[Baidu Route] params ", params);
 
   if (req.method === "OPTIONS") {
     return NextResponse.json({ body: "OK" }, { status: 200 });
@@ -66,8 +67,8 @@ async function request(req: NextRequest) {
     baseUrl = baseUrl.slice(0, -1);
   }
 
-  console.log("[Proxy] ", path);
-  console.log("[Base Url]", baseUrl);
+  serverLog("[Proxy] ", path);
+  serverLog("[Base Url]", baseUrl);
 
   const timeoutId = setTimeout(
     () => {

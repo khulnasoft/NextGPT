@@ -1,0 +1,93 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tavily",
+    "description": "Tavily Search API. useful for web search and extracting clean content from URLs, optimized for LLM consumption. requires an API key configured as bearer auth.",
+    "version": "v1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.tavily.com"
+    }
+  ],
+  "paths": {
+    "/search": {
+      "post": {
+        "operationId": "TavilySearch",
+        "description": "Search the web and get LLM-optimized results with content snippets. input should be a search query.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "search query."
+                  },
+                  "search_depth": {
+                    "type": "string",
+                    "description": "basic or advanced. default basic."
+                  },
+                  "topic": {
+                    "type": "string",
+                    "description": "general, news, or finance. default general."
+                  },
+                  "max_results": {
+                    "type": "integer",
+                    "description": "number of results, 1-20. default 5."
+                  },
+                  "include_answer": {
+                    "type": "boolean",
+                    "description": "include a short answer generated from results."
+                  },
+                  "include_raw_content": {
+                    "type": "boolean",
+                    "description": "include raw page content."
+                  },
+                  "days": {
+                    "type": "integer",
+                    "description": "only results from the last N days."
+                  }
+                },
+                "required": ["query"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/extract": {
+      "post": {
+        "operationId": "TavilyExtract",
+        "description": "Extract clean markdown content from one or more URLs.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "urls": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "description": "list of URLs to extract."
+                  },
+                  "extract_depth": {
+                    "type": "string",
+                    "description": "basic or advanced. default basic."
+                  }
+                },
+                "required": ["urls"]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

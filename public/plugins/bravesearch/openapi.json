@@ -1,0 +1,171 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Brave Search",
+    "description": "Brave Search API. useful for when you need to answer questions about current events or find web pages, news, images. requires an API key configured as custom auth header `X-Subscription-Token`.",
+    "version": "v1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.search.brave.com/res/v1"
+    }
+  ],
+  "paths": {
+    "/web/search": {
+      "get": {
+        "operationId": "BraveWebSearch",
+        "description": "Search the web for pages and documents. useful for current events and general questions. input should be a search query.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "keywords for query.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "number of results, max 20. default 10.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "offset for pagination, multiple of count.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "safesearch",
+            "in": "query",
+            "description": "off, moderate, or strict. default moderate.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "freshness",
+            "in": "query",
+            "description": "filter by freshness: pd, pw, pm, py.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/news/search": {
+      "get": {
+        "operationId": "BraveNewsSearch",
+        "description": "Search for news articles. useful for current events and recent news.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "keywords for query.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "number of results, max 50. default 20.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "offset for pagination.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "freshness",
+            "in": "query",
+            "description": "filter by freshness: pd, pw, pm.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "description": "2-letter country code, e.g. US, GB.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/images/search": {
+      "get": {
+        "operationId": "BraveImageSearch",
+        "description": "Search for images. returns image urls and metadata.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "keywords for query.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "number of results, max 200. default 50.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "offset for pagination.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "safesearch",
+            "in": "query",
+            "description": "off, moderate, or strict.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/videos/search": {
+      "get": {
+        "operationId": "BraveVideoSearch",
+        "description": "Search for videos.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "keywords for query.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "number of results, max 50. default 20.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "offset for pagination.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    },
+    "/suggest/search": {
+      "get": {
+        "operationId": "BraveSearchSuggest",
+        "description": "Get search query suggestions/autocomplete for a partial query.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "partial search query.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

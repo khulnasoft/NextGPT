@@ -10,13 +10,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/server/auth";
 import { isModelNotavailableInServer } from "@/app/utils/model";
 
+import { serverLog } from "@/server/logger";
 const serverConfig = getServerSideConfig();
 
 export async function handle(
   req: NextRequest,
   { params }: { params: { path: string[] } },
 ) {
-  console.log("[GLM Route] params ", params);
+  serverLog("[GLM Route] params ", params);
 
   if (req.method === "OPTIONS") {
     return NextResponse.json({ body: "OK" }, { status: 200 });
@@ -54,8 +55,8 @@ async function request(req: NextRequest) {
     baseUrl = baseUrl.slice(0, -1);
   }
 
-  console.log("[Proxy] ", path);
-  console.log("[Base Url]", baseUrl);
+  serverLog("[Proxy] ", path);
+  serverLog("[Base Url]", baseUrl);
 
   const timeoutId = setTimeout(
     () => {
@@ -65,7 +66,7 @@ async function request(req: NextRequest) {
   );
 
   const fetchUrl = `${baseUrl}${path}`;
-  console.log("[Fetch Url] ", fetchUrl);
+  serverLog("[Fetch Url] ", fetchUrl);
   const fetchOptions: RequestInit = {
     headers: {
       "Content-Type": "application/json",

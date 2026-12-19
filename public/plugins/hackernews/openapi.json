@@ -1,0 +1,90 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Hacker News",
+    "description": "Hacker News Firebase API. useful for tech news, trending stories, and discussions. no authentication required. story list endpoints return item IDs; use getItem to fetch details.",
+    "version": "v1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://hacker-news.firebaseio.com/v0"
+    }
+  ],
+  "paths": {
+    "/topstories.json": {
+      "get": {
+        "operationId": "HNTopStories",
+        "description": "Get IDs of the current top stories on Hacker News, ordered by rank. use getItem with each ID to fetch story details.",
+        "parameters": []
+      }
+    },
+    "/newstories.json": {
+      "get": {
+        "operationId": "HNNewStories",
+        "description": "Get IDs of the newest stories on Hacker News. use getItem with each ID to fetch story details.",
+        "parameters": []
+      }
+    },
+    "/beststories.json": {
+      "get": {
+        "operationId": "HNBestStories",
+        "description": "Get IDs of the best stories on Hacker News. use getItem with each ID to fetch story details.",
+        "parameters": []
+      }
+    },
+    "/askstories.json": {
+      "get": {
+        "operationId": "HNAskStories",
+        "description": "Get IDs of Ask HN stories on Hacker News. use getItem with each ID to fetch story details.",
+        "parameters": []
+      }
+    },
+    "/showstories.json": {
+      "get": {
+        "operationId": "HNShowStories",
+        "description": "Get IDs of Show HN stories on Hacker News. use getItem with each ID to fetch story details.",
+        "parameters": []
+      }
+    },
+    "/item/{id}.json": {
+      "get": {
+        "operationId": "HNGetItem",
+        "description": "Get a story, comment, job, or poll by ID. stories include title, url, score, and descendants (comment count).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "item ID.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    },
+    "/user/{id}.json": {
+      "get": {
+        "operationId": "HNGetUser",
+        "description": "Get a Hacker News user profile by username.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "username.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/updates.json": {
+      "get": {
+        "operationId": "HNUpdates",
+        "description": "Get IDs of items and users that have changed recently.",
+        "parameters": []
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

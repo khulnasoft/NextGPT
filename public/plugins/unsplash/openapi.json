@@ -1,0 +1,98 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Unsplash",
+    "description": "Unsplash API for stock photos. useful for finding high-quality images. requires an access key configured as query auth with parameter `client_id`.",
+    "version": "v1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.unsplash.com"
+    }
+  ],
+  "paths": {
+    "/search/photos": {
+      "get": {
+        "operationId": "UnsplashSearchPhotos",
+        "description": "Search for photos. input should be a search query.",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "search query.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "page number.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "results per page, max 30. default 10.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "orientation",
+            "in": "query",
+            "description": "landscape, portrait, or squarish.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "color",
+            "in": "query",
+            "description": "filter by color, e.g. `black_and_white`, `red`, `blue`.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/photos/{id}": {
+      "get": {
+        "operationId": "UnsplashGetPhoto",
+        "description": "Get a single photo by ID.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "photo ID.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/photos/random": {
+      "get": {
+        "operationId": "UnsplashRandomPhoto",
+        "description": "Get a random photo, optionally filtered by a query.",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "description": "optional search query to bias the random result.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "number of photos, max 30. default 1.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "orientation",
+            "in": "query",
+            "description": "landscape, portrait, or squarish.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

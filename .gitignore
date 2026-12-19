@@ -51,3 +51,9 @@ masks.json
 # mcp config
 app/mcp/mcp_config.json
 .env*
+
+# package managers
+package-lock.json
+
+# husky internals
+.husky/_/
