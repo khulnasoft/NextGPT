@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- renders arbitrary user/generated/remote images (blob:, data:, CDN) that next/image cannot optimize */
 import React, {
   Fragment,
   memo,

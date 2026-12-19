@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- renders arbitrary user/generated/remote images (blob:, data:, CDN) that next/image cannot optimize */
 import chatStyles from "@/features/chat/components/chat.module.scss";
 import styles from "@/app/components/sd/sd.module.scss";
 import homeStyles from "@/app/components/layout/home.module.scss";
