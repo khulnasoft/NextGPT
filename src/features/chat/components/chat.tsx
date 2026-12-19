@@ -2,7 +2,6 @@ import { useDebouncedCallback } from "use-debounce";
 import { useShallow } from "zustand/react/shallow";
 import React, {
   Fragment,
-  memo,
   RefObject,
   useCallback,
   useEffect,
@@ -12,27 +11,14 @@ import React, {
 } from "react";
 
 import SendWhiteIcon from "@/app/icons/send-white.svg";
-import BrainIcon from "@/app/icons/brain.svg";
 import RenameIcon from "@/app/icons/rename.svg";
-import EditIcon from "@/app/icons/rename.svg";
 import ExportIcon from "@/app/icons/share.svg";
 import ReturnIcon from "@/app/icons/return.svg";
-import CopyIcon from "@/app/icons/copy.svg";
-import SpeakIcon from "@/app/icons/speak.svg";
-import SpeakStopIcon from "@/app/icons/speak-stop.svg";
 import LoadingIcon from "@/app/icons/three-dots.svg";
-import LoadingButtonIcon from "@/app/icons/loading.svg";
 import MaxIcon from "@/app/icons/max.svg";
 import MinIcon from "@/app/icons/min.svg";
-import ResetIcon from "@/app/icons/reload.svg";
 import ReloadIcon from "@/app/icons/reload.svg";
-import DeleteIcon from "@/app/icons/clear.svg";
-import PinIcon from "@/app/icons/pin.svg";
-import ConfirmIcon from "@/app/icons/confirm.svg";
-import CloseIcon from "@/app/icons/close.svg";
-import CancelIcon from "@/app/icons/cancel.svg";
 
-import StopIcon from "@/app/icons/pause.svg";
 import {
   BOT_HELLO,
   createMessage,
@@ -66,16 +52,13 @@ import { uploadImage as uploadImageRemote } from "@/app/utils/chat";
 import dynamic from "next/dynamic";
 
 import { ChatControllerPool } from "@/app/client/controller";
-import { Prompt, usePromptStore } from "@/features/prompts/store/prompt";
+import { usePromptStore } from "@/features/prompts/store/prompt";
 import Locale from "@/i18n/locales";
 
 import { IconButton } from "@/components/ui/button";
 import styles from "./chat.module.scss";
 
 import {
-  List,
-  ListItem,
-  Modal,
   showConfirm,
   showPrompt,
   showToast,
@@ -89,9 +72,6 @@ import {
   REQUEST_TIMEOUT_MS,
   UNFINISHED_INPUT,
 } from "@/constants";
-import { Avatar } from "@/components/ui/emoji";
-import { ContextPrompts, MaskAvatar, MaskConfig } from "@/app/components/forms/mask";
-import { useMaskStore } from "@/features/prompts/store/mask";
 import { ChatCommandPrefix, useChatCommand, useCommand } from "@/app/command";
 import { prettyObject } from "@/app/utils/format";
 import { getClientConfig } from "@/config/client";
@@ -102,6 +82,18 @@ import { MsEdgeTTS, OUTPUT_FORMAT } from "@/app/utils/ms_edge_tts";
 import { isEmpty } from "lodash-es";
 import clsx from "clsx";
 import { ChatAction, ChatActions } from "./chat-actions";
+import {
+  EditMessageModal,
+  PromptHints,
+  PromptToast,
+  ShortcutKeyModal,
+  type RenderPrompt,
+} from "./chat-modals";
+import {
+  ChatMessageRow,
+  DeleteImageButton,
+  type RenderMessage,
+} from "./chat-message";
 
 export { ChatAction };
 
@@ -135,104 +127,6 @@ const ExportMessageModal = dynamic(
   { ssr: false },
 );
 
-
-export function SessionConfigModel(props: { onClose: () => void }) {
-  const chatStore = useChatStore();
-  const session = chatStore.currentSession();
-  const maskStore = useMaskStore();
-  const navigate = useNavigate();
-
-  return (
-    <div className="modal-mask">
-      <Modal
-        title={Locale.Context.Edit}
-        onClose={() => props.onClose()}
-        actions={[
-          <IconButton
-            key="reset"
-            icon={<ResetIcon />}
-            bordered
-            text={Locale.Chat.Config.Reset}
-            onClick={async () => {
-              if (await showConfirm(Locale.Memory.ResetConfirm)) {
-                chatStore.updateTargetSession(
-                  session,
-                  (session) => (session.memoryPrompt = ""),
-                );
-              }
-            }}
-          />,
-          <IconButton
-            key="copy"
-            icon={<CopyIcon />}
-            bordered
-            text={Locale.Chat.Config.SaveAs}
-            onClick={() => {
-              navigate(Path.Masks);
-              setTimeout(() => {
-                maskStore.create(session.mask);
-              }, 500);
-            }}
-          />,
-        ]}
-      >
-        <MaskConfig
-          mask={session.mask}
-          updateMask={(updater) => {
-            const mask = { ...session.mask };
-            updater(mask);
-            chatStore.updateTargetSession(
-              session,
-              (session) => (session.mask = mask),
-            );
-          }}
-          shouldSyncFromGlobal
-          extraListItems={
-            session.mask.modelConfig.sendMemory ? (
-              <ListItem
-                className="copyable"
-                title={`${Locale.Memory.Title} (${session.lastSummarizeIndex} of ${session.messages.length})`}
-                subTitle={session.memoryPrompt || Locale.Memory.EmptyContent}
-              ></ListItem>
-            ) : (
-              <></>
-            )
-          }
-        ></MaskConfig>
-      </Modal>
-    </div>
-  );
-}
-
-function PromptToast(props: {
-  showToast?: boolean;
-  showModal?: boolean;
-  setShowModal: (_: boolean) => void;
-}) {
-  const chatStore = useChatStore();
-  const session = chatStore.currentSession();
-  const context = session.mask.context;
-
-  return (
-    <div className={styles["prompt-toast"]} key="prompt-toast">
-      {props.showToast && context.length > 0 && (
-        <div
-          className={clsx(styles["prompt-toast-inner"], "clickable")}
-          role="button"
-          onClick={() => props.setShowModal(true)}
-        >
-          <BrainIcon />
-          <span className={styles["prompt-toast-content"]}>
-            {Locale.Context.Toast(context.length)}
-          </span>
-        </div>
-      )}
-      {props.showModal && (
-        <SessionConfigModel onClose={() => props.setShowModal(false)} />
-      )}
-    </div>
-  );
-}
 
 function useSubmitHandler() {
   const submitKey = useAppConfig((state) => state.submitKey);
@@ -280,101 +174,6 @@ function useSubmitHandler() {
   };
 }
 
-export type RenderPrompt = Pick<Prompt, "title" | "content">;
-
-export function PromptHints(props: {
-  prompts: RenderPrompt[];
-  onPromptSelect: (prompt: RenderPrompt) => void;
-}) {
-  const noPrompts = props.prompts.length === 0;
-  const [selectIndex, setSelectIndex] = useState(0);
-  const selectedRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setSelectIndex(0);
-  }, [props.prompts.length]);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (noPrompts || e.metaKey || e.altKey || e.ctrlKey) {
-        return;
-      }
-      // arrow up / down to select prompt
-      const changeIndex = (delta: number) => {
-        e.stopPropagation();
-        e.preventDefault();
-        const nextIndex = Math.max(
-          0,
-          Math.min(props.prompts.length - 1, selectIndex + delta),
-        );
-        setSelectIndex(nextIndex);
-        selectedRef.current?.scrollIntoView({
-          block: "center",
-        });
-      };
-
-      if (e.key === "ArrowUp") {
-        changeIndex(1);
-      } else if (e.key === "ArrowDown") {
-        changeIndex(-1);
-      } else if (e.key === "Enter") {
-        const selectedPrompt = props.prompts.at(selectIndex);
-        if (selectedPrompt) {
-          props.onPromptSelect(selectedPrompt);
-        }
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-
-    return () => window.removeEventListener("keydown", onKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.prompts.length, selectIndex]);
-
-  if (noPrompts) return null;
-  return (
-    <div className={styles["prompt-hints"]}>
-      {props.prompts.map((prompt, i) => (
-        <div
-          ref={i === selectIndex ? selectedRef : null}
-          className={clsx(styles["prompt-hint"], {
-            [styles["prompt-hint-selected"]]: i === selectIndex,
-          })}
-          key={prompt.title + i.toString()}
-          onClick={() => props.onPromptSelect(prompt)}
-          onMouseEnter={() => setSelectIndex(i)}
-        >
-          <div className={styles["hint-title"]}>{prompt.title}</div>
-          <div className={styles["hint-content"]}>{prompt.content}</div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function ClearContextDivider() {
-  const chatStore = useChatStore();
-  const session = chatStore.currentSession();
-
-  return (
-    <div
-      className={styles["clear-context"]}
-      onClick={() =>
-        chatStore.updateTargetSession(
-          session,
-          (session) => (session.clearContextIndex = undefined),
-        )
-      }
-    >
-      <div className={styles["clear-context-tips"]}>{Locale.Context.Clear}</div>
-      <div className={styles["clear-context-revert-btn"]}>
-        {Locale.Context.Revert}
-      </div>
-    </div>
-  );
-}
-
-
 function useScrollToBottom(
   scrollRef: RefObject<HTMLDivElement>,
   detach: boolean = false,
@@ -416,364 +215,6 @@ function useScrollToBottom(
   };
 }
 
-
-export function EditMessageModal(props: { onClose: () => void }) {
-  const chatStore = useChatStore();
-  const session = chatStore.currentSession();
-  const [messages, setMessages] = useState(session.messages.slice());
-
-  return (
-    <div className="modal-mask">
-      <Modal
-        title={Locale.Chat.EditMessage.Title}
-        onClose={props.onClose}
-        actions={[
-          <IconButton
-            text={Locale.UI.Cancel}
-            icon={<CancelIcon />}
-            key="cancel"
-            onClick={() => {
-              props.onClose();
-            }}
-          />,
-          <IconButton
-            type="primary"
-            text={Locale.UI.Confirm}
-            icon={<ConfirmIcon />}
-            key="ok"
-            onClick={() => {
-              chatStore.updateTargetSession(
-                session,
-                (session) => (session.messages = messages),
-              );
-              props.onClose();
-            }}
-          />,
-        ]}
-      >
-        <List>
-          <ListItem
-            title={Locale.Chat.EditMessage.Topic.Title}
-            subTitle={Locale.Chat.EditMessage.Topic.SubTitle}
-          >
-            <input
-              type="text"
-              value={session.topic}
-              onInput={(e) =>
-                chatStore.updateTargetSession(
-                  session,
-                  (session) => (session.topic = e.currentTarget.value),
-                )
-              }
-            ></input>
-          </ListItem>
-        </List>
-        <ContextPrompts
-          context={messages}
-          updateContext={(updater) => {
-            const newMessages = messages.slice();
-            updater(newMessages);
-            setMessages(newMessages);
-          }}
-        />
-      </Modal>
-    </div>
-  );
-}
-
-export function DeleteImageButton(props: { deleteImage: () => void }) {
-  return (
-    <div className={styles["delete-image"]} onClick={props.deleteImage}>
-      <DeleteIcon />
-    </div>
-  );
-}
-
-export function ShortcutKeyModal(props: { onClose: () => void }) {
-  const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
-  const shortcuts = [
-    {
-      title: Locale.Chat.ShortcutKey.newChat,
-      keys: isMac ? ["⌘", "Shift", "O"] : ["Ctrl", "Shift", "O"],
-    },
-    { title: Locale.Chat.ShortcutKey.focusInput, keys: ["Shift", "Esc"] },
-    {
-      title: Locale.Chat.ShortcutKey.copyLastCode,
-      keys: isMac ? ["⌘", "Shift", ";"] : ["Ctrl", "Shift", ";"],
-    },
-    {
-      title: Locale.Chat.ShortcutKey.copyLastMessage,
-      keys: isMac ? ["⌘", "Shift", "C"] : ["Ctrl", "Shift", "C"],
-    },
-    {
-      title: Locale.Chat.ShortcutKey.showShortcutKey,
-      keys: isMac ? ["⌘", "/"] : ["Ctrl", "/"],
-    },
-    {
-      title: Locale.Chat.ShortcutKey.clearContext,
-      keys: isMac
-        ? ["⌘", "Shift", "backspace"]
-        : ["Ctrl", "Shift", "backspace"],
-    },
-  ];
-  return (
-    <div className="modal-mask">
-      <Modal
-        title={Locale.Chat.ShortcutKey.Title}
-        onClose={props.onClose}
-        actions={[
-          <IconButton
-            type="primary"
-            text={Locale.UI.Confirm}
-            icon={<ConfirmIcon />}
-            key="ok"
-            onClick={() => {
-              props.onClose();
-            }}
-          />,
-        ]}
-      >
-        <div className={styles["shortcut-key-container"]}>
-          <div className={styles["shortcut-key-grid"]}>
-            {shortcuts.map((shortcut, index) => (
-              <div key={index} className={styles["shortcut-key-item"]}>
-                <div className={styles["shortcut-key-title"]}>
-                  {shortcut.title}
-                </div>
-                <div className={styles["shortcut-key-keys"]}>
-                  {shortcut.keys.map((key, i) => (
-                    <div key={i} className={styles["shortcut-key"]}>
-                      <span>{key}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </Modal>
-    </div>
-  );
-}
-
-type RenderMessage = ChatMessage & { preview?: boolean };
-
-function ChatMessageRowBase(props: {
-  message: RenderMessage;
-  index: number;
-  contextLength: number;
-  messagesLength: number;
-  clearContextIndex: number;
-  fontSize?: number;
-  fontFamily?: string;
-  parentRef: RefObject<HTMLDivElement>;
-  avatar: string;
-  maskAvatar: string;
-  defaultModel: string;
-  enableTts: boolean;
-  speechStatus: boolean;
-  isMobileScreen: boolean;
-  onEdit: (message: RenderMessage) => void;
-  onStop: (messageId: string) => void;
-  onRetry: (message: RenderMessage) => void;
-  onDelete: (messageId: string) => void;
-  onPin: (message: RenderMessage) => void;
-  onSpeech: (text: string) => void;
-  onSetInput: (text: string) => void;
-}) {
-  const message = props.message;
-  const i = props.index;
-  const isUser = message.role === "user";
-  const isContext = i < props.contextLength;
-  const showActions =
-    i > 0 &&
-    !(message.preview || message.content.length === 0) &&
-    !isContext;
-  const showTyping = message.preview || message.streaming;
-  const textContent = getMessageTextContent(message);
-  const images = getMessageImages(message);
-
-  return (
-    <Fragment>
-      <div
-        className={
-          isUser ? styles["chat-message-user"] : styles["chat-message"]
-        }
-      >
-        <div className={styles["chat-message-container"]}>
-          <div className={styles["chat-message-header"]}>
-            <div className={styles["chat-message-avatar"]}>
-              <div className={styles["chat-message-edit"]}>
-                <IconButton
-                  icon={<EditIcon />}
-                  aria={Locale.Chat.Actions.Edit}
-                  onClick={() => props.onEdit(message)}
-                ></IconButton>
-              </div>
-              {isUser ? (
-                <Avatar avatar={props.avatar} />
-              ) : (
-                <>
-                  {["system"].includes(message.role) ? (
-                    <Avatar avatar="2699-fe0f" />
-                  ) : (
-                    <MaskAvatar
-                      avatar={props.maskAvatar}
-                      model={message.model || props.defaultModel}
-                    />
-                  )}
-                </>
-              )}
-            </div>
-            {!isUser && (
-              <div className={styles["chat-model-name"]}>{message.model}</div>
-            )}
-
-            {showActions && (
-              <div className={styles["chat-message-actions"]}>
-                <div className={styles["chat-input-actions"]}>
-                  {message.streaming ? (
-                    <ChatAction
-                      text={Locale.Chat.Actions.Stop}
-                      icon={<StopIcon />}
-                      onClick={() => props.onStop(message.id ?? i)}
-                    />
-                  ) : (
-                    <>
-                      <ChatAction
-                        text={Locale.Chat.Actions.Retry}
-                        icon={<ResetIcon />}
-                        onClick={() => props.onRetry(message)}
-                      />
-
-                      <ChatAction
-                        text={Locale.Chat.Actions.Delete}
-                        icon={<DeleteIcon />}
-                        onClick={() => props.onDelete(message.id ?? i)}
-                      />
-
-                      <ChatAction
-                        text={Locale.Chat.Actions.Pin}
-                        icon={<PinIcon />}
-                        onClick={() => props.onPin(message)}
-                      />
-                      <ChatAction
-                        text={Locale.Chat.Actions.Copy}
-                        icon={<CopyIcon />}
-                        onClick={() => copyToClipboard(textContent)}
-                      />
-                      {props.enableTts && (
-                        <ChatAction
-                          text={
-                            props.speechStatus
-                              ? Locale.Chat.Actions.StopSpeech
-                              : Locale.Chat.Actions.Speech
-                          }
-                          icon={
-                            props.speechStatus ? (
-                              <SpeakStopIcon />
-                            ) : (
-                              <SpeakIcon />
-                            )
-                          }
-                          onClick={() => props.onSpeech(textContent)}
-                        />
-                      )}
-                    </>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-          {message?.tools?.length == 0 && showTyping && (
-            <div className={styles["chat-message-status"]}>
-              {Locale.Chat.Typing}
-            </div>
-          )}
-          {/*@ts-ignore*/}
-          {message?.tools?.length > 0 && (
-            <div className={styles["chat-message-tools"]}>
-              {message?.tools?.map((tool) => (
-                <div
-                  key={tool.id}
-                  title={tool?.errorMsg}
-                  className={styles["chat-message-tool"]}
-                >
-                  {tool.isError === false ? (
-                    <ConfirmIcon />
-                  ) : tool.isError === true ? (
-                    <CloseIcon />
-                  ) : (
-                    <LoadingButtonIcon />
-                  )}
-                  <span>{tool?.function?.name}</span>
-                </div>
-              ))}
-            </div>
-          )}
-          <div className={styles["chat-message-item"]}>
-            <Markdown
-              content={textContent}
-              loading={
-                (message.preview || message.streaming) &&
-                message.content.length === 0 &&
-                !isUser
-              }
-              onDoubleClickCapture={() => {
-                if (!props.isMobileScreen) return;
-                props.onSetInput(textContent);
-              }}
-              fontSize={props.fontSize}
-              fontFamily={props.fontFamily}
-              parentRef={props.parentRef}
-              defaultShow={i >= props.messagesLength - 6}
-            />
-            {images.length == 1 && (
-              <img
-                className={styles["chat-message-item-image"]}
-                src={images[0]}
-                alt=""
-              />
-            )}
-            {images.length > 1 && (
-              <div
-                className={styles["chat-message-item-images"]}
-                style={
-                  {
-                    "--image-count": images.length,
-                  } as React.CSSProperties
-                }
-              >
-                {images.map((image, index) => {
-                  return (
-                    <img
-                      className={styles["chat-message-item-image-multi"]}
-                      key={index}
-                      src={image}
-                      alt=""
-                    />
-                  );
-                })}
-              </div>
-            )}
-          </div>
-          {message?.audio_url && (
-            <div className={styles["chat-message-audio"]}>
-              <audio src={message.audio_url} controls />
-            </div>
-          )}
-
-          <div className={styles["chat-message-action-date"]}>
-            {isContext ? Locale.Chat.IsContext : message.date.toLocaleString()}
-          </div>
-        </div>
-      </div>
-      {i === props.clearContextIndex - 1 && <ClearContextDivider />}
-    </Fragment>
-  );
-}
-
-const ChatMessageRow = memo(ChatMessageRowBase);
 
 function ChatView() {
   const session = useChatStore(
