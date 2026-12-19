@@ -215,7 +215,7 @@ export class ChatGLMApi implements LLMApi {
           path,
           requestPayload,
           getHeaders(),
-          tools as any,
+          tools,
           funcs,
           controller,
           // parseSSE
@@ -251,8 +251,8 @@ export class ChatGLMApi implements LLMApi {
           // processToolMessage
           (
             requestPayload: RequestPayload,
-            toolCallMessage: any,
-            toolCallResult: any[],
+            toolCallMessage,
+            toolCallResult,
           ) => {
             // @ts-ignore
             requestPayload?.messages?.splice(

@@ -18,13 +18,13 @@ import { prettyObject } from "./format";
 import { fetch as tauriFetch } from "./stream";
 
 type ToolCallMessage = {
-  role: string;
+  role: "assistant";
   tool_calls: ChatMessageTool[];
 };
 
 type ToolCallResult = {
   name: string;
-  role: string;
+  role: "tool";
   content: string;
   tool_call_id?: string;
 };
@@ -249,7 +249,7 @@ export function stream<T extends object>(
     if (!finished) {
       if (!running && runTools.length > 0) {
         const toolCallMessage = {
-          role: "assistant",
+          role: "assistant" as const,
           tool_calls: [...runTools],
         };
         running = true;
@@ -294,7 +294,7 @@ export function stream<T extends object>(
               })
               .then((content) => ({
                 name: tool.function!.name,
-                role: "tool",
+                role: "tool" as const,
                 content,
                 tool_call_id: tool.id,
               }));
@@ -473,7 +473,7 @@ export function streamWithThink<T extends object>(
     if (!finished) {
       if (!running && runTools.length > 0) {
         const toolCallMessage = {
-          role: "assistant",
+          role: "assistant" as const,
           tool_calls: [...runTools],
         };
         running = true;
@@ -518,7 +518,7 @@ export function streamWithThink<T extends object>(
               })
               .then((content) => ({
                 name: tool.function!.name,
-                role: "tool",
+                role: "tool" as const,
                 content,
                 tool_call_id: tool.id,
               }));

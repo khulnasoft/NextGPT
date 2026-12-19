@@ -37,8 +37,11 @@ export interface OpenAIListModelResponse {
 
 interface RequestPayloadForByteDance {
   messages: {
-    role: "system" | "user" | "assistant";
-    content: string | MultimodalContent[];
+    role: "system" | "user" | "assistant" | "tool";
+    content?: string | MultimodalContent[];
+    name?: string;
+    tool_calls?: ChatMessageTool[];
+    tool_call_id?: string;
   }[];
   stream?: boolean;
   model: string;
@@ -141,7 +144,7 @@ export class DoubaoApi implements LLMApi {
           chatPath,
           requestPayload,
           getHeaders(),
-          tools as any,
+          tools,
           funcs,
           controller,
           // parseSSE
@@ -211,8 +214,8 @@ export class DoubaoApi implements LLMApi {
           // processToolMessage, include tool_calls message and tool call results
           (
             requestPayload: RequestPayloadForByteDance,
-            toolCallMessage: any,
-            toolCallResult: any[],
+            toolCallMessage,
+            toolCallResult,
           ) => {
             requestPayload?.messages?.splice(
               requestPayload?.messages?.length,

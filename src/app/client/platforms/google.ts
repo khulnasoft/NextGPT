@@ -249,8 +249,8 @@ export class GeminiProApi implements LLMApi {
           // processToolMessage, include tool_calls message and tool call results
           (
             requestPayload: RequestPayload,
-            toolCallMessage: any,
-            toolCallResult: any[],
+            toolCallMessage,
+            toolCallResult,
           ) => {
             // @ts-ignore
             requestPayload?.contents?.splice(

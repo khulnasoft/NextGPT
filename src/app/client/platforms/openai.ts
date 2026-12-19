@@ -56,8 +56,11 @@ export interface OpenAIListModelResponse {
 
 export interface RequestPayload {
   messages: {
-    role: "developer" | "system" | "user" | "assistant";
-    content: string | MultimodalContent[];
+    role: "developer" | "system" | "user" | "assistant" | "tool";
+    content?: string | MultimodalContent[];
+    name?: string;
+    tool_calls?: ChatMessageTool[];
+    tool_call_id?: string;
   }[];
   stream?: boolean;
   model: string;
@@ -202,9 +205,8 @@ export class ChatGPTApi implements LLMApi {
       options.config.model.startsWith("o4-mini");
     const isGpt5 =  options.config.model.startsWith("gpt-5");
     if (isDalle3) {
-      const prompt = getMessageTextContent(
-        options.messages.slice(-1)?.pop() as any,
-      );
+      const lastMessage = options.messages.at(-1);
+      const prompt = lastMessage ? getMessageTextContent(lastMessage) : "";
       requestPayload = {
         model: options.config.model,
         prompt,
@@ -315,7 +317,7 @@ export class ChatGPTApi implements LLMApi {
           chatPath,
           requestPayload,
           getHeaders(),
-          tools as any,
+          tools,
           funcs,
           controller,
           // parseSSE
@@ -386,8 +388,8 @@ export class ChatGPTApi implements LLMApi {
           // processToolMessage, include tool_calls message and tool call results
           (
             requestPayload: RequestPayload,
-            toolCallMessage: any,
-            toolCallResult: any[],
+            toolCallMessage,
+            toolCallResult,
           ) => {
             // reset index value
             index = -1;

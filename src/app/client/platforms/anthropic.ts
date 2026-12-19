@@ -12,11 +12,15 @@ import { ANTHROPIC_BASE_URL } from "@/constants";
 import { getMessageTextContent, isVisionModel } from "@/app/utils";
 import { preProcessImageContent, stream } from "@/app/utils/chat";
 import { cloudflareAIGatewayUrl } from "@/app/utils/cloudflare";
-import { RequestPayload } from "./openai";
 import { fetch } from "@/app/utils/stream";
 
 export type MultiBlockContent = {
-  type: "image" | "text";
+  type: "image" | "text" | "tool_use" | "tool_result";
+  id?: string;
+  name?: string;
+  input?: unknown;
+  tool_use_id?: string;
+  content?: string;
   source?: {
     type: string;
     media_type: string;
@@ -273,9 +277,9 @@ export class ClaudeApi implements LLMApi {
         },
         // processToolMessage, include tool_calls message and tool call results
         (
-          requestPayload: RequestPayload,
-          toolCallMessage: any,
-          toolCallResult: any[],
+
+          toolCallMessage,
+          toolCallResult,
         ) => {
           // reset index value
           index = -1;

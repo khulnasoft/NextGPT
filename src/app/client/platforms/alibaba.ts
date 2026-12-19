@@ -40,8 +40,11 @@ export interface OpenAIListModelResponse {
 
 interface RequestInput {
   messages: {
-    role: "system" | "user" | "assistant";
-    content: string | MultimodalContent[];
+    role: "system" | "user" | "assistant" | "tool";
+    content?: string | MultimodalContent[];
+    name?: string;
+    tool_calls?: ChatMessageTool[];
+    tool_call_id?: string;
   }[];
 }
 interface RequestParam {
@@ -165,7 +168,7 @@ export class QwenApi implements LLMApi {
           chatPath,
           requestPayload,
           headers,
-          tools as any,
+          tools,
           funcs,
           controller,
           // parseSSE
@@ -238,8 +241,8 @@ export class QwenApi implements LLMApi {
           // processToolMessage, include tool_calls message and tool call results
           (
             requestPayload: RequestPayload,
-            toolCallMessage: any,
-            toolCallResult: any[],
+            toolCallMessage,
+            toolCallResult,
           ) => {
             requestPayload?.input?.messages?.splice(
               requestPayload?.input?.messages?.length,

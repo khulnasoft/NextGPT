@@ -235,7 +235,9 @@ export const usePluginStore = createPersistStore(
       get().markUpdate();
     },
 
-    getAsTools(ids: string[]) {
+    getAsTools(
+      ids: string[],
+    ): [FunctionToolItem[], Record<string, Function>] {
       const plugins = get().plugins;
       const selected = (ids || [])
         .map((id) => plugins[id])
