@@ -11,6 +11,15 @@ console.log("[Next] build with chunk: ", !disableChunk);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Preview deployments (v0, vercel.run sandboxes) proxy through a
+  // different host than the browser origin; allow their Server Action
+  // POSTs and dev-origin asset requests through the CSRF/origin checks.
+  experimental: {
+    serverActions: {
+      allowedOrigins: ["*.v0.build", "*.vercel.run"],
+    },
+  },
+  allowedDevOrigins: ["*.v0.build"],
   webpack(config, { webpack }) {
     config.module.rules.push({
       test: /\.svg$/,
