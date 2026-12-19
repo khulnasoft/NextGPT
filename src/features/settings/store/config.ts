@@ -199,6 +199,30 @@ export const useAppConfig = createPersistStore(
       }));
     },
 
+    // Additive upsert for user-defined gateway models: unlike mergeModels
+    // it never marks unrelated (built-in/fetched) models unavailable.
+    // Custom-provider entries absent from newModels are marked unavailable.
+    syncCustomProviderModels(newModels: LLMModel[]) {
+      const keys = new Set(
+        newModels.map((m) => `${m.name}@${m.provider?.id}`),
+      );
+      const models = get().models.map((m) =>
+        m.provider?.providerType === "custom" &&
+        !keys.has(`${m.name}@${m.provider?.id}`)
+          ? { ...m, available: false }
+          : m,
+      );
+      for (const m of newModels) {
+        const idx = models.findIndex(
+          (v) => v.name === m.name && v.provider?.id === m.provider?.id,
+        );
+        const entry = { ...m, available: true };
+        if (idx !== -1) models[idx] = entry;
+        else models.push(entry);
+      }
+      set(() => ({ models }));
+    },
+
     allModels() {},
   }),
   {

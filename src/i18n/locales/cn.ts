@@ -561,11 +561,186 @@ const bn = {
         Title: "自定义模型名",
         SubTitle: "增加自定义模型可选项，使用英文逗号隔开",
       },
+      CustomProviders: {
+        Title: "自定义服务商",
+        SubTitle: "用户自定义的 OpenAI 兼容 AI 网关",
+        Add: {
+          Title: "添加服务商",
+        },
+        Name: {
+          Title: "名称",
+          Placeholder: "我的网关",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "OpenAI 兼容的 Base URL，例如 ",
+          Placeholder: "https://api.example.com/v1",
+        },
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "无密钥端点可留空",
+          Placeholder: "sk-...",
+        },
+        Format: {
+          Title: "协议",
+          SubTitle: "Anthropic/Gemini 格式请填写 API 根地址，例如 https://api.anthropic.com",
+          OpenAI: "OpenAI 兼容",
+          Anthropic: "Anthropic",
+          Gemini: "Gemini",
+        },
+        Models: {
+          Title: "模型",
+          SubTitle: "逗号分隔的模型 ID",
+          Placeholder: "model-a,model-b",
+        },
+        FetchModels: {
+          Title: "获取模型",
+          Success: (count: number) => `已获取 ${count} 个模型`,
+          Error: "获取模型失败",
+        },
+        Import: {
+          Title: "导入服务商",
+          Hint: "粘贴网关 JSON —— 单个对象或数组",
+          Placeholder:
+            '[{"name":"...","baseUrl":"...","apiKey":"...","format":"openai","models":["..."]}]',
+          Action: "导入",
+          Success: (count: number) => `已导入 ${count} 个服务商`,
+          Error: "没有可导入的内容 —— 请检查 JSON",
+        },
+        Export: {
+          Title: "导出服务商",
+          Success: "网关已复制到剪贴板",
+        },
+        Delete: {
+          Title: "删除",
+        },
+      },
       AI302: {
         ApiKey: {
           Title: "接口密钥",
           SubTitle: "使用自定义302.AI API Key",
           Placeholder: "302.AI API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      OpenRouter: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 OpenRouter API Key",
+          Placeholder: "sk-or-...",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      Groq: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 Groq API Key",
+          Placeholder: "Groq API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      Together: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 Together API Key",
+          Placeholder: "Together API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      Fireworks: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 Fireworks API Key",
+          Placeholder: "Fireworks API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      Novita: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 Novita API Key",
+          Placeholder: "Novita API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      DeepInfra: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 DeepInfra API Key",
+          Placeholder: "DeepInfra API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      Mistral: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 Mistral API Key",
+          Placeholder: "Mistral API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      GitHubModels: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用带 models 权限的 GitHub PAT",
+          Placeholder: "github_pat_...",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      Cerebras: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 Cerebras API Key",
+          Placeholder: "Cerebras API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      SambaNova: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 SambaNova API Key",
+          Placeholder: "SambaNova API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      Nvidia: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 NVIDIA API Key",
+          Placeholder: "NVIDIA API Key",
         },
         Endpoint: {
           Title: "接口地址",

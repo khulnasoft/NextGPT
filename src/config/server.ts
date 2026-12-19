@@ -105,6 +105,41 @@ declare global {
       AI302_URL?: string;
       AI302_API_KEY?: string;
 
+      // OpenRouter only
+      OPENROUTER_URL?: string;
+      OPENROUTER_API_KEY?: string;
+      // Groq only
+      GROQ_URL?: string;
+      GROQ_API_KEY?: string;
+      // Together AI only
+      TOGETHER_URL?: string;
+      TOGETHER_API_KEY?: string;
+      // Fireworks AI only
+      FIREWORKS_URL?: string;
+      FIREWORKS_API_KEY?: string;
+      // Novita AI only
+      NOVITA_URL?: string;
+      NOVITA_API_KEY?: string;
+      // DeepInfra only
+      DEEPINFRA_URL?: string;
+      DEEPINFRA_API_KEY?: string;
+      // Mistral AI only
+      MISTRAL_URL?: string;
+      MISTRAL_API_KEY?: string;
+      // GitHub Models only
+      GITHUB_MODELS_URL?: string;
+      GITHUB_MODELS_API_KEY?: string;
+      GITHUB_TOKEN?: string;
+      // Cerebras only
+      CEREBRAS_URL?: string;
+      CEREBRAS_API_KEY?: string;
+      // SambaNova only
+      SAMBANOVA_URL?: string;
+      SAMBANOVA_API_KEY?: string;
+      // NVIDIA NIM only
+      NVIDIA_URL?: string;
+      NVIDIA_API_KEY?: string;
+
       // custom template for preprocessing user input
       DEFAULT_INPUT_TEMPLATE?: string;
 
@@ -172,6 +207,19 @@ export const getServerSideConfig = () => {
   const isChatGLM = !!process.env.CHATGLM_API_KEY;
   const isSiliconFlow = !!process.env.SILICONFLOW_API_KEY;
   const isAI302 = !!process.env.AI302_API_KEY;
+  const isOpenRouter = !!process.env.OPENROUTER_API_KEY;
+  const isGroq = !!process.env.GROQ_API_KEY;
+  const isTogether = !!process.env.TOGETHER_API_KEY;
+  const isFireworks = !!process.env.FIREWORKS_API_KEY;
+  const isNovita = !!process.env.NOVITA_API_KEY;
+  const isDeepInfra = !!process.env.DEEPINFRA_API_KEY;
+  const isMistral = !!process.env.MISTRAL_API_KEY;
+  const isGitHubModels = !!(
+    process.env.GITHUB_MODELS_API_KEY ?? process.env.GITHUB_TOKEN
+  );
+  const isCerebras = !!process.env.CEREBRAS_API_KEY;
+  const isSambaNova = !!process.env.SAMBANOVA_API_KEY;
+  const isNvidia = !!process.env.NVIDIA_API_KEY;
   // const apiKeyEnvVar = process.env.OPENAI_API_KEY ?? "";
   // const apiKeys = apiKeyEnvVar.split(",").map((v) => v.trim());
   // const randomIndex = Math.floor(Math.random() * apiKeys.length);
@@ -271,6 +319,50 @@ export const getServerSideConfig = () => {
     isAI302,
     ai302Url: process.env.AI302_URL,
     ai302ApiKey: getApiKey(process.env.AI302_API_KEY),
+
+    isOpenRouter,
+    openrouterUrl: process.env.OPENROUTER_URL,
+    openrouterApiKey: getApiKey(process.env.OPENROUTER_API_KEY),
+    isGroq,
+    groqUrl: process.env.GROQ_URL,
+    groqApiKey: getApiKey(process.env.GROQ_API_KEY),
+
+    isTogether,
+    togetherUrl: process.env.TOGETHER_URL,
+    togetherApiKey: getApiKey(process.env.TOGETHER_API_KEY),
+
+    isFireworks,
+    fireworksUrl: process.env.FIREWORKS_URL,
+    fireworksApiKey: getApiKey(process.env.FIREWORKS_API_KEY),
+
+    isNovita,
+    novitaUrl: process.env.NOVITA_URL,
+    novitaApiKey: getApiKey(process.env.NOVITA_API_KEY),
+
+    isDeepInfra,
+    deepinfraUrl: process.env.DEEPINFRA_URL,
+    deepinfraApiKey: getApiKey(process.env.DEEPINFRA_API_KEY),
+
+    isMistral,
+    mistralUrl: process.env.MISTRAL_URL,
+    mistralApiKey: getApiKey(process.env.MISTRAL_API_KEY),
+    isGitHubModels,
+    githubmodelsUrl: process.env.GITHUB_MODELS_URL,
+    githubmodelsApiKey: getApiKey(
+      process.env.GITHUB_MODELS_API_KEY ?? process.env.GITHUB_TOKEN,
+    ),
+
+    isCerebras,
+    cerebrasUrl: process.env.CEREBRAS_URL,
+    cerebrasApiKey: getApiKey(process.env.CEREBRAS_API_KEY),
+
+    isSambaNova,
+    sambanovaUrl: process.env.SAMBANOVA_URL,
+    sambanovaApiKey: getApiKey(process.env.SAMBANOVA_API_KEY),
+
+    isNvidia,
+    nvidiaUrl: process.env.NVIDIA_URL,
+    nvidiaApiKey: getApiKey(process.env.NVIDIA_API_KEY),
 
     gtmId: process.env.GTM_ID,
     gaId: process.env.GA_ID,

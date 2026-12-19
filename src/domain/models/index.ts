@@ -242,6 +242,107 @@ const ai302Models = [
   "gemini-2.5-pro",
 ];
 
+const openrouterModels = [
+  "openai/gpt-4o",
+  "openai/gpt-4.1",
+  "openai/o3",
+  "openai/o4-mini",
+  "anthropic/claude-sonnet-4.5",
+  "anthropic/claude-opus-4.1",
+  "google/gemini-2.5-pro",
+  "google/gemini-2.5-flash",
+  "deepseek/deepseek-chat-v3.1",
+  "deepseek/deepseek-r1",
+  "meta-llama/llama-3.3-70b-instruct",
+  "x-ai/grok-4",
+  "mistralai/mistral-large-2411",
+  // free-tier variants
+  "deepseek/deepseek-r1:free",
+  "meta-llama/llama-3.3-70b-instruct:free",
+  "qwen/qwen-2.5-72b-instruct:free",
+  "google/gemma-3-27b-it:free",
+  "mistralai/mistral-small-3.1-24b-instruct:free",
+  "arcee-ai/trinity-large-preview:free",
+];
+
+
+const groqModels = [
+  "llama-3.3-70b-versatile",
+  "llama-3.1-8b-instant",
+  "openai/gpt-oss-120b",
+  "openai/gpt-oss-20b",
+  "qwen/qwen3-32b",
+];
+
+const togetherModels = [
+  "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+  "Qwen/Qwen2.5-72B-Instruct-Turbo",
+  "deepseek-ai/DeepSeek-V3.1",
+  "openai/gpt-oss-120b",
+  "moonshotai/Kimi-K2-Instruct-0905",
+];
+
+const fireworksModels = [
+  "accounts/fireworks/models/llama-v3p3-70b-instruct",
+  "accounts/fireworks/models/deepseek-v3p1",
+  "accounts/fireworks/models/qwen3-235b-a22b",
+  "accounts/fireworks/models/gpt-oss-120b",
+];
+
+const novitaModels = [
+  "meta-llama/llama-3.3-70b-instruct",
+  "deepseek/deepseek-v3.1",
+  "qwen/qwen3-235b-a22b",
+  "openai/gpt-oss-120b",
+];
+
+const deepinfraModels = [
+  "meta-llama/Llama-3.3-70B-Instruct",
+  "deepseek-ai/DeepSeek-V3.1",
+  "Qwen/Qwen3-235B-A22B-Instruct-2507",
+  "openai/gpt-oss-120b",
+];
+
+const mistralModels = [
+  "mistral-large-latest",
+  "mistral-medium-latest",
+  "mistral-small-latest",
+  "pixtral-large-latest",
+  "open-mistral-nemo",
+  "codestral-latest",
+];
+
+
+const githubmodelsModels = [
+  "openai/gpt-4o",
+  "openai/gpt-4o-mini",
+  "deepseek/DeepSeek-R1",
+  "meta/Llama-3.3-70B-Instruct",
+  "microsoft/Phi-4",
+  "mistral-ai/Mistral-Large-2407",
+];
+
+const cerebrasModels = [
+  "llama-3.3-70b",
+  "llama3.1-8b",
+  "gpt-oss-120b",
+  "zai-glm-4.7",
+];
+
+const sambanovaModels = [
+  "Meta-Llama-3.3-70B-Instruct",
+  "DeepSeek-V3.2",
+  "gpt-oss-120b",
+  "Llama-4-Maverick-17B-128E-Instruct",
+];
+
+const nvidiaModels = [
+  "meta/llama-3.3-70b-instruct",
+  "deepseek-ai/deepseek-r1",
+  "qwen/qwen3-235b-a22b",
+  "moonshotai/kimi-k2-instruct",
+];
+
 export const SUMMARIZE_MODEL = "gpt-4o-mini";
 export const GEMINI_SUMMARIZE_MODEL = "gemini-pro";
 export const DEEPSEEK_SUMMARIZE_MODEL = "deepseek-chat";
@@ -448,6 +549,128 @@ export const DEFAULT_MODELS = [
       providerName: "302.AI",
       providerType: "ai302",
       sorted: 15,
+    },
+  })),
+  ...openrouterModels.map((name) => ({
+    name,
+    available: true,
+    sorted: seq++,
+    provider: {
+      id: "openrouter",
+      providerName: "OpenRouter",
+      providerType: "openrouter",
+      sorted: 16,
+    },
+  })),
+  ...groqModels.map((name) => ({
+    name,
+    available: true,
+    sorted: seq++,
+    provider: {
+      id: "groq",
+      providerName: "Groq",
+      providerType: "groq",
+      sorted: 17,
+    },
+  })),
+  ...togetherModels.map((name) => ({
+    name,
+    available: true,
+    sorted: seq++,
+    provider: {
+      id: "together",
+      providerName: "Together AI",
+      providerType: "together",
+      sorted: 18,
+    },
+  })),
+  ...fireworksModels.map((name) => ({
+    name,
+    available: true,
+    sorted: seq++,
+    provider: {
+      id: "fireworks",
+      providerName: "Fireworks AI",
+      providerType: "fireworks",
+      sorted: 19,
+    },
+  })),
+  ...novitaModels.map((name) => ({
+    name,
+    available: true,
+    sorted: seq++,
+    provider: {
+      id: "novita",
+      providerName: "Novita AI",
+      providerType: "novita",
+      sorted: 20,
+    },
+  })),
+  ...deepinfraModels.map((name) => ({
+    name,
+    available: true,
+    sorted: seq++,
+    provider: {
+      id: "deepinfra",
+      providerName: "DeepInfra",
+      providerType: "deepinfra",
+      sorted: 21,
+    },
+  })),
+  ...mistralModels.map((name) => ({
+    name,
+    available: true,
+    sorted: seq++,
+    provider: {
+      id: "mistral",
+      providerName: "Mistral AI",
+      providerType: "mistral",
+      sorted: 22,
+    },
+  })),
+
+  ...githubmodelsModels.map((name) => ({
+    name,
+    available: true,
+    sorted: seq++,
+    provider: {
+      id: "githubmodels",
+      providerName: "GitHub Models",
+      providerType: "githubmodels",
+      sorted: 23,
+    },
+  })),
+  ...cerebrasModels.map((name) => ({
+    name,
+    available: true,
+    sorted: seq++,
+    provider: {
+      id: "cerebras",
+      providerName: "Cerebras",
+      providerType: "cerebras",
+      sorted: 24,
+    },
+  })),
+  ...sambanovaModels.map((name) => ({
+    name,
+    available: true,
+    sorted: seq++,
+    provider: {
+      id: "sambanova",
+      providerName: "SambaNova",
+      providerType: "sambanova",
+      sorted: 25,
+    },
+  })),
+  ...nvidiaModels.map((name) => ({
+    name,
+    available: true,
+    sorted: seq++,
+    provider: {
+      id: "nvidia",
+      providerName: "NVIDIA NIM",
+      providerType: "nvidia",
+      sorted: 26,
     },
   })),
 ] as const;

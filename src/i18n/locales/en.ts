@@ -546,6 +546,60 @@ const en: LocaleType = {
         Title: "Custom Models",
         SubTitle: "Custom model options, seperated by comma",
       },
+      CustomProviders: {
+        Title: "Custom Providers",
+        SubTitle: "User-defined OpenAI-compatible AI gateways",
+        Add: {
+          Title: "Add Provider",
+        },
+        Name: {
+          Title: "Name",
+          Placeholder: "My Gateway",
+        },
+        Endpoint: {
+          Title: "Endpoint",
+          SubTitle: "OpenAI-compatible base URL, e.g. ",
+          Placeholder: "https://api.example.com/v1",
+        },
+        ApiKey: {
+          Title: "API Key",
+          SubTitle: "Leave empty for keyless endpoints",
+          Placeholder: "sk-...",
+        },
+        Format: {
+          Title: "Protocol",
+          SubTitle: "Anthropic/Gemini formats: enter the API root, e.g. https://api.anthropic.com",
+          OpenAI: "OpenAI-compatible",
+          Anthropic: "Anthropic",
+          Gemini: "Gemini",
+        },
+        Models: {
+          Title: "Models",
+          SubTitle: "Comma-separated model IDs",
+          Placeholder: "model-a,model-b",
+        },
+        FetchModels: {
+          Title: "Fetch Models",
+          Success: (count: number) => `Fetched ${count} models`,
+          Error: "Failed to fetch models",
+        },
+        Import: {
+          Title: "Import Providers",
+          Hint: "Paste gateway JSON — a single object or an array",
+          Placeholder:
+            '[{"name":"...","baseUrl":"...","apiKey":"...","format":"openai","models":["..."]}]',
+          Action: "Import",
+          Success: (count: number) => `Imported ${count} providers`,
+          Error: "Nothing to import — check the JSON",
+        },
+        Export: {
+          Title: "Export Providers",
+          Success: "Gateways copied to clipboard",
+        },
+        Delete: {
+          Title: "Delete",
+        },
+      },
       Google: {
         ApiKey: {
           Title: "API Key",
@@ -572,6 +626,127 @@ const en: LocaleType = {
           Title: "302.AI API Key",
           SubTitle: "Use a custom 302.AI API Key",
           Placeholder: "302.AI API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      OpenRouter: {
+        ApiKey: {
+          Title: "OpenRouter API Key",
+          SubTitle: "Use a custom OpenRouter API Key",
+          Placeholder: "sk-or-...",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      Groq: {
+        ApiKey: {
+          Title: "Groq API Key",
+          SubTitle: "Use a custom Groq API Key",
+          Placeholder: "Groq API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      Together: {
+        ApiKey: {
+          Title: "Together API Key",
+          SubTitle: "Use a custom Together API Key",
+          Placeholder: "Together API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      Fireworks: {
+        ApiKey: {
+          Title: "Fireworks API Key",
+          SubTitle: "Use a custom Fireworks API Key",
+          Placeholder: "Fireworks API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      Novita: {
+        ApiKey: {
+          Title: "Novita API Key",
+          SubTitle: "Use a custom Novita API Key",
+          Placeholder: "Novita API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      DeepInfra: {
+        ApiKey: {
+          Title: "DeepInfra API Key",
+          SubTitle: "Use a custom DeepInfra API Key",
+          Placeholder: "DeepInfra API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      Mistral: {
+        ApiKey: {
+          Title: "Mistral API Key",
+          SubTitle: "Use a custom Mistral API Key",
+          Placeholder: "Mistral API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      GitHubModels: {
+        ApiKey: {
+          Title: "GitHub Models API Key",
+          SubTitle: "GitHub Personal Access Token (PAT) with models scope",
+          Placeholder: "github_pat_...",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      Cerebras: {
+        ApiKey: {
+          Title: "Cerebras API Key",
+          SubTitle: "Use a custom Cerebras API Key",
+          Placeholder: "Cerebras API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      SambaNova: {
+        ApiKey: {
+          Title: "SambaNova API Key",
+          SubTitle: "Use a custom SambaNova API Key",
+          Placeholder: "SambaNova API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      Nvidia: {
+        ApiKey: {
+          Title: "NVIDIA API Key",
+          SubTitle: "Use a custom NVIDIA API Key",
+          Placeholder: "NVIDIA API Key",
         },
         Endpoint: {
           Title: "Endpoint Address",

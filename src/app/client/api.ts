@@ -25,6 +25,21 @@ import { XAIApi } from "./platforms/xai";
 import { ChatGLMApi } from "./platforms/glm";
 import { SiliconflowApi } from "./platforms/siliconflow";
 import { Ai302Api } from "./platforms/ai302";
+import { OpenRouterApi } from "./platforms/openrouter";
+import { GroqApi } from "./platforms/groq";
+import { TogetherApi } from "./platforms/together";
+import { FireworksApi } from "./platforms/fireworks";
+import { NovitaApi } from "./platforms/novita";
+import { DeepInfraApi } from "./platforms/deepinfra";
+import { MistralApi } from "./platforms/mistral";
+import { GitHubModelsApi } from "./platforms/githubmodels";
+import { CerebrasApi } from "./platforms/cerebras";
+import { SambaNovaApi } from "./platforms/sambanova";
+import { NvidiaApi } from "./platforms/nvidia";
+import {
+  createCustomGatewayApi,
+  findCustomProvider,
+} from "./platforms/custom";
 
 export const ROLES = ["system", "user", "assistant"] as const;
 export type MessageRole = (typeof ROLES)[number];
@@ -197,12 +212,30 @@ const PROVIDER_FACTORIES: Partial<Record<ModelProvider, () => LLMApi>> = {
   [ModelProvider.ChatGLM]: () => new ChatGLMApi(),
   [ModelProvider.SiliconFlow]: () => new SiliconflowApi(),
   [ModelProvider.Ai302]: () => new Ai302Api(),
+  [ModelProvider.OpenRouter]: () => new OpenRouterApi(),
+  [ModelProvider.Groq]: () => new GroqApi(),
+  [ModelProvider.Together]: () => new TogetherApi(),
+  [ModelProvider.Fireworks]: () => new FireworksApi(),
+  [ModelProvider.Novita]: () => new NovitaApi(),
+  [ModelProvider.DeepInfra]: () => new DeepInfraApi(),
+  [ModelProvider.Mistral]: () => new MistralApi(),
+  [ModelProvider.GitHubModels]: () => new GitHubModelsApi(),
+  [ModelProvider.Cerebras]: () => new CerebrasApi(),
+  [ModelProvider.SambaNova]: () => new SambaNovaApi(),
+  [ModelProvider.Nvidia]: () => new NvidiaApi(),
 };
 
 export class ClientApi {
   public llm: LLMApi;
 
-  constructor(provider: ModelProvider = ModelProvider.GPT) {
+  constructor(
+    provider: ModelProvider = ModelProvider.GPT,
+    llm?: LLMApi,
+  ) {
+    if (llm) {
+      this.llm = llm;
+      return;
+    }
     const factory = PROVIDER_FACTORIES[provider];
     this.llm = factory ? factory() : new ChatGPTApi();
   }
@@ -286,6 +319,17 @@ const PROVIDER_API_KEY_GETTERS: Partial<
       ? s.iflytekApiKey + ":" + s.iflytekApiSecret
       : "",
   [ServiceProvider.Ai302]: (s) => s.ai302ApiKey,
+  [ServiceProvider.OpenRouter]: (s) => s.openrouterApiKey,
+  [ServiceProvider.Groq]: (s) => s.groqApiKey,
+  [ServiceProvider.Together]: (s) => s.togetherApiKey,
+  [ServiceProvider.Fireworks]: (s) => s.fireworksApiKey,
+  [ServiceProvider.Novita]: (s) => s.novitaApiKey,
+  [ServiceProvider.DeepInfra]: (s) => s.deepinfraApiKey,
+  [ServiceProvider.Mistral]: (s) => s.mistralApiKey,
+  [ServiceProvider.GitHubModels]: (s) => s.githubmodelsApiKey,
+  [ServiceProvider.Cerebras]: (s) => s.cerebrasApiKey,
+  [ServiceProvider.SambaNova]: (s) => s.sambanovaApiKey,
+  [ServiceProvider.Nvidia]: (s) => s.nvidiaApiKey,
 };
 
 function getProviderApiKey(
@@ -296,7 +340,9 @@ function getProviderApiKey(
     providerName != null
       ? PROVIDER_API_KEY_GETTERS[providerName as ServiceProvider]
       : undefined;
-  return getter ? getter(accessStore) : accessStore.openaiApiKey;
+  if (getter) return getter(accessStore);
+  const customProvider = findCustomProvider(providerName);
+  return customProvider?.apiKey ?? accessStore.openaiApiKey;
 }
 
 export function getHeaders(ignoreHeaders: boolean = false) {
@@ -380,9 +426,27 @@ const SERVICE_TO_MODEL: Partial<Record<ServiceProvider, ModelProvider>> = {
   [ServiceProvider.ChatGLM]: ModelProvider.ChatGLM,
   [ServiceProvider.SiliconFlow]: ModelProvider.SiliconFlow,
   [ServiceProvider.Ai302]: ModelProvider.Ai302,
+  [ServiceProvider.OpenRouter]: ModelProvider.OpenRouter,
+  [ServiceProvider.Groq]: ModelProvider.Groq,
+  [ServiceProvider.Together]: ModelProvider.Together,
+  [ServiceProvider.Fireworks]: ModelProvider.Fireworks,
+  [ServiceProvider.Novita]: ModelProvider.Novita,
+  [ServiceProvider.DeepInfra]: ModelProvider.DeepInfra,
+  [ServiceProvider.Mistral]: ModelProvider.Mistral,
+  [ServiceProvider.GitHubModels]: ModelProvider.GitHubModels,
+  [ServiceProvider.Cerebras]: ModelProvider.Cerebras,
+  [ServiceProvider.SambaNova]: ModelProvider.SambaNova,
+  [ServiceProvider.Nvidia]: ModelProvider.Nvidia,
 };
 
 export function getClientApi(provider: ServiceProvider): ClientApi {
+  const customProvider = findCustomProvider(provider);
+  if (customProvider) {
+    return new ClientApi(
+      ModelProvider.GPT,
+      createCustomGatewayApi(customProvider),
+    );
+  }
   const modelProvider = SERVICE_TO_MODEL[provider] ?? ModelProvider.GPT;
   return new ClientApi(modelProvider);
 }

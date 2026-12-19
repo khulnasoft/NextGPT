@@ -89,6 +89,39 @@ export function auth(req: NextRequest, modelProvider: ModelProvider) {
       case ModelProvider.SiliconFlow:
         systemApiKey = serverConfig.siliconFlowApiKey;
         break;
+      case ModelProvider.OpenRouter:
+        systemApiKey = serverConfig.openrouterApiKey;
+        break;
+      case ModelProvider.Groq:
+        systemApiKey = serverConfig.groqApiKey;
+        break;
+      case ModelProvider.Together:
+        systemApiKey = serverConfig.togetherApiKey;
+        break;
+      case ModelProvider.Fireworks:
+        systemApiKey = serverConfig.fireworksApiKey;
+        break;
+      case ModelProvider.Novita:
+        systemApiKey = serverConfig.novitaApiKey;
+        break;
+      case ModelProvider.DeepInfra:
+        systemApiKey = serverConfig.deepinfraApiKey;
+        break;
+      case ModelProvider.Mistral:
+        systemApiKey = serverConfig.mistralApiKey;
+        break;
+      case ModelProvider.GitHubModels:
+        systemApiKey = serverConfig.githubmodelsApiKey;
+        break;
+      case ModelProvider.Cerebras:
+        systemApiKey = serverConfig.cerebrasApiKey;
+        break;
+      case ModelProvider.SambaNova:
+        systemApiKey = serverConfig.sambanovaApiKey;
+        break;
+      case ModelProvider.Nvidia:
+        systemApiKey = serverConfig.nvidiaApiKey;
+        break;
       case ModelProvider.GPT:
       default:
         if (req.nextUrl.pathname.includes("azure/deployments")) {

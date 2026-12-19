@@ -18,6 +18,17 @@ import {
   CHATGLM_BASE_URL,
   SILICONFLOW_BASE_URL,
   AI302_BASE_URL,
+  OPENROUTER_BASE_URL,
+  GROQ_BASE_URL,
+  TOGETHER_BASE_URL,
+  FIREWORKS_BASE_URL,
+  NOVITA_BASE_URL,
+  DEEPINFRA_BASE_URL,
+  MISTRAL_BASE_URL,
+  GITHUB_MODELS_BASE_URL,
+  CEREBRAS_BASE_URL,
+  SAMBANOVA_BASE_URL,
+  NVIDIA_BASE_URL,
 } from "@/constants";
 import { getHeaders } from "@/app/client/api";
 import { getClientConfig } from "@/config/client";
@@ -25,6 +36,22 @@ import { createPersistStore } from "@/app/utils/store";
 import { ensure } from "@/app/utils/clone";
 import { DEFAULT_CONFIG } from "@/features/settings/store/config";
 import { getModelProvider } from "@/app/utils/model";
+
+export type CustomProviderFormat = "openai" | "anthropic" | "gemini";
+
+export interface CustomProvider {
+  /** stable slug used as provider id */
+  id: string;
+  /** display name; also the `@Name` suffix in model selectors */
+  name: string;
+  /** OpenAI-compatible or Anthropic base URL, e.g. https://api.example.com/v1 */
+  baseUrl: string;
+  apiKey: string;
+  /** wire protocol; defaults to "openai" when absent */
+  format?: CustomProviderFormat;
+  /** model ids offered by this gateway */
+  models: string[];
+}
 
 let fetchState = 0; // 0 not fetch, 1 fetching, 2 done
 
@@ -61,6 +88,48 @@ const DEFAULT_SILICONFLOW_URL = isApp
   : ApiPath.SiliconFlow;
 
 const DEFAULT_AI302_URL = isApp ? AI302_BASE_URL : ApiPath.Ai302;
+
+const DEFAULT_OPENROUTER_URL = isApp
+  ? OPENROUTER_BASE_URL
+  : ApiPath.OpenRouter;
+const DEFAULT_GROQ_URL = isApp
+  ? GROQ_BASE_URL
+  : ApiPath.Groq;
+
+const DEFAULT_TOGETHER_URL = isApp
+  ? TOGETHER_BASE_URL
+  : ApiPath.Together;
+
+const DEFAULT_FIREWORKS_URL = isApp
+  ? FIREWORKS_BASE_URL
+  : ApiPath.Fireworks;
+
+const DEFAULT_NOVITA_URL = isApp
+  ? NOVITA_BASE_URL
+  : ApiPath.Novita;
+
+const DEFAULT_DEEPINFRA_URL = isApp
+  ? DEEPINFRA_BASE_URL
+  : ApiPath.DeepInfra;
+
+const DEFAULT_MISTRAL_URL = isApp
+  ? MISTRAL_BASE_URL
+  : ApiPath.Mistral;
+const DEFAULT_GITHUB_MODELS_URL = isApp
+  ? GITHUB_MODELS_BASE_URL
+  : ApiPath.GitHubModels;
+
+const DEFAULT_CEREBRAS_URL = isApp
+  ? CEREBRAS_BASE_URL
+  : ApiPath.Cerebras;
+
+const DEFAULT_SAMBANOVA_URL = isApp
+  ? SAMBANOVA_BASE_URL
+  : ApiPath.SambaNova;
+
+const DEFAULT_NVIDIA_URL = isApp
+  ? NVIDIA_BASE_URL
+  : ApiPath.Nvidia;
 
 const DEFAULT_ACCESS_STATE = {
   accessCode: "",
@@ -138,6 +207,51 @@ const DEFAULT_ACCESS_STATE = {
   // 302.AI
   ai302Url: DEFAULT_AI302_URL,
   ai302ApiKey: "",
+
+  // OpenRouter
+  openrouterUrl: DEFAULT_OPENROUTER_URL,
+  openrouterApiKey: "",
+  // Groq
+  groqUrl: DEFAULT_GROQ_URL,
+  groqApiKey: "",
+
+  // Together AI
+  togetherUrl: DEFAULT_TOGETHER_URL,
+  togetherApiKey: "",
+
+  // Fireworks AI
+  fireworksUrl: DEFAULT_FIREWORKS_URL,
+  fireworksApiKey: "",
+
+  // Novita AI
+  novitaUrl: DEFAULT_NOVITA_URL,
+  novitaApiKey: "",
+
+  // DeepInfra
+  deepinfraUrl: DEFAULT_DEEPINFRA_URL,
+  deepinfraApiKey: "",
+
+  // Mistral AI
+  mistralUrl: DEFAULT_MISTRAL_URL,
+  mistralApiKey: "",
+  // GitHub Models
+  githubmodelsUrl: DEFAULT_GITHUB_MODELS_URL,
+  githubmodelsApiKey: "",
+
+  // Cerebras
+  cerebrasUrl: DEFAULT_CEREBRAS_URL,
+  cerebrasApiKey: "",
+
+  // SambaNova
+  sambanovaUrl: DEFAULT_SAMBANOVA_URL,
+  sambanovaApiKey: "",
+
+  // NVIDIA NIM
+  nvidiaUrl: DEFAULT_NVIDIA_URL,
+  nvidiaApiKey: "",
+
+  // user-defined OpenAI-compatible gateways
+  customProviders: [] as CustomProvider[],
 
   // server config
   needCode: true,
@@ -226,6 +340,60 @@ export const useAccessStore = createPersistStore(
       return ensure(get(), ["siliconflowApiKey"]);
     },
 
+    isValidAi302() {
+      return ensure(get(), ["ai302ApiKey"]);
+    },
+
+    isValidOpenRouter() {
+      return ensure(get(), ["openrouterApiKey"]);
+    },
+
+    isValidGroq() {
+      return ensure(get(), ["groqApiKey"]);
+    },
+
+    isValidTogether() {
+      return ensure(get(), ["togetherApiKey"]);
+    },
+
+    isValidFireworks() {
+      return ensure(get(), ["fireworksApiKey"]);
+    },
+
+    isValidNovita() {
+      return ensure(get(), ["novitaApiKey"]);
+    },
+
+    isValidDeepInfra() {
+      return ensure(get(), ["deepinfraApiKey"]);
+    },
+
+    isValidMistral() {
+      return ensure(get(), ["mistralApiKey"]);
+    },
+
+    isValidGitHubModels() {
+      return ensure(get(), ["githubmodelsApiKey"]);
+    },
+
+    isValidCerebras() {
+      return ensure(get(), ["cerebrasApiKey"]);
+    },
+
+    isValidSambaNova() {
+      return ensure(get(), ["sambanovaApiKey"]);
+    },
+
+    isValidNvidia() {
+      return ensure(get(), ["nvidiaApiKey"]);
+    },
+
+    isValidCustomProviders() {
+      return (get().customProviders ?? []).some(
+        (p) => !!p.baseUrl?.trim(),
+      );
+    },
+
     isAuthorized() {
       this.fetch();
 
@@ -245,6 +413,19 @@ export const useAccessStore = createPersistStore(
         this.isValidXAI() ||
         this.isValidChatGLM() ||
         this.isValidSiliconFlow() ||
+        this.isValidAi302() ||
+        this.isValidOpenRouter() ||
+        this.isValidGroq() ||
+        this.isValidTogether() ||
+        this.isValidFireworks() ||
+        this.isValidNovita() ||
+        this.isValidDeepInfra() ||
+        this.isValidMistral() ||
+        this.isValidGitHubModels() ||
+        this.isValidCerebras() ||
+        this.isValidSambaNova() ||
+        this.isValidNvidia() ||
+        this.isValidCustomProviders() ||
         !this.enabledAccessControl() ||
         (this.enabledAccessControl() && ensure(get(), ["accessCode"]))
       );
