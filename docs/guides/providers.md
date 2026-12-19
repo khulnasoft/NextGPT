@@ -94,6 +94,12 @@ Requests go browser → gateway directly, using the selected wire
 protocol. Gateways are stored in the persisted access store on the
 client only.
 
+**Import/Export** — the section header has Export (copies all gateways
+as JSON to the clipboard) and Import (paste a single gateway object or
+an array; accepts `baseUrl`/`base_url`/`endpoint`, `apiKey`/`api_key`,
+and `models` as array or comma string) buttons for sharing gateway
+configs between installs.
+
 ### Examples
 
 - Ollama: `http://localhost:11434/v1`, no key

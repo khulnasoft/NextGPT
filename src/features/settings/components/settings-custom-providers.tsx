@@ -1,26 +1,23 @@
 import { useState } from "react";
 import { IconButton } from "@/components/ui/button";
-import { ListItem, PasswordInput, Select, showToast } from "@/components/ui/ui-lib";
+import {
+  Input,
+  ListItem,
+  PasswordInput,
+  Select,
+  showToast,
+} from "@/components/ui/ui-lib";
 import Locale from "@/i18n/locales";
 import type { CustomProvider } from "@/features/authentication/store/access";
 import { useAccessStore } from "@/app/store";
-import { normalizeBaseUrl } from "@/app/client/platforms/custom";
+import {
+  normalizeBaseUrl,
+  parseCustomProvidersImport,
+  slugifyProviderId,
+} from "@/app/client/platforms/custom";
 
 const A = Locale.Settings.Access.CustomProviders;
-
-function slugify(name: string, taken: string[]): string {
-  const base =
-    name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "") || "gateway";
-  let id = base;
-  let i = 2;
-  while (taken.includes(id)) {
-    id = `${base}-${i++}`;
-  }
-  return id;
-}
+const UI = Locale.UI;
 
 function TextInput(props: {
   title: string;
@@ -234,43 +231,148 @@ function GatewayEditor({
 export function CustomProvidersSection() {
   const accessStore = useAccessStore();
   const providers = accessStore.customProviders ?? [];
+  const [importOpen, setImportOpen] = useState(false);
+  const [importText, setImportText] = useState("");
+
+  const exportProviders = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        JSON.stringify(providers, null, 2),
+      );
+      showToast(A.Export.Success);
+    } catch (e) {
+      console.error("[CustomProviders] export failed", e);
+      showToast(A.Import.Error);
+    }
+  };
+
+  const runImport = () => {
+    try {
+      const parsed = parseCustomProvidersImport(
+        importText,
+        accessStore.customProviders.map((p) => p.id),
+      );
+      if (parsed.length === 0) {
+        showToast(A.Import.Error);
+        return;
+      }
+      accessStore.update((access) => {
+        access.customProviders.push(...parsed);
+      });
+      setImportText("");
+      setImportOpen(false);
+      showToast(A.Import.Success(parsed.length));
+    } catch (e) {
+      console.error("[CustomProviders] import failed", e);
+      showToast(A.Import.Error);
+    }
+  };
 
   return (
     <>
       <ListItem title={A.Title} subTitle={A.SubTitle}>
-        <IconButton
-          aria={A.Add.Title}
-          bordered
-          icon={
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              width="16"
-              height="16"
-            >
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-          }
-          text={A.Add.Title}
-          onClick={() =>
-            accessStore.update((access) => {
-              access.customProviders.push({
-                id: slugify(
-                  "gateway",
-                  access.customProviders.map((p) => p.id),
-                ),
-                name: "",
-                baseUrl: "",
-                apiKey: "",
-                models: [],
-              });
-            })
-          }
-        />
+        <div style={{ display: "flex", gap: 8 }}>
+          <IconButton
+            aria={UI.Export}
+            bordered
+            icon={
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                width="16"
+                height="16"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+              </svg>
+            }
+            text={UI.Export}
+            onClick={exportProviders}
+          />
+          <IconButton
+            aria={UI.Import}
+            bordered
+            icon={
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                width="16"
+                height="16"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+              </svg>
+            }
+            text={UI.Import}
+            onClick={() => setImportOpen(!importOpen)}
+          />
+          <IconButton
+            aria={A.Add.Title}
+            bordered
+            icon={
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                width="16"
+                height="16"
+              >
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            }
+            text={A.Add.Title}
+            onClick={() =>
+              accessStore.update((access) => {
+                access.customProviders.push({
+                  id: slugifyProviderId(
+                    "gateway",
+                    access.customProviders.map((p) => p.id),
+                  ),
+                  name: "",
+                  baseUrl: "",
+                  apiKey: "",
+                  models: [],
+                });
+              })
+            }
+          />
+        </div>
       </ListItem>
+      {importOpen && (
+        <ListItem title={A.Import.Title} subTitle={A.Import.Hint}>
+          <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+            <div style={{ flex: 1 }}>
+              <Input
+                aria-label={A.Import.Title}
+                value={importText}
+                placeholder={A.Import.Placeholder}
+                onChange={(e) => setImportText(e.currentTarget.value)}
+              />
+            </div>
+            <IconButton
+              aria={A.Import.Action}
+              bordered
+              text={A.Import.Action}
+              onClick={runImport}
+            />
+            <IconButton
+              aria={UI.Cancel}
+              bordered
+              text={UI.Cancel}
+              onClick={() => {
+                setImportOpen(false);
+                setImportText("");
+              }}
+            />
+          </div>
+        </ListItem>
+      )}
       {providers.map((p, i) => (
         <GatewayEditor key={p.id || i} provider={p} index={i} />
       ))}

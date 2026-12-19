@@ -3,6 +3,8 @@ import { ServiceProvider } from "../../src/providers/registry";
 import {
   createCustomGatewayApi,
   findCustomProvider,
+  parseCustomProvidersImport,
+  slugifyProviderId,
 } from "../../src/app/client/platforms/custom";
 import { useAccessStore, useAppConfig } from "../../src/app/store";
 import type { LLMModel } from "../../src/app/client/api";
@@ -156,6 +158,84 @@ describe("createCustomGatewayApi format selection", () => {
       .getChatHeaders();
     expect(headers["Authorization"]).toBe("Bearer AIza-gemini");
     expect(headers["x-goog-api-key"]).toBe("AIza-gemini");
+  });
+});
+
+describe("parseCustomProvidersImport", () => {
+  test("parses a single gateway object", () => {
+    const [p] = parseCustomProvidersImport(
+      JSON.stringify({
+        name: "LiteLLM",
+        baseUrl: "http://localhost:4000",
+        apiKey: "sk-123",
+        format: "openai",
+        models: ["gpt-4o", "claude-sonnet-4"],
+      }),
+    );
+    expect(p.name).toBe("LiteLLM");
+    expect(p.baseUrl).toBe("http://localhost:4000");
+    expect(p.apiKey).toBe("sk-123");
+    expect(p.format).toBe("openai");
+    expect(p.models).toEqual(["gpt-4o", "claude-sonnet-4"]);
+    expect(p.id).toBe("litellm");
+  });
+
+  test("parses an array and accepts field aliases", () => {
+    const parsed = parseCustomProvidersImport(
+      JSON.stringify([
+        {
+          name: "Proxy A",
+          endpoint: "https://a.example.com/v1",
+          api_key: "k1",
+          models: "m1, m2",
+        },
+        { name: "Bad", baseUrl: "" },
+        "not-an-object",
+      ]),
+    );
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0].baseUrl).toBe("https://a.example.com/v1");
+    expect(parsed[0].apiKey).toBe("k1");
+    expect(parsed[0].models).toEqual(["m1", "m2"]);
+  });
+
+  test("generates name fallback and unique ids", () => {
+    const parsed = parseCustomProvidersImport(
+      JSON.stringify([
+        { baseUrl: "https://one.example.com/v1" },
+        { baseUrl: "https://two.example.com/v1" },
+      ]),
+      ["one-example-com"],
+    );
+    expect(parsed).toHaveLength(2);
+    expect(parsed[0].name).toBe("one.example.com");
+    expect(parsed[0].id).not.toBe("one-example-com");
+    expect(parsed[1].id).not.toBe(parsed[0].id);
+  });
+
+  test("rejects invalid formats and keeps valid ones", () => {
+    const parsed = parseCustomProvidersImport(
+      JSON.stringify([
+        { name: "A", baseUrl: "https://a.com", format: "anthropic" },
+        { name: "B", baseUrl: "https://b.com", format: "bogus" },
+      ]),
+    );
+    expect(parsed[0].format).toBe("anthropic");
+    expect(parsed[1].format).toBeUndefined();
+  });
+
+  test("throws on invalid JSON", () => {
+    expect(() => parseCustomProvidersImport("not json")).toThrow();
+  });
+});
+
+describe("slugifyProviderId", () => {
+  test("slugifies and dedupes", () => {
+    expect(slugifyProviderId("My Gateway!", [])).toBe("my-gateway");
+    expect(slugifyProviderId("My Gateway", ["my-gateway"])).toBe(
+      "my-gateway-2",
+    );
+    expect(slugifyProviderId("", [])).toBe("gateway");
   });
 });
 

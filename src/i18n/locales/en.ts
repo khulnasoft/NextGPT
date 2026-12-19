@@ -583,6 +583,19 @@ const en: LocaleType = {
           Success: (count: number) => `Fetched ${count} models`,
           Error: "Failed to fetch models",
         },
+        Import: {
+          Title: "Import Providers",
+          Hint: "Paste gateway JSON — a single object or an array",
+          Placeholder:
+            '[{"name":"...","baseUrl":"...","apiKey":"...","format":"openai","models":["..."]}]',
+          Action: "Import",
+          Success: (count: number) => `Imported ${count} providers`,
+          Error: "Nothing to import — check the JSON",
+        },
+        Export: {
+          Title: "Export Providers",
+          Success: "Gateways copied to clipboard",
+        },
         Delete: {
           Title: "Delete",
         },

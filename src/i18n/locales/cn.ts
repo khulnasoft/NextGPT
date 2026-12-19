@@ -598,6 +598,19 @@ const bn = {
           Success: (count: number) => `已获取 ${count} 个模型`,
           Error: "获取模型失败",
         },
+        Import: {
+          Title: "导入服务商",
+          Hint: "粘贴网关 JSON —— 单个对象或数组",
+          Placeholder:
+            '[{"name":"...","baseUrl":"...","apiKey":"...","format":"openai","models":["..."]}]',
+          Action: "导入",
+          Success: (count: number) => `已导入 ${count} 个服务商`,
+          Error: "没有可导入的内容 —— 请检查 JSON",
+        },
+        Export: {
+          Title: "导出服务商",
+          Success: "网关已复制到剪贴板",
+        },
         Delete: {
           Title: "删除",
         },

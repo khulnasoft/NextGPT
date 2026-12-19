@@ -33,6 +33,87 @@ export function normalizeBaseUrl(raw: string): string {
   return `${isLocal ? "http" : "https"}://${url}`;
 }
 
+/** Slugifies a provider name into a unique id not present in `taken` */
+export function slugifyProviderId(name: string, taken: string[]): string {
+  const base =
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "gateway";
+  let id = base;
+  let i = 2;
+  while (taken.includes(id)) {
+    id = `${base}-${i++}`;
+  }
+  return id;
+}
+
+const IMPORT_FORMATS = new Set(["openai", "anthropic", "gemini"]);
+
+/**
+ * Parses exported/imported gateway JSON (single object or array) into
+ * CustomProvider entries. Accepts common field aliases (base_url,
+ * endpoint, api_key) and both array and comma-string model lists.
+ * Entries without a usable baseUrl are skipped. Throws on invalid JSON.
+ */
+export function parseCustomProvidersImport(
+  raw: string,
+  takenIds: string[] = [],
+): CustomProvider[] {
+  const data: unknown = JSON.parse(raw);
+  const items = Array.isArray(data) ? data : [data];
+  const result: CustomProvider[] = [];
+  const taken = [...takenIds];
+
+  for (const item of items) {
+    if (!item || typeof item !== "object") continue;
+    const record = item as Record<string, unknown>;
+
+    const baseUrl = String(
+      record.baseUrl ?? record.base_url ?? record.endpoint ?? "",
+    ).trim();
+    if (!baseUrl) continue;
+
+    const name =
+      String(record.name ?? record.title ?? "").trim() ||
+      baseUrl.replace(/^https?:\/\//, "").split("/")[0];
+
+    const formatRaw = record.format;
+    const format = IMPORT_FORMATS.has(String(formatRaw))
+      ? (formatRaw as CustomProvider["format"])
+      : undefined;
+
+    const modelsRaw = record.models;
+    const models = (
+      Array.isArray(modelsRaw)
+        ? modelsRaw.map(String)
+        : typeof modelsRaw === "string"
+          ? modelsRaw.split(",")
+          : []
+    )
+      .map((m) => m.trim())
+      .filter(Boolean);
+
+    const providedId = String(record.id ?? "").trim();
+    const id =
+      providedId && !taken.includes(providedId)
+        ? providedId
+        : slugifyProviderId(name, taken);
+    taken.push(id);
+
+    result.push({
+      id,
+      name,
+      baseUrl,
+      apiKey: String(record.apiKey ?? record.api_key ?? "").trim(),
+      format,
+      models,
+    });
+  }
+
+  return result;
+}
+
 /**
  * ClaudeApi variant for a user-defined Anthropic-format gateway
  * (e.g. LiteLLM proxy, claude-code-router). Calls the gateway directly
