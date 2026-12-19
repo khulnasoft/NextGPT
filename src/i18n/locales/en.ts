@@ -566,6 +566,12 @@ const en: LocaleType = {
           SubTitle: "Leave empty for keyless endpoints",
           Placeholder: "sk-...",
         },
+        Format: {
+          Title: "Protocol",
+          SubTitle: "Anthropic format: enter the API root, e.g. https://api.anthropic.com",
+          OpenAI: "OpenAI-compatible",
+          Anthropic: "Anthropic",
+        },
         Models: {
           Title: "Models",
           SubTitle: "Comma-separated model IDs",

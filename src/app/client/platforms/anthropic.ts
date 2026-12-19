@@ -84,6 +84,14 @@ const ClaudeMapper = {
 const keys = ["claude-2, claude-instant-1"];
 
 export class ClaudeApi implements LLMApi {
+  getChatHeaders(): Record<string, string> {
+    const accessStore = useAccessStore.getState();
+    return {
+      ...getHeaders(),
+      "anthropic-version": accessStore.anthropicApiVersion,
+    };
+  }
+
   speech(options: SpeechOptions): Promise<ArrayBuffer> {
     throw new Error("Method not implemented.");
   }
@@ -95,8 +103,6 @@ export class ClaudeApi implements LLMApi {
   }
   async chat(options: ChatOptions): Promise<void> {
     const visionModel = isVisionModel(options.config.model);
-
-    const accessStore = useAccessStore.getState();
 
     const shouldStream = !!options.config.stream;
 
@@ -213,10 +219,7 @@ export class ClaudeApi implements LLMApi {
       return stream(
         path,
         requestBody,
-        {
-          ...getHeaders(),
-          "anthropic-version": accessStore.anthropicApiVersion,
-        },
+        this.getChatHeaders(),
         // @ts-ignore
         tools.map((tool) => ({
           name: tool?.function?.name,
@@ -325,8 +328,9 @@ export class ClaudeApi implements LLMApi {
         body: JSON.stringify(requestBody),
         signal: controller.signal,
         headers: {
-          ...getHeaders(), // get common headers
-          "anthropic-version": accessStore.anthropicApiVersion,
+          // get common headers + anthropic-version; subclasses may override
+          // the whole set (e.g. custom gateways send x-api-key instead)
+          ...this.getChatHeaders(),
           // do not send `anthropicApiKey` in browser!!!
           // Authorization: getAuthKey(accessStore.anthropicApiKey),
         },

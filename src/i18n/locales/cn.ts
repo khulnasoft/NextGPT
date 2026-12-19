@@ -581,6 +581,12 @@ const bn = {
           SubTitle: "无密钥端点可留空",
           Placeholder: "sk-...",
         },
+        Format: {
+          Title: "协议",
+          SubTitle: "Anthropic 格式请填写 API 根地址，例如 https://api.anthropic.com",
+          OpenAI: "OpenAI 兼容",
+          Anthropic: "Anthropic",
+        },
         Models: {
           Title: "模型",
           SubTitle: "逗号分隔的模型 ID",

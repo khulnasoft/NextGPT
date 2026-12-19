@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { IconButton } from "@/components/ui/button";
-import { ListItem, PasswordInput, showToast } from "@/components/ui/ui-lib";
+import { ListItem, PasswordInput, Select, showToast } from "@/components/ui/ui-lib";
 import Locale from "@/i18n/locales";
 import type { CustomProvider } from "@/features/authentication/store/access";
 import { useAccessStore } from "@/app/store";
@@ -127,6 +127,21 @@ function GatewayEditor({
         secret
         onChange={(v) => update((p) => (p.apiKey = v))}
       />
+      <ListItem title={A.Format.Title} subTitle={A.Format.SubTitle}>
+        <Select
+          aria-label={A.Format.Title}
+          value={provider.format ?? "openai"}
+          onChange={(e) =>
+            update(
+              (p) =>
+                (p.format = e.target.value as CustomProvider["format"]),
+            )
+          }
+        >
+          <option value="openai">{A.Format.OpenAI}</option>
+          <option value="anthropic">{A.Format.Anthropic}</option>
+        </Select>
+      </ListItem>
       <TextInput
         title={A.Models.Title}
         subTitle={A.Models.SubTitle}

@@ -37,14 +37,18 @@ import { ensure } from "@/app/utils/clone";
 import { DEFAULT_CONFIG } from "@/features/settings/store/config";
 import { getModelProvider } from "@/app/utils/model";
 
+export type CustomProviderFormat = "openai" | "anthropic";
+
 export interface CustomProvider {
   /** stable slug used as provider id */
   id: string;
   /** display name; also the `@Name` suffix in model selectors */
   name: string;
-  /** OpenAI-compatible base URL, e.g. https://api.example.com/v1 */
+  /** OpenAI-compatible or Anthropic base URL, e.g. https://api.example.com/v1 */
   baseUrl: string;
   apiKey: string;
+  /** wire protocol; defaults to "openai" when absent */
+  format?: CustomProviderFormat;
   /** model ids offered by this gateway */
   models: string[];
 }

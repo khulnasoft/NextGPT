@@ -1,6 +1,9 @@
 import { getClientApi } from "../../src/app/client/api";
 import { ServiceProvider } from "../../src/providers/registry";
-import { findCustomProvider } from "../../src/app/client/platforms/custom";
+import {
+  createCustomGatewayApi,
+  findCustomProvider,
+} from "../../src/app/client/platforms/custom";
 import { useAccessStore, useAppConfig } from "../../src/app/store";
 import type { LLMModel } from "../../src/app/client/api";
 import type { CustomProvider } from "../../src/features/authentication/store/access";
@@ -64,6 +67,58 @@ describe("getClientApi with custom providers", () => {
     expect(
       getClientApi(ServiceProvider.OpenAI).llm.constructor.name,
     ).toBe("ChatGPTApi");
+  });
+
+  test("anthropic-format gateways resolve to a ClaudeApi subclass", () => {
+    setCustomProviders([{ ...GATEWAY, format: "anthropic" }]);
+    const api = getClientApi("My Gateway" as ServiceProvider);
+    expect(api.llm.constructor.name).toBe("CustomAnthropicGatewayApi");
+  });
+});
+
+describe("createCustomGatewayApi format selection", () => {
+  test("defaults to OpenAICompatibleApi when format is absent", () => {
+    expect(createCustomGatewayApi(GATEWAY).constructor.name).toBe(
+      "OpenAICompatibleApi",
+    );
+  });
+
+  test("returns OpenAICompatibleApi for openai format", () => {
+    expect(
+      createCustomGatewayApi({ ...GATEWAY, format: "openai" }).constructor
+        .name,
+    ).toBe("OpenAICompatibleApi");
+  });
+
+  test("returns ClaudeApi subclass for anthropic format", () => {
+    expect(
+      createCustomGatewayApi({ ...GATEWAY, format: "anthropic" }).constructor
+        .name,
+    ).toBe("CustomAnthropicGatewayApi");
+  });
+
+  test("anthropic gateway path joins base URL with the chat path", () => {
+    const api = createCustomGatewayApi({
+      ...GATEWAY,
+      format: "anthropic",
+      baseUrl: "https://gateway.example.com",
+    });
+    expect(api.path("v1/messages")).toBe(
+      "https://gateway.example.com/v1/messages",
+    );
+  });
+
+  test("anthropic gateway sends x-api-key and omits bearer auth", () => {
+    const api = createCustomGatewayApi({
+      ...GATEWAY,
+      format: "anthropic",
+      apiKey: "sk-ant-custom",
+    });
+    const headers = (api as { getChatHeaders(): Record<string, string> })
+      .getChatHeaders();
+    expect(headers["x-api-key"]).toBe("sk-ant-custom");
+    expect(headers["anthropic-version"]).toBeTruthy();
+    expect(headers["Authorization"]).toBeUndefined();
   });
 });
 
