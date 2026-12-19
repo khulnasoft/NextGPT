@@ -29,6 +29,7 @@ import {
   ChatMessage,
   ChatMessageTool,
   ChatSession,
+  computeSessionStat,
   countMessages,
   createEmptySession,
   createMessage,
@@ -111,6 +112,7 @@ export function createChatMethods(
           ...msg,
           id: nanoid(), // 生成新的消息 ID
         }));
+        newSession.stat = computeSessionStat(newSession.messages);
         newSession.mask = {
           ...currentSession.mask,
           modelConfig: {
@@ -276,11 +278,11 @@ export function createChatMethods(
 
       onNewMessage(message: ChatMessage, targetSession: ChatSession) {
         get().updateTargetSession(targetSession, (session) => {
-          session.messages = session.messages.concat();
           session.lastUpdate = Date.now();
+          // Recompute from stored messages to avoid drift from incremental
+          // accounting (streaming updates, edits, partial/error endings).
+          session.stat = computeSessionStat(session.messages);
         });
-
-        get().updateStat(message, targetSession);
 
         void get().checkMcpJson(message);
 
@@ -374,6 +376,8 @@ export function createChatMethods(
             savedUserMessage,
             botMessage,
           ]);
+          // Update stats immediately so the header reflects the new user message.
+          session.stat = computeSessionStat(session.messages);
         });
 
         const api: ClientApi = getClientApi(modelConfig.providerName);
@@ -400,6 +404,11 @@ export function createChatMethods(
               get().onNewMessage(botMessage, session);
             } else {
               flushContent(undefined, { streaming: false });
+              // No final message payload; keep any streamed content and
+              // recompute stats so partial/error-adjacent endings stay accurate.
+              get().updateTargetSession(session, (s) => {
+                s.stat = computeSessionStat(s.messages);
+              });
             }
             ChatControllerPool.remove(session.id, botMessage.id);
           },
@@ -438,6 +447,11 @@ export function createChatMethods(
               ...message,
               isError: userMessage.isError,
             }));
+            // Error text was appended after stat accounting; recompute to
+            // keep session stats accurate.
+            get().updateTargetSession(session, (s) => {
+              s.stat = computeSessionStat(s.messages);
+            });
             ChatControllerPool.remove(
               session.id,
               botMessage.id ?? messageIndex,
@@ -586,7 +600,11 @@ export function createChatMethods(
         const nextMessage = { ...message };
         updater(nextMessage);
         messages[messageIndex] = nextMessage;
-        sessions[sessionIndex] = { ...currentSession, messages };
+        sessions[sessionIndex] = {
+          ...currentSession,
+          messages,
+          stat: computeSessionStat(messages),
+        };
         set(() => ({ sessions }));
       },
 
@@ -594,6 +612,8 @@ export function createChatMethods(
         get().updateTargetSession(session, (session) => {
           session.messages = [];
           session.memoryPrompt = "";
+          session.stat = { tokenCount: 0, wordCount: 0, charCount: 0 };
+          session.lastSummarizeIndex = 0;
         });
       },
 
@@ -739,8 +759,17 @@ export function createChatMethods(
 
       updateStat(message: ChatMessage, session: ChatSession) {
         get().updateTargetSession(session, (session) => {
-          session.stat.charCount += message.content.length;
-          // TODO: should update chat count and word count
+          const text = getMessageTextContent(message);
+          if (!session.stat) {
+            session.stat = { tokenCount: 0, wordCount: 0, charCount: 0 };
+          }
+          session.stat.charCount =
+            (session.stat.charCount ?? 0) + text.length;
+          session.stat.wordCount =
+            (session.stat.wordCount ?? 0) +
+            (text.trim() ? text.trim().split(/\s+/).length : 0);
+          session.stat.tokenCount =
+            (session.stat.tokenCount ?? 0) + estimateTokenLength(text);
         });
       },
       updateTargetSession(

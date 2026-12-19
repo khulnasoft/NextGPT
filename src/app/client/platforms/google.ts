@@ -282,20 +282,32 @@ export class GeminiProApi implements LLMApi {
                 ),
               },
               // @ts-ignore
-              ...toolCallResult.map((result) => ({
-                role: "function",
-                parts: [
-                  {
-                    functionResponse: {
-                      name: result.name,
-                      response: {
+              ...toolCallResult.map((result) => {
+                const raw = result.content ?? "";
+                let response: Record<string, unknown>;
+                try {
+                  const parsed = JSON.parse(raw);
+                  response =
+                    typeof parsed === "object" &&
+                    parsed !== null &&
+                    !Array.isArray(parsed)
+                      ? (parsed as Record<string, unknown>)
+                      : { result: parsed };
+                } catch {
+                  response = { result: raw };
+                }
+                return {
+                  role: "function",
+                  parts: [
+                    {
+                      functionResponse: {
                         name: result.name,
-                        content: result.content, // TODO just text content...
+                        response,
                       },
                     },
-                  },
-                ],
-              })),
+                  ],
+                };
+              }),
             );
           },
           options,

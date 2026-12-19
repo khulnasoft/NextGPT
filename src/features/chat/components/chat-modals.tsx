@@ -14,6 +14,7 @@ import CancelIcon from "@/app/icons/cancel.svg";
 import {
   useChatStore,
 } from "@/features/chat/store/chat";
+import { computeSessionStat } from "@/features/chat/store/chat-utils";
 
 
 
@@ -248,10 +249,10 @@ export function EditMessageModal(props: { onClose: () => void }) {
             icon={<ConfirmIcon />}
             key="ok"
             onClick={() => {
-              chatStore.updateTargetSession(
-                session,
-                (session) => (session.messages = messages),
-              );
+              chatStore.updateTargetSession(session, (session) => {
+                session.messages = messages;
+                session.stat = computeSessionStat(messages);
+              });
               props.onClose();
             }}
           />,

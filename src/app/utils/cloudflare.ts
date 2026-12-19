@@ -5,22 +5,18 @@ export function cloudflareAIGatewayUrl(fetchUrl: string) {
   const paths = fetchUrl.split("/");
   if ("gateway.ai.cloudflare.com" == paths[2]) {
     // is cloudflare.com ai gateway
+    const provider = paths[6];
     // https://gateway.ai.cloudflare.com/v1/{account_id}/{gateway_id}/azure-openai/{resource_name}/{deployment_name}/chat/completions?api-version=2023-05-15'
-    if ("azure-openai" == paths[6]) {
+    if (provider === "azure-openai") {
       // is azure gateway
       return paths.slice(0, 8).concat(paths.slice(-3)).join("/"); // rebuild ai gateway azure_url
     }
-    // https://gateway.ai.cloudflare.com/v1/{account_id}/{gateway_id}/openai/chat/completions
-    if ("openai" == paths[6]) {
-      // is openai gateway
-      return paths.slice(0, 7).concat(paths.slice(-2)).join("/"); // rebuild ai gateway openai_url
+    // Most providers use:
+    // https://gateway.ai.cloudflare.com/v1/{account_id}/{gateway_id}/{provider}/.../<endpoint>
+    // Keep the gateway prefix + provider, and the final endpoint segments.
+    if (provider && provider !== "azure-openai" && paths.length >= 8) {
+      return paths.slice(0, 7).concat(paths.slice(-2)).join("/");
     }
-    // https://gateway.ai.cloudflare.com/v1/{account_id}/{gateway_id}/anthropic/v1/messages \
-    if ("anthropic" == paths[6]) {
-      // is anthropic gateway
-      return paths.slice(0, 7).concat(paths.slice(-2)).join("/"); // rebuild ai gateway anthropic_url
-    }
-    // TODO: Amazon Bedrock, Groq, HuggingFace...
   }
   return fetchUrl;
 }

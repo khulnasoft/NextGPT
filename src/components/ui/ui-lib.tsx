@@ -405,8 +405,15 @@ export function showPrompt(content: React.ReactNode, value = "", rows = 3) {
     div.remove();
   };
 
-  return new Promise<string>((resolve) => {
+  return new Promise<string | null>((resolve) => {
     let userInput = value;
+    let settled = false;
+    const finish = (result: string | null) => {
+      if (settled) return;
+      settled = true;
+      closeModal();
+      resolve(result);
+    };
 
     root.render(
       <Modal
@@ -416,7 +423,7 @@ export function showPrompt(content: React.ReactNode, value = "", rows = 3) {
             key="cancel"
             text={Locale.UI.Cancel}
             onClick={() => {
-              closeModal();
+              finish(null);
             }}
             icon={<CancelIcon />}
             bordered
@@ -428,8 +435,7 @@ export function showPrompt(content: React.ReactNode, value = "", rows = 3) {
             text={Locale.UI.Confirm}
             type="primary"
             onClick={() => {
-              resolve(userInput);
-              closeModal();
+              finish(userInput);
             }}
             icon={<ConfirmIcon />}
             bordered
@@ -437,7 +443,7 @@ export function showPrompt(content: React.ReactNode, value = "", rows = 3) {
             tabIndex={0}
           ></IconButton>,
         ]}
-        onClose={closeModal}
+        onClose={() => finish(null)}
       >
         <PromptInput
           onChange={(val) => (userInput = val)}

@@ -146,19 +146,29 @@ export function countMessages(msgs: ChatMessage[]) {
   );
 }
 
+export function computeSessionStat(msgs: ChatMessage[]): ChatStat {
+  return msgs.reduce(
+    (stat, msg) => {
+      const text = getMessageTextContent(msg);
+      stat.charCount += text.length;
+      stat.wordCount += text.trim() ? text.trim().split(/\s+/).length : 0;
+      stat.tokenCount += estimateTokenLength(text);
+      return stat;
+    },
+    { tokenCount: 0, wordCount: 0, charCount: 0 } as ChatStat,
+  );
+}
+
 export function fillTemplateWith(input: string, modelConfig: ModelConfig) {
   const cutoff =
     KnowledgeCutOffDate[modelConfig.model] ?? KnowledgeCutOffDate.default;
-  // Find the model in the DEFAULT_MODELS array that matches the modelConfig.model
+  // Prefer the provider selected in the session config; fall back to the
+  // built-in model catalog, then OpenAI.
   const modelInfo = DEFAULT_MODELS.find((m) => m.name === modelConfig.model);
-
-  var serviceProvider = "OpenAI";
-  if (modelInfo) {
-    // TODO: auto detect the providerName from the modelConfig.model
-
-    // Directly use the providerName from the modelInfo
-    serviceProvider = modelInfo.provider.providerName;
-  }
+  const serviceProvider =
+    modelConfig.providerName ||
+    modelInfo?.provider.providerName ||
+    "OpenAI";
 
   const vars = {
     ServiceProvider: serviceProvider,

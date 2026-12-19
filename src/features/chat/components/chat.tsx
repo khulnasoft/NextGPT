@@ -671,6 +671,11 @@ function ChatView() {
             </div>
             <div className="window-header-sub-title">
               {Locale.Chat.SubTitle(session.messages.length)}
+              {(session.stat?.charCount ?? 0) > 0
+                ? ` · ${(session.stat?.charCount ?? 0).toLocaleString()} chars · ${Math.round(
+                    session.stat?.tokenCount ?? 0,
+                  ).toLocaleString()} tokens`
+                : ""}
             </div>
           </div>
           <div className="window-actions">

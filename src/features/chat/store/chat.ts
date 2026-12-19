@@ -16,6 +16,7 @@ import {
   ChatMessageTool,
   ChatSession,
   ChatStat,
+  computeSessionStat,
   createEmptySession,
   createMessage,
   DEFAULT_CHAT_STATE,
@@ -50,7 +51,7 @@ export const useChatStore = createPersistStore(
   },
   {
     name: StoreKey.Chat,
-    version: 3.3,
+    version: 3.4,
     migrate(persistedState, version) {
       const state = persistedState as any;
       const newState = JSON.parse(
@@ -112,6 +113,13 @@ export const useChatStore = createPersistStore(
           const config = useAppConfig.getState();
           s.mask.modelConfig.compressModel = "";
           s.mask.modelConfig.compressProviderName = "";
+        });
+      }
+
+      // backfill/recompute session stats from messages for existing sessions
+      if (version < 3.4) {
+        newState.sessions.forEach((s) => {
+          s.stat = computeSessionStat(s.messages ?? []);
         });
       }
 

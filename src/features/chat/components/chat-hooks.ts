@@ -22,6 +22,7 @@ import {
   type ChatMessage,
   type ChatSession,
 } from "@/features/chat/store/chat";
+import { computeSessionStat } from "@/features/chat/store/chat-utils";
 import { getMessageImages, getMessageTextContent } from "@/app/utils/message";
 import { prettyObject } from "@/app/utils/format";
 import { showConfirm, showPrompt, showToast } from "@/components/ui/ui-lib";
@@ -106,6 +107,7 @@ export function useChatMessageActions(deps: {
         getMessageTextContent(message),
         10,
       );
+      if (newMessage === null) return;
       let newContent: string | MultimodalContent[] = newMessage;
       const images = getMessageImages(message);
       if (images.length > 0) {
@@ -129,6 +131,7 @@ export function useChatMessageActions(deps: {
             ...session.messages[messageIndex],
             content: newContent,
           };
+          session.stat = computeSessionStat(session.messages);
           return;
         }
 
@@ -150,6 +153,7 @@ export function useChatMessageActions(deps: {
       const store = useChatStore.getState();
       store.updateTargetSession(store.currentSession(), (current) => {
         current.messages = current.messages.filter((m) => m.id !== msgId);
+        current.stat = computeSessionStat(current.messages);
       });
     }, []);
 
