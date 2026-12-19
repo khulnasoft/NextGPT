@@ -241,7 +241,7 @@ const ru: PartialLocaleType = {
       },
 
       LocalState: "Локальные данные",
-      Overview: (overview: any) => {
+      Overview: (overview) => {
         return `${overview.chat} бесед, ${overview.message} сообщений, ${overview.prompt} подсказок, ${overview.mask} масок`;
       },
       ImportFailed: "Не удалось импортировать",
@@ -287,7 +287,7 @@ const ru: PartialLocaleType = {
 
     Usage: {
       Title: "Проверка баланса",
-      SubTitle(used: any, total: any) {
+      SubTitle(used, total) {
         return `Использовано в этом месяце $${used}, всего по подписке $${total}`;
       },
       IsChecking: "Проверка…",
@@ -494,7 +494,7 @@ const ru: PartialLocaleType = {
     Failed: "Не удалось загрузить.",
   },
   Context: {
-    Toast: (x: any) => `Содержит ${x} предустановленных подсказок`,
+    Toast: (x) => `Содержит ${x} предустановленных подсказок`,
     Edit: "Текущие настройки чата",
     Add: "Добавить новый чат",
     Clear: "Контекст очищен",

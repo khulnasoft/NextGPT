@@ -245,7 +245,7 @@ const no: PartialLocaleType = {
       },
 
       LocalState: "Lokal data",
-      Overview: (overview: any) => {
+      Overview: (overview) => {
         return `${overview.chat} samtaler, ${overview.message} meldinger, ${overview.prompt} oppfordringer, ${overview.mask} masker`;
       },
       ImportFailed: "Import mislyktes",
@@ -290,7 +290,7 @@ const no: PartialLocaleType = {
 
     Usage: {
       Title: "Saldoforespørsel",
-      SubTitle(used: any, total: any) {
+      SubTitle(used, total) {
         return `Brukt denne måneden $${used}, total abonnementsbeløp $${total}`;
       },
       IsChecking: "Sjekker...",
@@ -498,7 +498,7 @@ const no: PartialLocaleType = {
     Failed: "Nedlasting mislyktes.",
   },
   Context: {
-    Toast: (x: any) => `Inneholder ${x} forhåndsinnstilte oppfordringer`,
+    Toast: (x) => `Inneholder ${x} forhåndsinnstilte oppfordringer`,
     Edit: "Nåværende samtaleinnstillinger",
     Add: "Legg til en ny samtale",
     Clear: "Konteksten er tømt",

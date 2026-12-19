@@ -240,7 +240,7 @@ const bn: PartialLocaleType = {
       },
 
       LocalState: "স্থানীয় ডেটা",
-      Overview: (overview: any) => {
+      Overview: (overview) => {
         return `${overview.chat} বার চ্যাট, ${overview.message} বার্তা, ${overview.prompt} প্রম্পট, ${overview.mask} মাস্ক`;
       },
       ImportFailed: "আমদানি ব্যর্থ",
@@ -285,7 +285,7 @@ const bn: PartialLocaleType = {
 
     Usage: {
       Title: "ব্যালেন্স চেক",
-      SubTitle(used: any, total: any) {
+      SubTitle(used, total) {
         return `এই মাসে ব্যবহৃত $${used}, সাবস্ক্রিপশন মোট $${total}`;
       },
       IsChecking: "পরীক্ষা করা হচ্ছে…",
@@ -489,7 +489,7 @@ const bn: PartialLocaleType = {
     Failed: "ডাউনলোড ব্যর্থ হয়েছে।",
   },
   Context: {
-    Toast: (x: any) => `${x}টি পূর্বনির্ধারিত প্রম্পট অন্তর্ভুক্ত`,
+    Toast: (x) => `${x}টি পূর্বনির্ধারিত প্রম্পট অন্তর্ভুক্ত`,
     Edit: "বর্তমান চ্যাট সেটিংস",
     Add: "একটি নতুন চ্যাট যোগ করুন",
     Clear: "কনটেক্সট পরিষ্কার করা হয়েছে",

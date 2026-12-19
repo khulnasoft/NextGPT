@@ -248,7 +248,7 @@ const it: PartialLocaleType = {
       },
 
       LocalState: "Dati locali",
-      Overview: (overview: any) => {
+      Overview: (overview) => {
         return `${overview.chat} chat, ${overview.message} messaggi, ${overview.prompt} suggerimenti, ${overview.mask} maschere`;
       },
       ImportFailed: "Importazione fallita",
@@ -296,7 +296,7 @@ const it: PartialLocaleType = {
 
     Usage: {
       Title: "Verifica saldo",
-      SubTitle(used: any, total: any) {
+      SubTitle(used, total) {
         return `Utilizzato questo mese $${used}, totale abbonamento $${total}`;
       },
       IsChecking: "Verifica in corso…",
@@ -505,7 +505,7 @@ const it: PartialLocaleType = {
     Failed: "Download fallito.",
   },
   Context: {
-    Toast: (x: any) => `Include ${x} suggerimenti predefiniti`,
+    Toast: (x) => `Include ${x} suggerimenti predefiniti`,
     Edit: "Impostazioni della conversazione attuale",
     Add: "Aggiungi una conversazione",
     Clear: "Contesto cancellato",

@@ -238,7 +238,7 @@ const sk: PartialLocaleType = {
       },
 
       LocalState: "Lokálne údaje",
-      Overview: (overview: any) => {
+      Overview: (overview) => {
         return `${overview.chat} chaty, ${overview.message} správy, ${overview.prompt} výzvy, ${overview.mask} masky`;
       },
       ImportFailed: "Import z súboru zlyhal",
@@ -283,7 +283,7 @@ const sk: PartialLocaleType = {
 
     Usage: {
       Title: "Stav účtu",
-      SubTitle(used: any, total: any) {
+      SubTitle(used, total) {
         return `Tento mesiac použité ${used}, predplatné ${total}`;
       },
       IsChecking: "Kontroluje sa...",
@@ -445,7 +445,7 @@ const sk: PartialLocaleType = {
     Failed: "Stiahnutie zlyhalo.",
   },
   Context: {
-    Toast: (x: any) => `S ${x} kontextovými výzvami`,
+    Toast: (x) => `S ${x} kontextovými výzvami`,
     Edit: "Aktuálne nastavenia chatu",
     Add: "Pridať výzvu",
     Clear: "Kontext vyčistený",

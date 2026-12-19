@@ -236,7 +236,7 @@ const ar: PartialLocaleType = {
       },
 
       LocalState: "بيانات محلية",
-      Overview: (overview: any) => {
+      Overview: (overview) => {
         return `${overview.chat} دردشة، ${overview.message} رسالة، ${overview.prompt} إشعار، ${overview.mask} قناع`;
       },
       ImportFailed: "فشل الاستيراد",
@@ -281,7 +281,7 @@ const ar: PartialLocaleType = {
 
     Usage: {
       Title: "التحقق من الرصيد",
-      SubTitle(used: any, total: any) {
+      SubTitle(used, total) {
         return `تم استخدام $${used} هذا الشهر، إجمالي الاشتراك $${total}`;
       },
       IsChecking: "جارٍ التحقق...",
@@ -480,7 +480,7 @@ const ar: PartialLocaleType = {
     Failed: "فشل التنزيل.",
   },
   Context: {
-    Toast: (x: any) => `يحتوي على ${x} إشعارات مخصصة`,
+    Toast: (x) => `يحتوي على ${x} إشعارات مخصصة`,
     Edit: "إعدادات الدردشة الحالية",
     Add: "إضافة دردشة جديدة",
     Clear: "تم مسح السياق",

@@ -247,7 +247,7 @@ const fr: PartialLocaleType = {
       },
 
       LocalState: "Données locales",
-      Overview: (overview: any) => {
+      Overview: (overview) => {
         return `${overview.chat} discussions, ${overview.message} messages, ${overview.prompt} invites, ${overview.mask} masques`;
       },
       ImportFailed: "Échec de l'importation",
@@ -295,7 +295,7 @@ const fr: PartialLocaleType = {
 
     Usage: {
       Title: "Vérification du solde",
-      SubTitle(used: any, total: any) {
+      SubTitle(used, total) {
         return `Utilisé ce mois-ci : $${used}, Total d'abonnement : $${total}`;
       },
       IsChecking: "Vérification en cours…",
@@ -504,7 +504,7 @@ const fr: PartialLocaleType = {
     Failed: "Échec du téléchargement.",
   },
   Context: {
-    Toast: (x: any) => `Contient ${x} invites prédéfinies`,
+    Toast: (x) => `Contient ${x} invites prédéfinies`,
     Edit: "Paramètres de la discussion actuelle",
     Add: "Ajouter une discussion",
     Clear: "Contexte effacé",

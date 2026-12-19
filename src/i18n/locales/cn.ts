@@ -282,7 +282,7 @@ const bn = {
       },
 
       LocalState: "本地数据",
-      Overview: (overview: any) => {
+      Overview: (overview: { chat: number; message: number; prompt: number; mask: number }) => {
         return `${overview.chat} 次对话，${overview.message} 条消息，${overview.prompt} 条提示词，${overview.mask} 个面具`;
       },
       ImportFailed: "导入失败",
@@ -326,7 +326,7 @@ const bn = {
 
     Usage: {
       Title: "余额查询",
-      SubTitle(used: any, total: any) {
+      SubTitle(used: number | string, total: number | string) {
         return `本月已使用 $${used}，订阅总额 $${total}`;
       },
       IsChecking: "正在检查…",
@@ -674,7 +674,7 @@ const bn = {
     Failed: "下载失败。",
   },
   Context: {
-    Toast: (x: any) => `包含 ${x} 条预设提示词`,
+    Toast: (x: number) => `包含 ${x} 条预设提示词`,
     Edit: "当前对话设置",
     Add: "新增一条对话",
     Clear: "上下文已清除",
@@ -885,11 +885,13 @@ const bn = {
   },
 };
 
-type DeepPartial<T> = T extends object
-  ? {
-      [P in keyof T]?: DeepPartial<T[P]>;
-    }
-  : T;
+type DeepPartial<T> = T extends (...args: never[]) => unknown
+  ? T
+  : T extends object
+    ? {
+        [P in keyof T]?: DeepPartial<T[P]>;
+      }
+    : T;
 
 export type LocaleType = typeof bn;
 export type PartialLocaleType = DeepPartial<typeof bn>;

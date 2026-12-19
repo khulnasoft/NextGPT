@@ -259,7 +259,7 @@ const ko: PartialLocaleType = {
       },
 
       LocalState: "로컬 데이터",
-      Overview: (overview: any) => {
+      Overview: (overview) => {
         return `${overview.chat} 회의 대화, ${overview.message} 개의 메시지, ${overview.prompt} 개의 프롬프트, ${overview.mask} 개의 마스크`;
       },
       ImportFailed: "가져오기 실패",
@@ -303,7 +303,7 @@ const ko: PartialLocaleType = {
 
     Usage: {
       Title: "잔액 조회",
-      SubTitle(used: any, total: any) {
+      SubTitle(used, total) {
         return `이번 달 사용된 금액: $${used}，총 구독 금액: $${total}`;
       },
       IsChecking: "확인 중...",
@@ -654,7 +654,7 @@ const ko: PartialLocaleType = {
     Failed: "다운로드 실패.",
   },
   Context: {
-    Toast: (x: any) => ` ${x} 개의 프리셋 프롬프트 포함됨`,
+    Toast: (x) => ` ${x} 개의 프리셋 프롬프트 포함됨`,
     Edit: "현재 대화 설정",
     Add: "대화 추가",
     Clear: "컨텍스트가 지워졌습니다.",

@@ -240,7 +240,7 @@ const id: PartialLocaleType = {
       },
 
       LocalState: "Data Lokal",
-      Overview: (overview: any) => {
+      Overview: (overview) => {
         return `${overview.chat} percakapan, ${overview.message} pesan, ${overview.prompt} prompt, ${overview.mask} masker`;
       },
       ImportFailed: "Impor Gagal",
@@ -286,7 +286,7 @@ const id: PartialLocaleType = {
 
     Usage: {
       Title: "Cek Saldo",
-      SubTitle(used: any, total: any) {
+      SubTitle(used, total) {
         return `Digunakan bulan ini $${used}, total langganan $${total}`;
       },
       IsChecking: "Sedang memeriksa…",
@@ -493,7 +493,7 @@ const id: PartialLocaleType = {
     Failed: "Unduhan gagal.",
   },
   Context: {
-    Toast: (x: any) => `Berisi ${x} prompt preset`,
+    Toast: (x) => `Berisi ${x} prompt preset`,
     Edit: "Pengaturan Obrolan Saat Ini",
     Add: "Tambah Obrolan",
     Clear: "Konteks telah dihapus",

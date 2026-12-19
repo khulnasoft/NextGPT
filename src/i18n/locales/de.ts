@@ -244,7 +244,7 @@ const de: PartialLocaleType = {
       },
 
       LocalState: "Lokale Daten",
-      Overview: (overview: any) => {
+      Overview: (overview) => {
         return `${overview.chat} Chats, ${overview.message} Nachrichten, ${overview.prompt} Eingabeaufforderungen, ${overview.mask} Masken`;
       },
       ImportFailed: "Import fehlgeschlagen",
@@ -292,7 +292,7 @@ const de: PartialLocaleType = {
 
     Usage: {
       Title: "Guthabenabfrage",
-      SubTitle(used: any, total: any) {
+      SubTitle(used, total) {
         return `In diesem Monat verwendet $${used}, Abonnement insgesamt $${total}`;
       },
       IsChecking: "Wird überprüft…",
@@ -507,7 +507,7 @@ const de: PartialLocaleType = {
     Failed: "Download fehlgeschlagen.",
   },
   Context: {
-    Toast: (x: any) => `Beinhaltet ${x} vordefinierte Eingabeaufforderungen`,
+    Toast: (x) => `Beinhaltet ${x} vordefinierte Eingabeaufforderungen`,
     Edit: "Aktuelle Gesprächseinstellungen",
     Add: "Neues Gespräch hinzufügen",
     Clear: "Kontext gelöscht",
