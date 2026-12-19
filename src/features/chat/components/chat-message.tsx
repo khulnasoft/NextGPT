@@ -103,7 +103,7 @@ export function ChatMessageRowBase(props: {
   clearContextIndex: number;
   fontSize?: number;
   fontFamily?: string;
-  parentRef: RefObject<HTMLDivElement>;
+  parentRef: RefObject<HTMLDivElement | null>;
   avatar: string;
   maskAvatar: string;
   defaultModel: string;

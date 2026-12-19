@@ -42,7 +42,7 @@ export function RealtimeChat({
   const [isConnecting, setIsConnecting] = useState(false);
   const [modality, setModality] = useState("audio");
   const [useVAD, setUseVAD] = useState(true);
-  const frequenciesRef = useRef<Uint8Array | undefined>();
+  const frequenciesRef = useRef<Uint8Array | undefined>(undefined);
 
   const clientRef = useRef<RTClient | null>(null);
   const audioHandlerRef = useRef<AudioHandler | null>(null);

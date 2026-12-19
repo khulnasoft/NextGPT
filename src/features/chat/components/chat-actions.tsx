@@ -50,7 +50,7 @@ import styles from "./chat.module.scss";
 
 export function ChatAction(props: {
   text: string;
-  icon: JSX.Element;
+  icon: React.JSX.Element;
   onClick: () => void;
 }) {
   const iconRef = useRef<HTMLDivElement>(null);

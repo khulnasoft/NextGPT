@@ -68,7 +68,7 @@ export function useChatSpeech() {
 
 export function useChatMessageActions(deps: {
   setIsLoading: (v: boolean) => void;
-  inputRef: RefObject<HTMLTextAreaElement>;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
   setShowPromptModal: (v: boolean) => void;
 }) {
   const { setIsLoading, inputRef, setShowPromptModal } = deps;

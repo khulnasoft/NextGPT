@@ -37,7 +37,7 @@ import Locale, { AllLangs, ALL_LANG_OPTIONS, Lang } from "@/i18n/locales";
 import { useNavigate } from "react-router-dom";
 
 import chatStyle from "@/features/chat/components/chat.module.scss";
-import { useState } from "react";
+import { useState, type JSX } from "react";
 import {
   copyToClipboard,
   downloadAs,
