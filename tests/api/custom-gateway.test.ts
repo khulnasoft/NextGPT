@@ -120,6 +120,43 @@ describe("createCustomGatewayApi format selection", () => {
     expect(headers["anthropic-version"]).toBeTruthy();
     expect(headers["Authorization"]).toBeUndefined();
   });
+
+  test("gemini gateways resolve to a GeminiProApi subclass", () => {
+    expect(
+      createCustomGatewayApi({ ...GATEWAY, format: "gemini" }).constructor
+        .name,
+    ).toBe("CustomGeminiGatewayApi");
+  });
+
+  test("gemini gateway path appends v1beta model path and alt=sse", () => {
+    const api = createCustomGatewayApi({
+      ...GATEWAY,
+      format: "gemini",
+      baseUrl: "https://gateway.example.com",
+    }) as { path(p: string, s?: boolean): string };
+    expect(
+      api.path("v1beta/models/gemini-2.0-flash:streamGenerateContent", true),
+    ).toBe(
+      "https://gateway.example.com/v1beta/models/gemini-2.0-flash:streamGenerateContent?alt=sse",
+    );
+    expect(
+      api.path("v1beta/models/gemini-2.0-flash:streamGenerateContent"),
+    ).toBe(
+      "https://gateway.example.com/v1beta/models/gemini-2.0-flash:streamGenerateContent",
+    );
+  });
+
+  test("gemini gateway sends bearer + x-goog-api-key", () => {
+    const api = createCustomGatewayApi({
+      ...GATEWAY,
+      format: "gemini",
+      apiKey: "AIza-gemini",
+    });
+    const headers = (api as { getChatHeaders(): Record<string, string> })
+      .getChatHeaders();
+    expect(headers["Authorization"]).toBe("Bearer AIza-gemini");
+    expect(headers["x-goog-api-key"]).toBe("AIza-gemini");
+  });
 });
 
 describe("isValidCustomProviders", () => {

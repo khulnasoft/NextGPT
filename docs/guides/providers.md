@@ -86,7 +86,7 @@ Settings → Access → **Custom Providers** → *Add Provider*:
 |---|---|
 | Name | Becomes the provider group in the model picker |
 | Endpoint | OpenAI-compatible base URL incl. version path, e.g. `https://api.example.com/v1`. Scheme optional; `localhost`/`127.x` auto-gets `http://` |
-| Protocol | `OpenAI-compatible` (chat-completions) or `Anthropic` (messages API, `x-api-key` auth — enter the API root URL, e.g. `https://api.anthropic.com`) |
+| Protocol | `OpenAI-compatible` (chat-completions), `Anthropic` (messages API, `x-api-key`), or `Gemini` (generateContent API, Bearer + `x-goog-api-key`). Anthropic/Gemini formats take the API **root** URL, e.g. `https://api.anthropic.com` or `https://generativelanguage.googleapis.com` |
 | API Key | Optional for OpenAI format — keyless endpoints (Ollama, LM Studio, Pollinations) work without one |
 | Models | Comma-separated model IDs, or use **Fetch Models** to pull `{endpoint}/models` |
 
@@ -103,8 +103,8 @@ client only.
 
 ### Limitations
 
-- OpenAI chat-completions and Anthropic messages formats — no
-  Gemini-style custom endpoints yet
+- OpenAI chat-completions, Anthropic messages, and Gemini
+  generateContent formats
 - Endpoint must allow browser CORS (use a built-in provider slot or a
   local reverse proxy otherwise)
 - API keys are stored client-side (same as all built-in provider keys)

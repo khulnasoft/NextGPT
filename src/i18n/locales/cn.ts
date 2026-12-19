@@ -583,9 +583,10 @@ const bn = {
         },
         Format: {
           Title: "协议",
-          SubTitle: "Anthropic 格式请填写 API 根地址，例如 https://api.anthropic.com",
+          SubTitle: "Anthropic/Gemini 格式请填写 API 根地址，例如 https://api.anthropic.com",
           OpenAI: "OpenAI 兼容",
           Anthropic: "Anthropic",
+          Gemini: "Gemini",
         },
         Models: {
           Title: "模型",

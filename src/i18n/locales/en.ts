@@ -568,9 +568,10 @@ const en: LocaleType = {
         },
         Format: {
           Title: "Protocol",
-          SubTitle: "Anthropic format: enter the API root, e.g. https://api.anthropic.com",
+          SubTitle: "Anthropic/Gemini formats: enter the API root, e.g. https://api.anthropic.com",
           OpenAI: "OpenAI-compatible",
           Anthropic: "Anthropic",
+          Gemini: "Gemini",
         },
         Models: {
           Title: "Models",

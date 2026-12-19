@@ -71,22 +71,43 @@ function GatewayEditor({
     if (fetchingModels || !provider.baseUrl.trim()) return;
     setFetchingModels(true);
     try {
+      const base = normalizeBaseUrl(provider.baseUrl);
+      const format = provider.format ?? "openai";
       const headers: Record<string, string> = { Accept: "application/json" };
       const apiKey = provider.apiKey.trim();
-      if (apiKey) headers["Authorization"] = `Bearer ${apiKey}`;
+      if (format === "anthropic") {
+        headers["anthropic-version"] = "2023-06-01";
+        if (apiKey) headers["x-api-key"] = apiKey;
+      } else if (apiKey) {
+        headers["Authorization"] = `Bearer ${apiKey}`;
+        if (format === "gemini") {
+          headers["x-goog-api-key"] = apiKey;
+        }
+      }
 
-      const res = await fetch(`${normalizeBaseUrl(provider.baseUrl)}/models`, {
-        headers,
-      });
+      const listPath =
+        format === "anthropic"
+          ? "/v1/models"
+          : format === "gemini"
+            ? "/v1beta/models"
+            : "/models";
+
+      const res = await fetch(`${base}${listPath}`, { headers });
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }
       const json = (await res.json()) as {
         data?: Array<{ id?: string }>;
+        models?: Array<{ name?: string }>;
       };
-      const fetched = (json.data ?? [])
-        .map((m) => m?.id?.trim())
-        .filter((id): id is string => !!id);
+      const fetched =
+        format === "gemini"
+          ? (json.models ?? [])
+              .map((m) => m?.name?.replace(/^models\//, "").trim())
+              .filter((id): id is string => !!id)
+          : (json.data ?? [])
+              .map((m) => m?.id?.trim())
+              .filter((id): id is string => !!id);
       if (fetched.length === 0) {
         throw new Error("no models in response");
       }
@@ -140,6 +161,7 @@ function GatewayEditor({
         >
           <option value="openai">{A.Format.OpenAI}</option>
           <option value="anthropic">{A.Format.Anthropic}</option>
+          <option value="gemini">{A.Format.Gemini}</option>
         </Select>
       </ListItem>
       <TextInput

@@ -3,6 +3,7 @@
 import { useAccessStore } from "@/app/store";
 import type { CustomProvider } from "@/features/authentication/store/access";
 import { ClaudeApi } from "./anthropic";
+import { GeminiProApi } from "./google";
 import {
   assistantAwareVisionPreparer,
   OpenAICompatibleApi,
@@ -61,6 +62,42 @@ class CustomAnthropicGatewayApi extends ClaudeApi {
   }
 }
 
+/**
+ * GeminiProApi variant for a user-defined Gemini-format gateway
+ * (e.g. LiteLLM proxy, Gemini-compatible relays). Calls the gateway
+ * directly from the browser with Bearer auth — no server proxy.
+ * Enter the API root URL (e.g. https://generativelanguage.googleapis.com);
+ * chat requests append v1beta/models/{model}:streamGenerateContent.
+ */
+class CustomGeminiGatewayApi extends GeminiProApi {
+  constructor(private gateway: CustomProvider) {
+    super();
+  }
+
+  path(path: string, shouldStream = false): string {
+    let chatPath = `${normalizeBaseUrl(this.gateway.baseUrl)}/${path}`;
+    if (shouldStream) {
+      chatPath += chatPath.includes("?") ? "&alt=sse" : "?alt=sse";
+    }
+    return chatPath;
+  }
+
+  getChatHeaders(): Record<string, string> {
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    };
+    const apiKey = this.gateway.apiKey.trim();
+    if (apiKey) {
+      headers["Authorization"] = `Bearer ${apiKey}`;
+      // Google AI Studio keys authenticate via x-goog-api-key; proxies
+      // generally accept either, so send both
+      headers["x-goog-api-key"] = apiKey;
+    }
+    return headers;
+  }
+}
+
 function providerInfo(gateway: CustomProvider) {
   return {
     id: gateway.id,
@@ -74,11 +111,15 @@ function providerInfo(gateway: CustomProvider) {
  * LLMApi for a user-defined gateway. Requests go directly from the
  * browser to the gateway base URL (same pattern as useCustomConfig);
  * no server proxy is involved. `format` selects the wire protocol:
- * "openai" (default, chat-completions) or "anthropic" (messages API).
+ * "openai" (default, chat-completions), "anthropic" (messages API),
+ * or "gemini" (generateContent API).
  */
 export function createCustomGatewayApi(gateway: CustomProvider) {
   if (gateway.format === "anthropic") {
     return new CustomAnthropicGatewayApi(gateway);
+  }
+  if (gateway.format === "gemini") {
+    return new CustomGeminiGatewayApi(gateway);
   }
 
   const config: OpenAICompatibleConfig = {

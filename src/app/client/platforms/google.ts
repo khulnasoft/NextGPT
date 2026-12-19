@@ -32,6 +32,10 @@ import { RequestPayload } from "./openai";
 import { fetch } from "@/app/utils/stream";
 
 export class GeminiProApi implements LLMApi {
+  getChatHeaders(): Record<string, string> {
+    return getHeaders();
+  }
+
   path(path: string, shouldStream = false): string {
     const accessStore = useAccessStore.getState();
 
@@ -204,7 +208,7 @@ export class GeminiProApi implements LLMApi {
         method: "POST",
         body: JSON.stringify(requestPayload),
         signal: controller.signal,
-        headers: getHeaders(),
+        headers: this.getChatHeaders(),
       };
 
       const isThinking = options.config.model.includes("-thinking");
@@ -223,7 +227,7 @@ export class GeminiProApi implements LLMApi {
         return stream(
           chatPath,
           requestPayload,
-          getHeaders(),
+          this.getChatHeaders(),
           // @ts-ignore
           tools.length > 0
             ? // @ts-ignore

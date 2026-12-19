@@ -37,7 +37,7 @@ import { ensure } from "@/app/utils/clone";
 import { DEFAULT_CONFIG } from "@/features/settings/store/config";
 import { getModelProvider } from "@/app/utils/model";
 
-export type CustomProviderFormat = "openai" | "anthropic";
+export type CustomProviderFormat = "openai" | "anthropic" | "gemini";
 
 export interface CustomProvider {
   /** stable slug used as provider id */
