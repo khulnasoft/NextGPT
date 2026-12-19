@@ -341,7 +341,7 @@ export function stream<T extends object>(
       REQUEST_TIMEOUT_MS,
     );
     fetchEventSource(chatPath, {
-      fetch: tauriFetch as any,
+      fetch: tauriFetch,
       ...chatPayload,
       async onopen(res) {
         clearTimeout(requestTimeoutId);
@@ -565,7 +565,7 @@ export function streamWithThink<T extends object>(
       REQUEST_TIMEOUT_MS,
     );
     fetchEventSource(chatPath, {
-      fetch: tauriFetch as any,
+      fetch: tauriFetch,
       ...chatPayload,
       async onopen(res) {
         clearTimeout(requestTimeoutId);
