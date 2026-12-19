@@ -6,9 +6,11 @@ permissions:
   pull-requests: write
 
 env:
-  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  VERCEL_TEAM: ${{ secrets.VERCEL_TEAM }}
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 on:
   pull_request_target:
@@ -33,7 +35,10 @@ jobs:
           input: ${{ steps.extract_branch.outputs.branch }}
           method: MD5
 
-      - name: Call the delete-deployment-preview.sh script
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Delete preview deployments
         env:
           META_TAG: ${{ steps.hash_branch.outputs.digest }}
         run: |

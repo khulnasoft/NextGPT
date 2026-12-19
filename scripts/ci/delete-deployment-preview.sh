@@ -1,34 +1,22 @@
 #!/bin/bash
-# Set the pipefail option.
-set -o pipefail
+set -euo pipefail
 
-# Get the Vercel API endpoints.
-GET_DEPLOYMENTS_ENDPOINT="https://api.vercel.com/v6/deployments"
-DELETE_DEPLOYMENTS_ENDPOINT="https://api.vercel.com/v13/deployments"
-
-# Create a list of deployments.
-deployments=$(curl -s -X GET "$GET_DEPLOYMENTS_ENDPOINT/?projectId=$VERCEL_PROJECT_ID&teamId=$VERCEL_ORG_ID" -H "Authorization: Bearer $VERCEL_TOKEN ")
-#deployments=$(curl -s -X GET "$GET_DEPLOYMENTS_ENDPOINT/?projectId=$VERCEL_PROJECT_ID" -H "Authorization: Bearer $VERCEL_TOKEN ")
-
-# Filter the deployments list by meta.base_hash === meta tag.
-filtered_deployments=$(echo -E $deployments | jq --arg META_TAG "$META_TAG" '[.deployments[] | select(.meta.base_hash | type == "string" and contains($META_TAG)) | .uid] | join(",")')
-filtered_deployments="${filtered_deployments//\"/}" # Remove double quotes
-
-# Clears the values from filtered_deployments
-IFS=',' read -ra values <<<"$filtered_deployments"
+# List preview deployments matching the meta tag using Vercel CLI.
+# Output includes a header; extract deployment URLs/IDs from the first column.
+deployments=$(vercel ls --token="$VERCEL_TOKEN" --scope="$VERCEL_TEAM" --meta "base_hash=$META_TAG" 2>/dev/null | awk 'NR>1 {print $1}' | grep -E '\S' || true)
 
 echo "META_TAG ${META_TAG}"
-echo "Filtered deployments ${filtered_deployments}"
+echo "Filtered deployments:"
+echo "${deployments}"
 
-# Iterate over the filtered deployments list.
-for uid in "${values[@]}"; do
-    echo "Deleting ${uid}"
+if [ -z "${deployments}" ]; then
+  echo "No deployments found."
+  exit 0
+fi
 
-    delete_url="${DELETE_DEPLOYMENTS_ENDPOINT}/${uid}?teamId=${VERCEL_ORG_ID}"
-    echo $delete_url
-
-    # Make DELETE a request to the /v13/deployments/{id} endpoint.
-    curl -X DELETE $delete_url -H "Authorization: Bearer $VERCEL_TOKEN"
-
-    echo "Deleted!"
-done
+while IFS= read -r dep; do
+  [ -z "$dep" ] && continue
+  echo "Deleting ${dep}"
+  vercel remove "$dep" --yes --token="$VERCEL_TOKEN" --scope="$VERCEL_TEAM"
+  echo "Deleted!"
+done <<< "${deployments}"
