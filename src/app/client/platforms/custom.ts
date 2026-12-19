@@ -24,7 +24,7 @@ export function findCustomProvider(
     );
 }
 
-function normalizeBaseUrl(raw: string): string {
+export function normalizeBaseUrl(raw: string): string {
   const url = raw.trim().replace(/\/+$/, "");
   if (url.includes("://")) return url;
   const isLocal = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/i.test(url);

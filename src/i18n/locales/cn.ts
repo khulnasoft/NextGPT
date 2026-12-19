@@ -586,6 +586,11 @@ const bn = {
           SubTitle: "逗号分隔的模型 ID",
           Placeholder: "model-a,model-b",
         },
+        FetchModels: {
+          Title: "获取模型",
+          Success: (count: number) => `已获取 ${count} 个模型`,
+          Error: "获取模型失败",
+        },
         Delete: {
           Title: "删除",
         },

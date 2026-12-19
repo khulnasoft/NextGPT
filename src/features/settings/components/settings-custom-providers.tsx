@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { IconButton } from "@/components/ui/button";
-import { ListItem, PasswordInput } from "@/components/ui/ui-lib";
+import { ListItem, PasswordInput, showToast } from "@/components/ui/ui-lib";
 import Locale from "@/i18n/locales";
 import type { CustomProvider } from "@/features/authentication/store/access";
 import { useAccessStore } from "@/app/store";
+import { normalizeBaseUrl } from "@/app/client/platforms/custom";
 
 const A = Locale.Settings.Access.CustomProviders;
 
@@ -58,11 +60,49 @@ function GatewayEditor({
   index: number;
 }) {
   const accessStore = useAccessStore();
+  const [fetchingModels, setFetchingModels] = useState(false);
   const update = (updater: (p: CustomProvider) => void) =>
     accessStore.update((access) => {
       const p = access.customProviders[index];
       if (p) updater(p);
     });
+
+  const fetchModels = async () => {
+    if (fetchingModels || !provider.baseUrl.trim()) return;
+    setFetchingModels(true);
+    try {
+      const headers: Record<string, string> = { Accept: "application/json" };
+      const apiKey = provider.apiKey.trim();
+      if (apiKey) headers["Authorization"] = `Bearer ${apiKey}`;
+
+      const res = await fetch(`${normalizeBaseUrl(provider.baseUrl)}/models`, {
+        headers,
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const json = (await res.json()) as {
+        data?: Array<{ id?: string }>;
+      };
+      const fetched = (json.data ?? [])
+        .map((m) => m?.id?.trim())
+        .filter((id): id is string => !!id);
+      if (fetched.length === 0) {
+        throw new Error("no models in response");
+      }
+
+      update((p) => {
+        const existing = new Set(p.models);
+        p.models = [...p.models, ...fetched.filter((id) => !existing.has(id))];
+      });
+      showToast(A.FetchModels.Success(fetched.length));
+    } catch (e) {
+      console.error("[CustomProviders] fetch models failed", e);
+      showToast(A.FetchModels.Error);
+    } finally {
+      setFetchingModels(false);
+    }
+  };
 
   return (
     <>
@@ -102,6 +142,28 @@ function GatewayEditor({
           )
         }
       />
+      <ListItem title={A.FetchModels.Title}>
+        <IconButton
+          aria={A.FetchModels.Title}
+          bordered
+          disabled={fetchingModels || !provider.baseUrl.trim()}
+          icon={
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              width="16"
+              height="16"
+            >
+              <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />
+            </svg>
+          }
+          text={A.FetchModels.Title}
+          onClick={fetchModels}
+        />
+      </ListItem>
       <ListItem title={A.Delete.Title}>
         <IconButton
           aria={A.Delete.Title}

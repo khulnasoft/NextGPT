@@ -571,6 +571,11 @@ const en: LocaleType = {
           SubTitle: "Comma-separated model IDs",
           Placeholder: "model-a,model-b",
         },
+        FetchModels: {
+          Title: "Fetch Models",
+          Success: (count: number) => `Fetched ${count} models`,
+          Error: "Failed to fetch models",
+        },
         Delete: {
           Title: "Delete",
         },
