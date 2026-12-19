@@ -1,0 +1,101 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GNews",
+    "description": "GNews API for news articles. useful for current events and headlines. requires an API key; configure as query auth with parameter name `apikey`.",
+    "version": "v1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://gnews.io/api/v4"
+    }
+  ],
+  "paths": {
+    "/search": {
+      "get": {
+        "operationId": "GNewsSearch",
+        "description": "Search news articles. input should be a search query.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "search query.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "language code, e.g. `en`, `es`. default en.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "description": "2-letter country code, e.g. `US`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "max",
+            "in": "query",
+            "description": "number of results, max 10 (free tier). default 10.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "in",
+            "in": "query",
+            "description": "where to search: title, description, or content.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "start date, YYYY-MM-DD.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "end date, YYYY-MM-DD.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/top-headlines": {
+      "get": {
+        "operationId": "GNewsTopHeadlines",
+        "description": "Get top news headlines, optionally filtered by topic, language, or country.",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "query",
+            "description": "general, world, nation, business, technology, entertainment, sports, science, health.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "description": "language code, e.g. `en`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "description": "2-letter country code, e.g. `US`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "max",
+            "in": "query",
+            "description": "number of results, max 10 (free tier). default 10.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

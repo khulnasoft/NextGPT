@@ -1,0 +1,61 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Wikipedia",
+    "description": "Wikipedia REST API. useful for encyclopedic lookups, definitions, and factual questions. no authentication required.",
+    "version": "v1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://en.wikipedia.org"
+    }
+  ],
+  "paths": {
+    "/api/rest_v1/page/summary/{title}": {
+      "get": {
+        "operationId": "WikipediaPageSummary",
+        "description": "Get a summary of a Wikipedia article by title. useful for definitions and factual lookups.",
+        "parameters": [
+          {
+            "name": "title",
+            "in": "path",
+            "required": true,
+            "description": "article title, e.g. `Albert Einstein`.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/api/rest_v1/page/random/summary": {
+      "get": {
+        "operationId": "WikipediaRandomSummary",
+        "description": "Get a summary of a random Wikipedia article.",
+        "parameters": []
+      }
+    },
+    "/w/rest.php/v1/search/page": {
+      "get": {
+        "operationId": "WikipediaSearch",
+        "description": "Full-text search across Wikipedia articles. input should be a search query.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "search query.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "number of results, max 50. default 10.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

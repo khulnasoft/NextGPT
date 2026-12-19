@@ -19,11 +19,3 @@
 ```
 type: none
 ```
-
-![Authentication](./authentication.png)
-
-## Preview
-
-![Preview](./preview.png)
-
-

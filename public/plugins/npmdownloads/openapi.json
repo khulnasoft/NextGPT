@@ -1,0 +1,63 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "npm Downloads",
+    "description": "npm registry download statistics API. useful for package popularity and usage trends. no authentication required.",
+    "version": "v1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.npmjs.org"
+    }
+  ],
+  "paths": {
+    "/downloads/point/last-day/{package}": {
+      "get": {
+        "operationId": "NpmDownloadsLastDay",
+        "description": "Get npm download count for a package for the last day.",
+        "parameters": [
+          {
+            "name": "package",
+            "in": "path",
+            "required": true,
+            "description": "package name, e.g. `react` or `@scope/pkg`.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/downloads/point/last-week/{package}": {
+      "get": {
+        "operationId": "NpmDownloadsLastWeek",
+        "description": "Get npm download count for a package for the last week.",
+        "parameters": [
+          {
+            "name": "package",
+            "in": "path",
+            "required": true,
+            "description": "package name, e.g. `react` or `@scope/pkg`.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/downloads/point/last-month/{package}": {
+      "get": {
+        "operationId": "NpmDownloadsLastMonth",
+        "description": "Get npm download count for a package for the last month.",
+        "parameters": [
+          {
+            "name": "package",
+            "in": "path",
+            "required": true,
+            "description": "package name, e.g. `react` or `@scope/pkg`.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

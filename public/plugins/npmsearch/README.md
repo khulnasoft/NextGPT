@@ -21,9 +21,3 @@
 ```
 type: none
 ```
-
-## Preview
-
-![Preview](./preview.jpg)
-
-

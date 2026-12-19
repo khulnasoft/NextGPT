@@ -1,0 +1,78 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Google Books",
+    "description": "Google Books API. useful for book search, metadata, and descriptions. works without a key at low volume; an API key raises quotas and can be passed as the `key` query parameter.",
+    "version": "v1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://www.googleapis.com/books/v1"
+    }
+  ],
+  "paths": {
+    "/volumes": {
+      "get": {
+        "operationId": "GoogleBooksSearch",
+        "description": "Search for books. input should be a search query, e.g. title, author, or subject.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "search query, e.g. `intitle:clean+code` or `inauthor:knuth`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "maxResults",
+            "in": "query",
+            "description": "number of results, max 40. default 10.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "startIndex",
+            "in": "query",
+            "description": "index of first result for pagination.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "orderBy",
+            "in": "query",
+            "description": "relevance or newest.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "langRestrict",
+            "in": "query",
+            "description": "restrict to a language code, e.g. `en`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "printType",
+            "in": "query",
+            "description": "books or magazines.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/volumes/{id}": {
+      "get": {
+        "operationId": "GoogleBooksGetVolume",
+        "description": "Get metadata for a single book by volume ID.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "volume ID from search results.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

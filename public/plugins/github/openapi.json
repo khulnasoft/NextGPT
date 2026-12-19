@@ -1,0 +1,422 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GitHub",
+    "description": "GitHub REST API. useful for repository lookup, issues, pull requests, code and commits. requires a personal access token configured as bearer auth.",
+    "version": "v1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.github.com"
+    }
+  ],
+  "paths": {
+    "/search/repositories": {
+      "get": {
+        "operationId": "GitHubSearchRepositories",
+        "description": "Search for GitHub repositories. input should be a search query with optional qualifiers like `language:python stars:>100`.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "search query.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "stars, forks, help-wanted-issues, updated.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "asc or desc. default desc.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "results per page, max 100. default 30.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "page number.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    },
+    "/search/issues": {
+      "get": {
+        "operationId": "GitHubSearchIssues",
+        "description": "Search issues and pull requests across GitHub. input should be a search query.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "search query, e.g. `repo:owner/name is:issue is:open bug`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "comments, created, updated.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "asc or desc.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "results per page, max 100.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "page number.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    },
+    "/search/code": {
+      "get": {
+        "operationId": "GitHubSearchCode",
+        "description": "Search code across GitHub repositories. requires authentication.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "search query, e.g. `repo:owner/name filename:package.json react`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "results per page, max 100.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "page number.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    },
+    "/repos/{owner}/{repo}": {
+      "get": {
+        "operationId": "GitHubGetRepository",
+        "description": "Get metadata for a GitHub repository.",
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "description": "repository owner (user or org).",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "description": "repository name.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/repos/{owner}/{repo}/issues": {
+      "get": {
+        "operationId": "GitHubListIssues",
+        "description": "List issues in a repository. pull requests are included; filter by labels or state.",
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "open, closed, or all. default open.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "labels",
+            "in": "query",
+            "description": "comma-separated label names.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "results per page, max 100.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "page number.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    },
+    "/repos/{owner}/{repo}/issues/{issue_number}": {
+      "get": {
+        "operationId": "GitHubGetIssue",
+        "description": "Get a single issue or pull request by number.",
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "issue_number",
+            "in": "path",
+            "required": true,
+            "description": "issue or pull request number.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    },
+    "/repos/{owner}/{repo}/pulls": {
+      "get": {
+        "operationId": "GitHubListPullRequests",
+        "description": "List pull requests in a repository.",
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "open, closed, or all. default open.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "head",
+            "in": "query",
+            "description": "filter by head branch, e.g. `user:branch`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "base",
+            "in": "query",
+            "description": "filter by base branch.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "results per page, max 100.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "page number.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    },
+    "/repos/{owner}/{repo}/pulls/{pull_number}": {
+      "get": {
+        "operationId": "GitHubGetPullRequest",
+        "description": "Get a single pull request with diff stats and merge status.",
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "pull_number",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    },
+    "/repos/{owner}/{repo}/contents/{path}": {
+      "get": {
+        "operationId": "GitHubGetFileContents",
+        "description": "Get the contents of a file or directory in a repository. file content is base64-encoded.",
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "description": "file path in the repository.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "ref",
+            "in": "query",
+            "description": "branch, tag, or commit sha. defaults to default branch.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/repos/{owner}/{repo}/commits": {
+      "get": {
+        "operationId": "GitHubListCommits",
+        "description": "List commits in a repository.",
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "sha",
+            "in": "query",
+            "description": "branch, tag, or commit sha to start from.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "description": "only commits touching this file path.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "results per page, max 100.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "page number.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    },
+    "/repos/{owner}/{repo}/releases": {
+      "get": {
+        "operationId": "GitHubListReleases",
+        "description": "List releases in a repository.",
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "results per page, max 100.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "page number.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    },
+    "/users/{username}": {
+      "get": {
+        "operationId": "GitHubGetUser",
+        "description": "Get a GitHub user's public profile.",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/rate_limit": {
+      "get": {
+        "operationId": "GitHubGetRateLimit",
+        "description": "Get current GitHub API rate limit status.",
+        "parameters": []
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

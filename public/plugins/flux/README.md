@@ -16,7 +16,6 @@
 3. FluxSchnell
 4. FluxDevImageToImage
 
-
 ## Authentication
 
 ```
@@ -25,12 +24,3 @@ location: header
 name: Authorization
 token: Key {{apikey}}
 ```
-
-![Authentication](./authentication.png)
-
-
-## Preview
-
-![Preview](./preview.png)
-
-

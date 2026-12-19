@@ -1,0 +1,70 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Open-Meteo",
+    "description": "Open-Meteo weather API. useful for current weather and forecasts. free, no authentication required.",
+    "version": "v1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.open-meteo.com/v1"
+    }
+  ],
+  "paths": {
+    "/forecast": {
+      "get": {
+        "operationId": "OpenMeteoForecast",
+        "description": "Get weather forecast for a location. use geocode first to convert a place name to latitude/longitude.",
+        "parameters": [
+          {
+            "name": "latitude",
+            "in": "query",
+            "required": true,
+            "description": "latitude, decimal degrees.",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "longitude",
+            "in": "query",
+            "required": true,
+            "description": "longitude, decimal degrees.",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "current",
+            "in": "query",
+            "description": "comma-separated current variables, e.g. `temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "daily",
+            "in": "query",
+            "description": "comma-separated daily variables, e.g. `temperature_2m_max,temperature_2m_min,precipitation_sum`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "hourly",
+            "in": "query",
+            "description": "comma-separated hourly variables.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "timezone",
+            "in": "query",
+            "description": "e.g. `auto`, `UTC`, `America/New_York`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "forecast_days",
+            "in": "query",
+            "description": "number of forecast days, max 16. default 7.",
+            "schema": { "type": "integer" }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

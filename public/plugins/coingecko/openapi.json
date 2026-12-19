@@ -1,0 +1,119 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CoinGecko",
+    "description": "CoinGecko cryptocurrency API. useful for crypto prices, market data, and coin search. free public API, no authentication required (rate limited).",
+    "version": "v1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.coingecko.com/api/v3"
+    }
+  ],
+  "paths": {
+    "/simple/price": {
+      "get": {
+        "operationId": "CoinGeckoSimplePrice",
+        "description": "Get current prices for one or more coins in specified currencies.",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "required": true,
+            "description": "comma-separated coin IDs, e.g. `bitcoin,ethereum`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "vs_currencies",
+            "in": "query",
+            "required": true,
+            "description": "comma-separated currency codes, e.g. `usd,eur`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "include_24hr_change",
+            "in": "query",
+            "description": "include 24h price change percentage.",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "include_market_cap",
+            "in": "query",
+            "description": "include market cap.",
+            "schema": { "type": "boolean" }
+          }
+        ]
+      }
+    },
+    "/coins/markets": {
+      "get": {
+        "operationId": "CoinGeckoCoinMarkets",
+        "description": "Get market data for coins: price, market cap, 24h volume and price change. sorted by market cap by default.",
+        "parameters": [
+          {
+            "name": "vs_currency",
+            "in": "query",
+            "required": true,
+            "description": "currency code, e.g. `usd`.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "description": "comma-separated coin IDs to filter.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "market_cap_desc, market_cap_asc, volume_desc, id_asc, id_desc. default market_cap_desc.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "results per page, max 250. default 100.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "page number.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "sparkline",
+            "in": "query",
+            "description": "include 7-day sparkline data.",
+            "schema": { "type": "boolean" }
+          }
+        ]
+      }
+    },
+    "/search": {
+      "get": {
+        "operationId": "CoinGeckoSearch",
+        "description": "Search for coins by name or symbol. returns coin IDs usable with other endpoints.",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "search query, e.g. a coin name or ticker.",
+            "schema": { "type": "string" }
+          }
+        ]
+      }
+    },
+    "/global": {
+      "get": {
+        "operationId": "CoinGeckoGlobal",
+        "description": "Get global cryptocurrency market data: total market cap, volume, and BTC dominance.",
+        "parameters": []
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

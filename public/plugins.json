@@ -2,7 +2,9 @@
   {
     "id": "dalle3",
     "name": "Dalle3",
-    "schema": "/plugins/dalle/openapi.json"
+    "schema": "/plugins/dalle3/openapi.json",
+    "authType": "bearer",
+    "authLocation": "header"
   },
   {
     "id": "arxivsearch",
@@ -17,17 +19,25 @@
   {
     "id": "flux",
     "name": "FluxPro",
-    "schema": "/plugins/flux/openapi.json"
+    "schema": "/plugins/flux/openapi.json",
+    "authType": "custom",
+    "authLocation": "header",
+    "authHeader": "Authorization"
   },
   {
     "id": "wolframalpha",
     "name": "WolframAlpha",
-    "schema": "/plugins/wolframalpha/openapi.json"
+    "schema": "/plugins/wolframalpha/openapi.json",
+    "authType": "custom",
+    "authLocation": "query",
+    "authHeader": "appid"
   },
   {
     "id": "fastgpt",
     "name": "FastGPT",
-    "schema": "/plugins/fastgpt/openapi.json"
+    "schema": "/plugins/fastgpt/openapi.json",
+    "authType": "bearer",
+    "authLocation": "header"
   },
   {
     "id": "npmsearch",
@@ -48,5 +58,107 @@
     "id": "searxng",
     "name": "SearXNG Search",
     "schema": "/plugins/searxng/openapi.json"
+  },
+  {
+    "id": "bravesearch",
+    "name": "Brave Search",
+    "schema": "/plugins/bravesearch/openapi.json",
+    "authType": "custom",
+    "authLocation": "header",
+    "authHeader": "X-Subscription-Token"
+  },
+  {
+    "id": "github",
+    "name": "GitHub",
+    "schema": "/plugins/github/openapi.json",
+    "authType": "bearer",
+    "authLocation": "header"
+  },
+  {
+    "id": "wikipedia",
+    "name": "Wikipedia",
+    "schema": "/plugins/wikipedia/openapi.json"
+  },
+  {
+    "id": "hackernews",
+    "name": "Hacker News",
+    "schema": "/plugins/hackernews/openapi.json"
+  },
+  {
+    "id": "tavily",
+    "name": "Tavily",
+    "schema": "/plugins/tavily/openapi.json",
+    "authType": "bearer",
+    "authLocation": "header"
+  },
+  {
+    "id": "stackexchange",
+    "name": "Stack Exchange",
+    "schema": "/plugins/stackexchange/openapi.json"
+  },
+  {
+    "id": "openmeteo",
+    "name": "Open-Meteo Weather",
+    "schema": "/plugins/openmeteo/openapi.json"
+  },
+  {
+    "id": "openmeteogeocode",
+    "name": "Open-Meteo Geocoding",
+    "schema": "/plugins/openmeteogeocode/openapi.json"
+  },
+  {
+    "id": "googlebooks",
+    "name": "Google Books",
+    "schema": "/plugins/googlebooks/openapi.json",
+    "authType": "custom",
+    "authLocation": "query",
+    "authHeader": "key"
+  },
+  {
+    "id": "npmdownloads",
+    "name": "npm Downloads",
+    "schema": "/plugins/npmdownloads/openapi.json"
+  },
+  {
+    "id": "gnews",
+    "name": "GNews",
+    "schema": "/plugins/gnews/openapi.json",
+    "authType": "custom",
+    "authLocation": "query",
+    "authHeader": "apikey"
+  },
+  {
+    "id": "pexels",
+    "name": "Pexels",
+    "schema": "/plugins/pexels/openapi.json",
+    "authType": "custom",
+    "authLocation": "header",
+    "authHeader": "Authorization"
+  },
+  {
+    "id": "unsplash",
+    "name": "Unsplash",
+    "schema": "/plugins/unsplash/openapi.json",
+    "authType": "custom",
+    "authLocation": "query",
+    "authHeader": "client_id"
+  },
+  {
+    "id": "youtube",
+    "name": "YouTube",
+    "schema": "/plugins/youtube/openapi.json",
+    "authType": "custom",
+    "authLocation": "query",
+    "authHeader": "key"
+  },
+  {
+    "id": "coingecko",
+    "name": "CoinGecko",
+    "schema": "/plugins/coingecko/openapi.json"
+  },
+  {
+    "id": "openalex",
+    "name": "OpenAlex",
+    "schema": "/plugins/openalex/openapi.json"
   }
 ]

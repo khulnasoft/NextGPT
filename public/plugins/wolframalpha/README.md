@@ -21,11 +21,3 @@ type: custom
 location: query
 value: appid=`xxx`
 ```
-
-![Authentication](./authentication.png)
-
-## Preview
-
-![Preview](./preview.png)
-
-
