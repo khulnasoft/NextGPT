@@ -259,6 +259,24 @@ export function RealtimeChat({
     }
   };
 
+  // Keep the latest handlers in a ref so the mount-only effect below always
+  // calls current versions (they close over state like isRecording/useVAD)
+  // without re-running initialization on every render.
+  const handlersRef = useRef({
+    handleConnect,
+    toggleRecording,
+    disconnect,
+    isRecording,
+  });
+  useEffect(() => {
+    handlersRef.current = {
+      handleConnect,
+      toggleRecording,
+      disconnect,
+      isRecording,
+    };
+  });
+
   useEffect(() => {
     // 防止重复初始化
     if (initRef.current) return;
@@ -268,8 +286,8 @@ export function RealtimeChat({
       const handler = new AudioHandler();
       await handler.initialize();
       audioHandlerRef.current = handler;
-      await handleConnect();
-      await toggleRecording();
+      await handlersRef.current.handleConnect();
+      await handlersRef.current.toggleRecording();
     };
 
     initAudioHandler().catch((error) => {
@@ -278,11 +296,11 @@ export function RealtimeChat({
     });
 
     return () => {
-      if (isRecording) {
-        toggleRecording();
+      if (handlersRef.current.isRecording) {
+        handlersRef.current.toggleRecording();
       }
       audioHandlerRef.current?.close().catch(console.error);
-      disconnect();
+      handlersRef.current.disconnect();
     };
   }, []);
 

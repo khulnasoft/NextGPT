@@ -20,7 +20,6 @@ export function SearchChatPage() {
 
   const chatStore = useChatStore();
 
-  const sessions = chatStore.sessions;
   const selectSession = chatStore.selectSession;
 
   const [searchResults, setSearchResults] = useState<Item[]>([]);
@@ -31,7 +30,7 @@ export function SearchChatPage() {
     const lowerCaseText = text.toLowerCase();
     const results: Item[] = [];
 
-    sessions.forEach((session, index) => {
+    useChatStore.getState().sessions.forEach((session, index) => {
       const fullTextContents: string[] = [];
 
       session.messages.forEach((message) => {
