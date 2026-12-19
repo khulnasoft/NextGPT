@@ -17,6 +17,12 @@ import { handle as chatglmHandler } from "@/providers/adapters/glm";
 import { handle as proxyHandler } from "@/providers/adapters/proxy";
 import { handle as ai302Handler } from "@/providers/adapters/302ai";
 import { handle as openrouterHandler } from "@/providers/adapters/openrouter";
+import { handle as groqHandler } from "@/providers/adapters/groq";
+import { handle as togetherHandler } from "@/providers/adapters/together";
+import { handle as fireworksHandler } from "@/providers/adapters/fireworks";
+import { handle as novitaHandler } from "@/providers/adapters/novita";
+import { handle as deepinfraHandler } from "@/providers/adapters/deepinfra";
+import { handle as mistralHandler } from "@/providers/adapters/mistral";
 
 async function handle(
   req: NextRequest,
@@ -59,6 +65,18 @@ async function handle(
       return ai302Handler(req, { params: resolvedParams });
     case ApiPath.OpenRouter:
       return openrouterHandler(req, { params: resolvedParams });
+    case ApiPath.Groq:
+      return groqHandler(req, { params: resolvedParams });
+    case ApiPath.Together:
+      return togetherHandler(req, { params: resolvedParams });
+    case ApiPath.Fireworks:
+      return fireworksHandler(req, { params: resolvedParams });
+    case ApiPath.Novita:
+      return novitaHandler(req, { params: resolvedParams });
+    case ApiPath.DeepInfra:
+      return deepinfraHandler(req, { params: resolvedParams });
+    case ApiPath.Mistral:
+      return mistralHandler(req, { params: resolvedParams });
     default:
       return proxyHandler(req, { params: resolvedParams });
   }

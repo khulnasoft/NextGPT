@@ -16,6 +16,12 @@ import {
   Iflytek,
   Moonshot,
   OPENAI_BASE_URL,
+  Groq,
+  Together,
+  Fireworks,
+  Novita,
+  DeepInfra,
+  Mistral,
   OpenRouter,
   ServiceProvider,
   SiliconFlow,
@@ -239,6 +245,48 @@ const PROVIDER_CREDENTIALS: Array<{
     fields: [
       textField("openrouterUrl", A.OpenRouter.Endpoint, OpenRouter.ExampleEndpoint),
       secretField("openrouterApiKey", A.OpenRouter.ApiKey),
+    ],
+  },
+  {
+    provider: ServiceProvider.Groq,
+    fields: [
+      textField("groqUrl", A.Groq.Endpoint, Groq.ExampleEndpoint),
+      secretField("groqApiKey", A.Groq.ApiKey),
+    ],
+  },
+  {
+    provider: ServiceProvider.Together,
+    fields: [
+      textField("togetherUrl", A.Together.Endpoint, Together.ExampleEndpoint),
+      secretField("togetherApiKey", A.Together.ApiKey),
+    ],
+  },
+  {
+    provider: ServiceProvider.Fireworks,
+    fields: [
+      textField("fireworksUrl", A.Fireworks.Endpoint, Fireworks.ExampleEndpoint),
+      secretField("fireworksApiKey", A.Fireworks.ApiKey),
+    ],
+  },
+  {
+    provider: ServiceProvider.Novita,
+    fields: [
+      textField("novitaUrl", A.Novita.Endpoint, Novita.ExampleEndpoint),
+      secretField("novitaApiKey", A.Novita.ApiKey),
+    ],
+  },
+  {
+    provider: ServiceProvider.DeepInfra,
+    fields: [
+      textField("deepinfraUrl", A.DeepInfra.Endpoint, DeepInfra.ExampleEndpoint),
+      secretField("deepinfraApiKey", A.DeepInfra.ApiKey),
+    ],
+  },
+  {
+    provider: ServiceProvider.Mistral,
+    fields: [
+      textField("mistralUrl", A.Mistral.Endpoint, Mistral.ExampleEndpoint),
+      secretField("mistralApiKey", A.Mistral.ApiKey),
     ],
   },
 ];

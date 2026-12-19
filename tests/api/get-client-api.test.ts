@@ -8,6 +8,12 @@ describe("getClientApi provider registry", () => {
     [ServiceProvider.XAI, "XAIApi"],
     [ServiceProvider.Ai302, "Ai302Api"],
     [ServiceProvider.OpenRouter, "OpenRouterApi"],
+    [ServiceProvider.Groq, "GroqApi"],
+    [ServiceProvider.Together, "TogetherApi"],
+    [ServiceProvider.Fireworks, "FireworksApi"],
+    [ServiceProvider.Novita, "NovitaApi"],
+    [ServiceProvider.DeepInfra, "DeepInfraApi"],
+    [ServiceProvider.Mistral, "MistralApi"],
     [ServiceProvider.OpenAI, "ChatGPTApi"],
     [ServiceProvider.Azure, "ChatGPTApi"],
   ])("maps %s to %s", (provider, expected) => {

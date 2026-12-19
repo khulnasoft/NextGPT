@@ -108,6 +108,24 @@ declare global {
       // OpenRouter only
       OPENROUTER_URL?: string;
       OPENROUTER_API_KEY?: string;
+      // Groq only
+      GROQ_URL?: string;
+      GROQ_API_KEY?: string;
+      // Together AI only
+      TOGETHER_URL?: string;
+      TOGETHER_API_KEY?: string;
+      // Fireworks AI only
+      FIREWORKS_URL?: string;
+      FIREWORKS_API_KEY?: string;
+      // Novita AI only
+      NOVITA_URL?: string;
+      NOVITA_API_KEY?: string;
+      // DeepInfra only
+      DEEPINFRA_URL?: string;
+      DEEPINFRA_API_KEY?: string;
+      // Mistral AI only
+      MISTRAL_URL?: string;
+      MISTRAL_API_KEY?: string;
 
       // custom template for preprocessing user input
       DEFAULT_INPUT_TEMPLATE?: string;
@@ -177,6 +195,12 @@ export const getServerSideConfig = () => {
   const isSiliconFlow = !!process.env.SILICONFLOW_API_KEY;
   const isAI302 = !!process.env.AI302_API_KEY;
   const isOpenRouter = !!process.env.OPENROUTER_API_KEY;
+  const isGroq = !!process.env.GROQ_API_KEY;
+  const isTogether = !!process.env.TOGETHER_API_KEY;
+  const isFireworks = !!process.env.FIREWORKS_API_KEY;
+  const isNovita = !!process.env.NOVITA_API_KEY;
+  const isDeepInfra = !!process.env.DEEPINFRA_API_KEY;
+  const isMistral = !!process.env.MISTRAL_API_KEY;
   // const apiKeyEnvVar = process.env.OPENAI_API_KEY ?? "";
   // const apiKeys = apiKeyEnvVar.split(",").map((v) => v.trim());
   // const randomIndex = Math.floor(Math.random() * apiKeys.length);
@@ -280,6 +304,29 @@ export const getServerSideConfig = () => {
     isOpenRouter,
     openrouterUrl: process.env.OPENROUTER_URL,
     openrouterApiKey: getApiKey(process.env.OPENROUTER_API_KEY),
+    isGroq,
+    groqUrl: process.env.GROQ_URL,
+    groqApiKey: getApiKey(process.env.GROQ_API_KEY),
+
+    isTogether,
+    togetherUrl: process.env.TOGETHER_URL,
+    togetherApiKey: getApiKey(process.env.TOGETHER_API_KEY),
+
+    isFireworks,
+    fireworksUrl: process.env.FIREWORKS_URL,
+    fireworksApiKey: getApiKey(process.env.FIREWORKS_API_KEY),
+
+    isNovita,
+    novitaUrl: process.env.NOVITA_URL,
+    novitaApiKey: getApiKey(process.env.NOVITA_API_KEY),
+
+    isDeepInfra,
+    deepinfraUrl: process.env.DEEPINFRA_URL,
+    deepinfraApiKey: getApiKey(process.env.DEEPINFRA_API_KEY),
+
+    isMistral,
+    mistralUrl: process.env.MISTRAL_URL,
+    mistralApiKey: getApiKey(process.env.MISTRAL_API_KEY),
 
     gtmId: process.env.GTM_ID,
     gaId: process.env.GA_ID,

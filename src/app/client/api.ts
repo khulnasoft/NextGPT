@@ -26,6 +26,12 @@ import { ChatGLMApi } from "./platforms/glm";
 import { SiliconflowApi } from "./platforms/siliconflow";
 import { Ai302Api } from "./platforms/ai302";
 import { OpenRouterApi } from "./platforms/openrouter";
+import { GroqApi } from "./platforms/groq";
+import { TogetherApi } from "./platforms/together";
+import { FireworksApi } from "./platforms/fireworks";
+import { NovitaApi } from "./platforms/novita";
+import { DeepInfraApi } from "./platforms/deepinfra";
+import { MistralApi } from "./platforms/mistral";
 
 export const ROLES = ["system", "user", "assistant"] as const;
 export type MessageRole = (typeof ROLES)[number];
@@ -199,6 +205,12 @@ const PROVIDER_FACTORIES: Partial<Record<ModelProvider, () => LLMApi>> = {
   [ModelProvider.SiliconFlow]: () => new SiliconflowApi(),
   [ModelProvider.Ai302]: () => new Ai302Api(),
   [ModelProvider.OpenRouter]: () => new OpenRouterApi(),
+  [ModelProvider.Groq]: () => new GroqApi(),
+  [ModelProvider.Together]: () => new TogetherApi(),
+  [ModelProvider.Fireworks]: () => new FireworksApi(),
+  [ModelProvider.Novita]: () => new NovitaApi(),
+  [ModelProvider.DeepInfra]: () => new DeepInfraApi(),
+  [ModelProvider.Mistral]: () => new MistralApi(),
 };
 
 export class ClientApi {
@@ -289,6 +301,12 @@ const PROVIDER_API_KEY_GETTERS: Partial<
       : "",
   [ServiceProvider.Ai302]: (s) => s.ai302ApiKey,
   [ServiceProvider.OpenRouter]: (s) => s.openrouterApiKey,
+  [ServiceProvider.Groq]: (s) => s.groqApiKey,
+  [ServiceProvider.Together]: (s) => s.togetherApiKey,
+  [ServiceProvider.Fireworks]: (s) => s.fireworksApiKey,
+  [ServiceProvider.Novita]: (s) => s.novitaApiKey,
+  [ServiceProvider.DeepInfra]: (s) => s.deepinfraApiKey,
+  [ServiceProvider.Mistral]: (s) => s.mistralApiKey,
 };
 
 function getProviderApiKey(
@@ -384,6 +402,12 @@ const SERVICE_TO_MODEL: Partial<Record<ServiceProvider, ModelProvider>> = {
   [ServiceProvider.SiliconFlow]: ModelProvider.SiliconFlow,
   [ServiceProvider.Ai302]: ModelProvider.Ai302,
   [ServiceProvider.OpenRouter]: ModelProvider.OpenRouter,
+  [ServiceProvider.Groq]: ModelProvider.Groq,
+  [ServiceProvider.Together]: ModelProvider.Together,
+  [ServiceProvider.Fireworks]: ModelProvider.Fireworks,
+  [ServiceProvider.Novita]: ModelProvider.Novita,
+  [ServiceProvider.DeepInfra]: ModelProvider.DeepInfra,
+  [ServiceProvider.Mistral]: ModelProvider.Mistral,
 };
 
 export function getClientApi(provider: ServiceProvider): ClientApi {

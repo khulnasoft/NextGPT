@@ -589,6 +589,72 @@ const en: LocaleType = {
           SubTitle: "Example: ",
         },
       },
+      Groq: {
+        ApiKey: {
+          Title: "Groq API Key",
+          SubTitle: "Use a custom Groq API Key",
+          Placeholder: "Groq API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      Together: {
+        ApiKey: {
+          Title: "Together API Key",
+          SubTitle: "Use a custom Together API Key",
+          Placeholder: "Together API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      Fireworks: {
+        ApiKey: {
+          Title: "Fireworks API Key",
+          SubTitle: "Use a custom Fireworks API Key",
+          Placeholder: "Fireworks API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      Novita: {
+        ApiKey: {
+          Title: "Novita API Key",
+          SubTitle: "Use a custom Novita API Key",
+          Placeholder: "Novita API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      DeepInfra: {
+        ApiKey: {
+          Title: "DeepInfra API Key",
+          SubTitle: "Use a custom DeepInfra API Key",
+          Placeholder: "DeepInfra API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
+      Mistral: {
+        ApiKey: {
+          Title: "Mistral API Key",
+          SubTitle: "Use a custom Mistral API Key",
+          Placeholder: "Mistral API Key",
+        },
+        Endpoint: {
+          Title: "Endpoint Address",
+          SubTitle: "Example: ",
+        },
+      },
     },
 
     Model: "Model",

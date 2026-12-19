@@ -33,6 +33,12 @@ export enum ApiPath {
   SiliconFlow = "/api/siliconflow",
   Ai302 = "/api/302ai",
   OpenRouter = "/api/openrouter",
+  Groq = "/api/groq",
+  Together = "/api/together",
+  Fireworks = "/api/fireworks",
+  Novita = "/api/novita",
+  DeepInfra = "/api/deepinfra",
+  Mistral = "/api/mistral",
 }
 
 export enum SlotID {

@@ -19,6 +19,12 @@ import {
   SILICONFLOW_BASE_URL,
   AI302_BASE_URL,
   OPENROUTER_BASE_URL,
+  GROQ_BASE_URL,
+  TOGETHER_BASE_URL,
+  FIREWORKS_BASE_URL,
+  NOVITA_BASE_URL,
+  DEEPINFRA_BASE_URL,
+  MISTRAL_BASE_URL,
 } from "@/constants";
 import { getHeaders } from "@/app/client/api";
 import { getClientConfig } from "@/config/client";
@@ -66,6 +72,29 @@ const DEFAULT_AI302_URL = isApp ? AI302_BASE_URL : ApiPath.Ai302;
 const DEFAULT_OPENROUTER_URL = isApp
   ? OPENROUTER_BASE_URL
   : ApiPath.OpenRouter;
+const DEFAULT_GROQ_URL = isApp
+  ? GROQ_BASE_URL
+  : ApiPath.Groq;
+
+const DEFAULT_TOGETHER_URL = isApp
+  ? TOGETHER_BASE_URL
+  : ApiPath.Together;
+
+const DEFAULT_FIREWORKS_URL = isApp
+  ? FIREWORKS_BASE_URL
+  : ApiPath.Fireworks;
+
+const DEFAULT_NOVITA_URL = isApp
+  ? NOVITA_BASE_URL
+  : ApiPath.Novita;
+
+const DEFAULT_DEEPINFRA_URL = isApp
+  ? DEEPINFRA_BASE_URL
+  : ApiPath.DeepInfra;
+
+const DEFAULT_MISTRAL_URL = isApp
+  ? MISTRAL_BASE_URL
+  : ApiPath.Mistral;
 
 const DEFAULT_ACCESS_STATE = {
   accessCode: "",
@@ -147,6 +176,29 @@ const DEFAULT_ACCESS_STATE = {
   // OpenRouter
   openrouterUrl: DEFAULT_OPENROUTER_URL,
   openrouterApiKey: "",
+  // Groq
+  groqUrl: DEFAULT_GROQ_URL,
+  groqApiKey: "",
+
+  // Together AI
+  togetherUrl: DEFAULT_TOGETHER_URL,
+  togetherApiKey: "",
+
+  // Fireworks AI
+  fireworksUrl: DEFAULT_FIREWORKS_URL,
+  fireworksApiKey: "",
+
+  // Novita AI
+  novitaUrl: DEFAULT_NOVITA_URL,
+  novitaApiKey: "",
+
+  // DeepInfra
+  deepinfraUrl: DEFAULT_DEEPINFRA_URL,
+  deepinfraApiKey: "",
+
+  // Mistral AI
+  mistralUrl: DEFAULT_MISTRAL_URL,
+  mistralApiKey: "",
 
   // server config
   needCode: true,
@@ -243,6 +295,30 @@ export const useAccessStore = createPersistStore(
       return ensure(get(), ["openrouterApiKey"]);
     },
 
+    isValidGroq() {
+      return ensure(get(), ["groqApiKey"]);
+    },
+
+    isValidTogether() {
+      return ensure(get(), ["togetherApiKey"]);
+    },
+
+    isValidFireworks() {
+      return ensure(get(), ["fireworksApiKey"]);
+    },
+
+    isValidNovita() {
+      return ensure(get(), ["novitaApiKey"]);
+    },
+
+    isValidDeepInfra() {
+      return ensure(get(), ["deepinfraApiKey"]);
+    },
+
+    isValidMistral() {
+      return ensure(get(), ["mistralApiKey"]);
+    },
+
     isAuthorized() {
       this.fetch();
 
@@ -264,6 +340,12 @@ export const useAccessStore = createPersistStore(
         this.isValidSiliconFlow() ||
         this.isValidAi302() ||
         this.isValidOpenRouter() ||
+        this.isValidGroq() ||
+        this.isValidTogether() ||
+        this.isValidFireworks() ||
+        this.isValidNovita() ||
+        this.isValidDeepInfra() ||
+        this.isValidMistral() ||
         !this.enabledAccessControl() ||
         (this.enabledAccessControl() && ensure(get(), ["accessCode"]))
       );

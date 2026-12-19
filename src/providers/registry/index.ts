@@ -16,6 +16,12 @@ export enum ServiceProvider {
   SiliconFlow = "SiliconFlow",
   Ai302 = "302.AI",
   OpenRouter = "OpenRouter",
+  Groq = "Groq",
+  Together = "Together",
+  Fireworks = "Fireworks",
+  Novita = "Novita",
+  DeepInfra = "DeepInfra",
+  Mistral = "Mistral",
 }
 
 // Google API safety settings, see https://ai.google.dev/gemini-api/docs/safety-settings
@@ -44,4 +50,10 @@ export enum ModelProvider {
   SiliconFlow = "SiliconFlow",
   Ai302 = "302.AI",
   OpenRouter = "OpenRouter",
+  Groq = "Groq",
+  Together = "Together",
+  Fireworks = "Fireworks",
+  Novita = "Novita",
+  DeepInfra = "DeepInfra",
+  Mistral = "Mistral",
 }

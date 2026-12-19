@@ -28,6 +28,12 @@ export const SILICONFLOW_BASE_URL = "https://api.siliconflow.cn";
 export const AI302_BASE_URL = "https://api.302.ai";
 
 export const OPENROUTER_BASE_URL = "https://openrouter.ai/api";
+export const GROQ_BASE_URL = "https://api.groq.com/openai";
+export const TOGETHER_BASE_URL = "https://api.together.xyz";
+export const FIREWORKS_BASE_URL = "https://api.fireworks.ai/inference";
+export const NOVITA_BASE_URL = "https://api.novita.ai/openai";
+export const DEEPINFRA_BASE_URL = "https://api.deepinfra.com/v1/openai";
+export const MISTRAL_BASE_URL = "https://api.mistral.ai";
 
 export const CACHE_URL_PREFIX = "/api/cache";
 export const UPLOAD_URL = `${CACHE_URL_PREFIX}/upload`;
@@ -151,3 +157,34 @@ export const OpenRouter = {
   ChatPath: "v1/chat/completions",
   ListModelPath: "v1/models",
 };
+export const Groq = {
+  ExampleEndpoint: GROQ_BASE_URL,
+  ChatPath: "v1/chat/completions",
+  ListModelPath: "v1/models",
+};
+export const Together = {
+  ExampleEndpoint: TOGETHER_BASE_URL,
+  ChatPath: "v1/chat/completions",
+  ListModelPath: "v1/models",
+};
+export const Fireworks = {
+  ExampleEndpoint: FIREWORKS_BASE_URL,
+  ChatPath: "v1/chat/completions",
+  ListModelPath: "v1/models",
+};
+export const Novita = {
+  ExampleEndpoint: NOVITA_BASE_URL,
+  ChatPath: "v1/chat/completions",
+  ListModelPath: "v1/models",
+};
+export const DeepInfra = {
+  ExampleEndpoint: DEEPINFRA_BASE_URL,
+  ChatPath: "chat/completions",
+  ListModelPath: "models/list",
+};
+export const Mistral = {
+  ExampleEndpoint: MISTRAL_BASE_URL,
+  ChatPath: "v1/chat/completions",
+  ListModelPath: "v1/models",
+};
+

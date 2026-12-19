@@ -92,6 +92,24 @@ export function auth(req: NextRequest, modelProvider: ModelProvider) {
       case ModelProvider.OpenRouter:
         systemApiKey = serverConfig.openrouterApiKey;
         break;
+      case ModelProvider.Groq:
+        systemApiKey = serverConfig.groqApiKey;
+        break;
+      case ModelProvider.Together:
+        systemApiKey = serverConfig.togetherApiKey;
+        break;
+      case ModelProvider.Fireworks:
+        systemApiKey = serverConfig.fireworksApiKey;
+        break;
+      case ModelProvider.Novita:
+        systemApiKey = serverConfig.novitaApiKey;
+        break;
+      case ModelProvider.DeepInfra:
+        systemApiKey = serverConfig.deepinfraApiKey;
+        break;
+      case ModelProvider.Mistral:
+        systemApiKey = serverConfig.mistralApiKey;
+        break;
       case ModelProvider.GPT:
       default:
         if (req.nextUrl.pathname.includes("azure/deployments")) {

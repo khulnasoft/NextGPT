@@ -583,6 +583,72 @@ const bn = {
           SubTitle: "样例：",
         },
       },
+      Groq: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 Groq API Key",
+          Placeholder: "Groq API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      Together: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 Together API Key",
+          Placeholder: "Together API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      Fireworks: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 Fireworks API Key",
+          Placeholder: "Fireworks API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      Novita: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 Novita API Key",
+          Placeholder: "Novita API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      DeepInfra: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 DeepInfra API Key",
+          Placeholder: "DeepInfra API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
+      Mistral: {
+        ApiKey: {
+          Title: "接口密钥",
+          SubTitle: "使用自定义 Mistral API Key",
+          Placeholder: "Mistral API Key",
+        },
+        Endpoint: {
+          Title: "接口地址",
+          SubTitle: "样例：",
+        },
+      },
     },
 
     Model: "模型 (model)",
