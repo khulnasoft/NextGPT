@@ -39,7 +39,6 @@ import {
   useMobileScreen,
 } from "@/app/utils/dom";
 import {
-  getMessageImages,
   getMessageTextContent,
 } from "@/app/utils/message";
 import {
@@ -51,7 +50,6 @@ import { uploadImage as uploadImageRemote } from "@/app/utils/chat";
 
 import dynamic from "next/dynamic";
 
-import { ChatControllerPool } from "@/app/client/controller";
 import { usePromptStore } from "@/features/prompts/store/prompt";
 import Locale from "@/i18n/locales";
 
@@ -60,14 +58,11 @@ import styles from "./chat.module.scss";
 
 import {
   showConfirm,
-  showPrompt,
   showToast,
 } from "@/components/ui/ui-lib";
 import { useNavigate } from "react-router-dom";
 import {
   CHAT_PAGE_SIZE,
-  DEFAULT_TTS_ENGINE,
-  ModelProvider,
   Path,
   REQUEST_TIMEOUT_MS,
   UNFINISHED_INPUT,
@@ -75,13 +70,11 @@ import {
 import { ChatCommandPrefix, useChatCommand, useCommand } from "@/app/command";
 import { prettyObject } from "@/app/utils/format";
 import { getClientConfig } from "@/config/client";
-import { ClientApi, MultimodalContent } from "@/app/client/api";
-import { createTTSPlayer } from "@/lib/audio/audio";
-import { MsEdgeTTS, OUTPUT_FORMAT } from "@/app/utils/ms_edge_tts";
 
 import { isEmpty } from "lodash-es";
 import clsx from "clsx";
 import { ChatAction, ChatActions } from "./chat-actions";
+import { useChatMessageActions, useChatSpeech } from "./chat-hooks";
 import {
   EditMessageModal,
   PromptHints,
@@ -104,8 +97,6 @@ function getLocalStorage() {
   }
   return _localStorage;
 }
-
-const ttsPlayer = createTTSPlayer();
 
 const Markdown = dynamic(async () => (await import("@/app/components/markdown/markdown")).Markdown, {
   loading: () => <LoadingIcon />,
@@ -372,60 +363,7 @@ function ChatView() {
   };
 
   // stop response
-  const onUserStop = useCallback((messageId: string) => {
-    ChatControllerPool.stop(
-      useChatStore.getState().currentSession().id,
-      messageId,
-    );
-  }, []);
 
-  const onEditMessage = useCallback(async (message: RenderMessage) => {
-    const store = useChatStore.getState();
-    const current = store.currentSession();
-    const newMessage = await showPrompt(
-      Locale.Chat.Actions.Edit,
-      getMessageTextContent(message),
-      10,
-    );
-    let newContent: string | MultimodalContent[] = newMessage;
-    const images = getMessageImages(message);
-    if (images.length > 0) {
-      newContent = [{ type: "text", text: newMessage }];
-      for (let i = 0; i < images.length; i++) {
-        newContent.push({
-          type: "image_url",
-          image_url: { url: images[i] },
-        });
-      }
-    }
-    store.updateTargetSession(current, (session) => {
-      const messageIndex = session.messages.findIndex(
-        (m) => m.id === message.id,
-      );
-      if (messageIndex >= 0) {
-        // Replace rather than mutate so memoized rows (and the text cache in
-        // MessageSelector) see the new content; other messages keep their
-        // identities.
-        session.messages[messageIndex] = {
-          ...session.messages[messageIndex],
-          content: newContent,
-        };
-        return;
-      }
-
-      const contextIndex = session.mask.context.findIndex(
-        (m) => m.id === message.id,
-      );
-      if (contextIndex >= 0) {
-        const context = session.mask.context.slice();
-        context[contextIndex] = {
-          ...context[contextIndex],
-          content: newContent,
-        };
-        session.mask = { ...session.mask, context };
-      }
-    });
-  }, []);
 
   useEffect(() => {
     const stopTiming = Date.now() - REQUEST_TIMEOUT_MS;
@@ -496,79 +434,8 @@ function ChatView() {
     }
   };
 
-  const deleteMessage = useCallback((msgId?: string) => {
-    const store = useChatStore.getState();
-    store.updateTargetSession(store.currentSession(), (current) => {
-      current.messages = current.messages.filter((m) => m.id !== msgId);
-    });
-  }, []);
 
-  const onResend = useCallback(
-    (message: ChatMessage) => {
-      const store = useChatStore.getState();
-      const current = store.currentSession();
-      const resendingIndex = current.messages.findIndex(
-        (m) => m.id === message.id,
-      );
 
-      if (resendingIndex < 0 || resendingIndex >= current.messages.length) {
-        console.error("[Chat] failed to find resending message", message);
-        return;
-      }
-
-      let userMessage: ChatMessage | undefined;
-      let botMessage: ChatMessage | undefined;
-
-      if (message.role === "assistant") {
-        botMessage = message;
-        for (let i = resendingIndex; i >= 0; i -= 1) {
-          if (current.messages[i].role === "user") {
-            userMessage = current.messages[i];
-            break;
-          }
-        }
-      } else if (message.role === "user") {
-        userMessage = message;
-        for (let i = resendingIndex; i < current.messages.length; i += 1) {
-          if (current.messages[i].role === "assistant") {
-            botMessage = current.messages[i];
-            break;
-          }
-        }
-      }
-
-      if (userMessage === undefined) {
-        console.error("[Chat] failed to resend", message);
-        return;
-      }
-
-      deleteMessage(userMessage.id);
-      deleteMessage(botMessage?.id);
-
-      setIsLoading(true);
-      const textContent = getMessageTextContent(userMessage);
-      const images = getMessageImages(userMessage);
-      store
-        .onUserInput(textContent, images)
-        .then(() => setIsLoading(false));
-      inputRef.current?.focus();
-    },
-    [deleteMessage],
-  );
-
-  const onPinMessage = useCallback((message: ChatMessage) => {
-    const store = useChatStore.getState();
-    store.updateTargetSession(store.currentSession(), (current) => {
-      current.mask.context.push(message);
-    });
-
-    showToast(Locale.Chat.Actions.PinToastContent, {
-      text: Locale.Chat.Actions.PinToastAction,
-      onClick: () => {
-        setShowPromptModal(true);
-      },
-    });
-  }, []);
 
   const accessStore = useAccessStore(
     useShallow((state) => ({
@@ -578,51 +445,8 @@ function ChatView() {
       needCode: state.needCode,
     })),
   );
-  const [speechStatus, setSpeechStatus] = useState(false);
-  const [speechLoading, setSpeechLoading] = useState(false);
 
-  const openaiSpeech = useCallback(async (text: string) => {
-    if (speechStatus) {
-      ttsPlayer.stop();
-      setSpeechStatus(false);
-    } else {
-      var api: ClientApi;
-      api = new ClientApi(ModelProvider.GPT);
-      const config = useAppConfig.getState();
-      setSpeechLoading(true);
-      ttsPlayer.init();
-      let audioBuffer: ArrayBuffer;
-      const { markdownToTxt } = require("markdown-to-txt");
-      const textContent = markdownToTxt(text);
-      if (config.ttsConfig.engine !== DEFAULT_TTS_ENGINE) {
-        const edgeVoiceName = useAccessStore.getState().edgeVoiceName();
-        const tts = new MsEdgeTTS();
-        await tts.setMetadata(
-          edgeVoiceName,
-          OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3,
-        );
-        audioBuffer = await tts.toArrayBuffer(textContent);
-      } else {
-        audioBuffer = await api.llm.speech({
-          model: config.ttsConfig.model,
-          input: textContent,
-          voice: config.ttsConfig.voice,
-          speed: config.ttsConfig.speed,
-        });
-      }
-      setSpeechStatus(true);
-      ttsPlayer
-        .play(audioBuffer, () => {
-          setSpeechStatus(false);
-        })
-        .catch((e) => {
-          console.error("[OpenAI Speech]", e);
-          showToast(prettyObject(e));
-          setSpeechStatus(false);
-        })
-        .finally(() => setSpeechLoading(false));
-    }
-  }, [speechStatus]);
+  const { speechStatus, speechLoading, openaiSpeech } = useChatSpeech();
 
   const context: RenderMessage[] = useMemo(() => {
     const result = session.mask.hideContext
@@ -760,6 +584,14 @@ function ChatView() {
       : -1;
 
   const [showPromptModal, setShowPromptModal] = useState(false);
+
+  const {
+    onUserStop,
+    onEditMessage,
+    deleteMessage,
+    onResend,
+    onPinMessage,
+  } = useChatMessageActions({ setIsLoading, inputRef, setShowPromptModal });
 
   const clientConfig = useMemo(() => getClientConfig(), []);
 
