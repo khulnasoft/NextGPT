@@ -296,7 +296,7 @@ export function Sd() {
                                 const reqData = {
                                   model: item.model,
                                   model_name: item.model_name,
-                                  status: "wait",
+                                  status: "wait" as const,
                                   params: { ...item.params },
                                   created_at: new Date().toLocaleString(),
                                   img_data: "",

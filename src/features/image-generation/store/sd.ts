@@ -11,6 +11,21 @@ import { uploadImage, base64Image2Blob } from "@/app/utils/chat";
 import { models, getModelParamBasicData } from "@/app/utils/sd-model";
 import { useAccessStore } from "@/features/authentication/store/access";
 
+export interface SdDrawItem {
+  id: string;
+  model: string;
+  model_name?: string;
+  status: "wait" | "running" | "success" | "error";
+  params: Record<string, any>;
+  created_at?: string;
+  img_data?: string;
+  error?: unknown;
+}
+
+type SdTaskInput = Omit<SdDrawItem, "id" | "status"> & {
+  status?: SdDrawItem["status"];
+};
+
 const defaultModel = {
   name: models[0].name,
   value: models[0].value,
@@ -28,16 +43,16 @@ const DEFAULT_SD_STATE = {
 export const useSdStore = createPersistStore<
   {
     currentId: number;
-    draw: any[];
+    draw: SdDrawItem[];
     currentModel: typeof defaultModel;
-    currentParams: any;
+    currentParams: Record<string, any>;
   },
   {
     getNextId: () => number;
-    sendTask: (data: any, okCall?: Function) => void;
-    updateDraw: (draw: any) => void;
-    setCurrentModel: (model: any) => void;
-    setCurrentParams: (data: any) => void;
+    sendTask: (data: SdTaskInput, okCall?: () => void) => void;
+    updateDraw: (draw: SdDrawItem) => void;
+    setCurrentModel: (model: typeof defaultModel) => void;
+    setCurrentParams: (data: Record<string, any>) => void;
   }
 >(
   DEFAULT_SD_STATE,
@@ -55,14 +70,14 @@ export const useSdStore = createPersistStore<
         set({ currentId: id });
         return id;
       },
-      sendTask(data: any, okCall?: Function) {
-        data = { ...data, id: nanoid(), status: "running" };
-        set({ draw: [data, ..._get().draw] });
+      sendTask(data: SdTaskInput, okCall?: () => void) {
+        const task: SdDrawItem = { ...data, id: nanoid(), status: "running" };
+        set({ draw: [task, ..._get().draw] });
         this.getNextId();
-        this.stabilityRequestCall(data);
+        this.stabilityRequestCall(task);
         okCall?.();
       },
-      stabilityRequestCall(data: any) {
+      stabilityRequestCall(data: SdDrawItem) {
         const accessStore = useAccessStore.getState();
         let prefix: string = ApiPath.Stability as string;
         let bearerToken = "";
@@ -134,7 +149,7 @@ export const useSdStore = createPersistStore<
             this.getNextId();
           });
       },
-      updateDraw(_draw: any) {
+      updateDraw(_draw: SdDrawItem) {
         const draw = _get().draw || [];
         draw.some((item, index) => {
           if (item.id === _draw.id) {
@@ -144,10 +159,10 @@ export const useSdStore = createPersistStore<
           }
         });
       },
-      setCurrentModel(model: any) {
+      setCurrentModel(model: typeof defaultModel) {
         set({ currentModel: model });
       },
-      setCurrentParams(data: any) {
+      setCurrentParams(data: Record<string, any>) {
         set({
           currentParams: data,
         });
