@@ -7,9 +7,11 @@ describe("executeMcpAction request validation", () => {
   beforeEach(() => {
     process.env.ENABLE_MCP = "true";
     process.env.CODE = "test-code";
+    jest.spyOn(console, "log").mockImplementation(() => {});
   });
 
   afterEach(() => {
+    jest.restoreAllMocks();
     if (ORIGINAL_ENABLE_MCP === undefined) {
       delete process.env.ENABLE_MCP;
     } else {
