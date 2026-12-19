@@ -69,7 +69,7 @@ export const DEFAULT_CONFIG = {
   hideBuiltinMasks: false, // dont add builtin masks
 
   customModels: "",
-  models: DEFAULT_MODELS as any as LLMModel[],
+  models: DEFAULT_MODELS as unknown as LLMModel[],
 
   modelConfig: {
     model: "gpt-4o-mini" as ModelType,

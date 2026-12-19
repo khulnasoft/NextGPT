@@ -26,7 +26,7 @@ export interface SdDrawItem {
   error?: string;
 }
 
-type SdTaskInput = Omit<SdDrawItem, "id" | "status"> & {
+export type SdTaskInput = Omit<SdDrawItem, "id" | "status"> & {
   status?: SdDrawItem["status"];
 };
 

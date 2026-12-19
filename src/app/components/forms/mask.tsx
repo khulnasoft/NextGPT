@@ -278,7 +278,7 @@ function ContextPromptItem(props: {
             onChange={(e) =>
               props.update({
                 ...props.prompt,
-                role: e.target.value as any,
+                role: e.target.value as ChatMessage["role"],
               })
             }
           >
@@ -305,7 +305,7 @@ function ContextPromptItem(props: {
         onInput={(e) =>
           props.update({
             ...props.prompt,
-            content: e.currentTarget.value as any,
+            content: e.currentTarget.value,
           })
         }
       />

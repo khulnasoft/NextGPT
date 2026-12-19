@@ -50,6 +50,8 @@ interface ConfigProperty {
   description?: string;
   required?: boolean;
   minItems?: number;
+  itemLabel?: string;
+  addButtonText?: string;
 }
 
 export function McpMarketPage() {
@@ -481,9 +483,9 @@ export function McpMarketPage() {
       ([key, prop]: [string, ConfigProperty]) => {
         if (prop.type === "array") {
           const currentValue = userConfig[key as keyof typeof userConfig] || [];
-          const itemLabel = (prop as any).itemLabel || key;
+          const itemLabel = prop.itemLabel || key;
           const addButtonText =
-            (prop as any).addButtonText || `Add ${itemLabel}`;
+            prop.addButtonText || `Add ${itemLabel}`;
 
           return (
             <ListItem

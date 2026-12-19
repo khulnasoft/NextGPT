@@ -423,9 +423,14 @@ function ChatView() {
       e.preventDefault();
     }
   };
-  const onRightClick = (e: any, message: ChatMessage) => {
+  const onRightClick = (e: React.MouseEvent, message: ChatMessage) => {
     // copy to clipboard
-    if (selectOrCopy(e.currentTarget, getMessageTextContent(message))) {
+    if (
+      selectOrCopy(
+        e.currentTarget as HTMLElement,
+        getMessageTextContent(message),
+      )
+    ) {
       if (userInput.length === 0) {
         setUserInput(getMessageTextContent(message));
       }
@@ -722,12 +727,12 @@ function ChatView() {
         fileInput.accept =
           "image/png, image/jpeg, image/webp, image/heic, image/heif";
         fileInput.multiple = true;
-        fileInput.onchange = (event: any) => {
+        fileInput.onchange = (event: Event) => {
           setUploading(true);
-          const files = event.target.files;
+          const files = (event.target as HTMLInputElement).files!;
           const imagesData: string[] = [];
           for (let i = 0; i < files.length; i++) {
-            const file = event.target.files[i];
+            const file = files[i];
             uploadImageRemote(file)
               .then((dataUrl) => {
                 imagesData.push(dataUrl);

@@ -39,7 +39,7 @@ const Mermaid = dynamic(
 
 export { Mermaid };
 
-export function PreCode(props: { children: any }) {
+export function PreCode(props: { children: React.ReactNode }) {
   const ref = useRef<HTMLPreElement>(null);
   const previewRef = useRef<HTMLPreviewHandler>(null);
   const [mermaidCode, setMermaidCode] = useState("");
@@ -154,7 +154,7 @@ export function PreCode(props: { children: any }) {
   );
 }
 
-function CustomCode(props: { children: any; className?: string }) {
+function CustomCode(props: { children: React.ReactNode; className?: string }) {
   const sessionCodeFold = useChatStore(
     (state) =>
       state.sessions[state.currentSessionIndex]?.mask?.enableCodeFold !== false,
