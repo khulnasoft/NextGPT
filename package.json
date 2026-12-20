@@ -2,6 +2,9 @@
   "name": "nextgpt",
   "private": false,
   "license": "mit",
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "mask": "npx tsx src/i18n/masks/build.ts",
     "mask:watch": "npx watch \"pnpm mask\" src/i18n/masks",
