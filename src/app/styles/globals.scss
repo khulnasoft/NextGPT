@@ -72,43 +72,43 @@
 @mixin dark {
   --theme: dark;
 
-  /* color */
-  --white: rgb(22, 27, 34);
-  --black: rgb(230, 237, 243);
-  --gray: rgb(13, 17, 23);
-  --primary: rgb(29, 78, 216);
-  --second: rgba(29, 78, 216, 0.18);
-  --primary-dark: rgb(21, 58, 160);
-  --primary-10: rgba(29, 78, 216, 0.1);
-  --hover-color: rgba(110, 118, 129, 0.1);
+  /* NeoPilot Dark Default palette */
+  --white: #161b22;
+  --black: #e6edf3;
+  --gray: #0d1117;
+  --primary: #1f6feb;
+  --second: #010409;
+  --primary-dark: #1f6feb;
+  --primary-10: rgba(31, 111, 235, 0.1);
+  --hover-color: #6e76811a;
 
-  --bar-color: rgba(139, 148, 158, 0.2);
+  --bar-color: rgba(110, 118, 129, 0.4);
 
-  --border-in-light: 1px solid rgb(48, 54, 61);
+  --border-in-light: 1px solid #30363d;
 
   --theme-color: var(--gray);
-  --gray-50: rgb(13, 17, 23);
-  --gray-100: rgb(22, 27, 34);
-  --gray-200: rgb(33, 38, 45);
-  --gray-300: rgb(48, 54, 61);
-  --gray-500: rgb(110, 118, 129);
+  --gray-50: #010409;
+  --gray-100: #0d1117;
+  --gray-200: #161b22;
+  --gray-300: #30363d;
+  --gray-500: #7d8590;
   --black-50: rgba(230, 237, 243, 0.5);
-  --danger: rgb(248, 81, 73);
+  --danger: #f85149;
 
   /* semantic color tokens */
-  --color-app-bg: var(--gray);
-  --color-surface: var(--white);
-  --color-surface-raised: var(--gray-200);
-  --color-sidebar-bg: var(--white);
-  --color-text: var(--black);
-  --color-text-muted: var(--gray-500);
-  --color-border: var(--gray-300);
-  --color-border-strong: rgb(63, 71, 81);
-  --color-focus-ring: var(--primary);
-  --color-danger: var(--danger);
-  --color-success: rgb(74, 222, 128);
-  --color-warning: rgb(251, 146, 60);
-  --color-scrim: rgba(1, 4, 9, 0.65);
+  --color-app-bg: #0d1117;
+  --color-surface: #161b22;
+  --color-surface-raised: #161b22;
+  --color-sidebar-bg: #010409;
+  --color-text: #e6edf3;
+  --color-text-muted: #7d8590;
+  --color-border: #30363d;
+  --color-border-strong: #30363d;
+  --color-focus-ring: #1f6feb;
+  --color-danger: #f85149;
+  --color-success: #3fb950;
+  --color-warning: #d29922;
+  --color-scrim: rgba(1, 4, 9, 0.72);
 
   div:not(.no-dark) > svg {
     filter: invert(0.5);
@@ -128,7 +128,7 @@
 }
 
 @mixin theme-default-dark {
-  @include accent(rgb(47, 129, 247), rgba(56, 139, 253, 0.15), rgb(31, 111, 235));
+  @include accent(#2f81f7, #010409, #1f6feb);
 }
 
 @mixin theme-ocean-light {
