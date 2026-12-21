@@ -440,34 +440,24 @@ export function streamWithThink<T extends object>(
   let running = false;
   let runTools: ChatMessageTool[] = [];
   let responseRes: Response;
+  let responseFrame: number | null = null;
+  let publishedLength = 0;
   let isInThinkingMode = false;
   let lastIsThinking = false;
   let lastIsThinkingTagged = false; //between <think> and </think> tags
 
-  // animate response to make it looks smooth
-  function animateResponseText() {
-    if (finished || controller.signal.aborted) {
-      responseText += remainText;
-      console.log("[Response Animation] finished");
-      if (responseText?.length === 0) {
-        options.onError?.(new Error("empty response from server"));
+  const scheduleResponseUpdate = () => {
+    if (responseFrame !== null) return;
+    responseFrame = window.requestAnimationFrame(() => {
+      responseFrame = null;
+      if (!finished && !controller.signal.aborted) {
+        const content = responseText + remainText;
+        const chunk = content.slice(publishedLength);
+        publishedLength = content.length;
+        options.onUpdate?.(content, chunk);
       }
-      return;
-    }
-
-    if (remainText.length > 0) {
-      const fetchCount = Math.max(1, Math.round(remainText.length / 60));
-      const fetchText = remainText.slice(0, fetchCount);
-      responseText += fetchText;
-      remainText = remainText.slice(fetchCount);
-      options.onUpdate?.(responseText, fetchText);
-    }
-
-    requestAnimationFrame(animateResponseText);
-  }
-
-  // start animaion
-  animateResponseText();
+    });
+  };
 
   const finish = () => {
     if (!finished) {
@@ -669,6 +659,7 @@ export function streamWithThink<T extends object>(
               remainText += chunk.content;
             }
           }
+          scheduleResponseUpdate();
         } catch (e) {
           console.error("[Request] parse error", text, msg, e);
           // Don't throw error for parse failures, just log them
