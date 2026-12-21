@@ -34,3 +34,18 @@
 .window-action-button:not(:first-child) {
   margin-left: 10px;
 }
+
+@media only screen and (min-width: 601px) and (max-width: 900px) {
+  .window-header {
+    padding: 12px 14px;
+  }
+
+  .window-header-title .window-header-main-title {
+    max-width: 100%;
+    font-size: 18px;
+  }
+
+  .window-action-button:not(:first-child) {
+    margin-left: 6px;
+  }
+}

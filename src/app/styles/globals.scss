@@ -13,39 +13,40 @@
 @mixin light {
   --theme: light;
 
-  /* color */
-  --white: white;
-  --black: rgb(48, 48, 48);
-  --gray: rgb(250, 250, 250);
-  --primary: rgb(30, 41, 59);
-  --second: rgb(241, 245, 249);
-  --primary-dark: rgb(15, 23, 42);
-  --primary-10: rgba(30, 41, 59, 0.08);
-  --hover-color: #f3f3f3;
-  --bar-color: rgba(0, 0, 0, 0.1);
+  /* NeoPilot Light Default palette */
+  --white: #ffffff;
+  --black: #1f2328;
+  --gray: #ffffff;
+  --primary: #0969da;
+  --second: #f6f8fa;
+  --primary-dark: #0550ae;
+  --primary-10: rgba(9, 105, 218, 0.1);
+  --hover-color: #eaeef280;
+  --bar-color: rgba(110, 119, 129, 0.4);
   --theme-color: var(--gray);
-  --gray-50: rgb(249, 250, 251);
-  --gray-100: rgb(243, 244, 246);
-  --gray-200: rgb(229, 231, 235);
-  --gray-300: rgb(209, 213, 219);
-  --gray-500: rgb(107, 114, 128);
-  --black-50: rgba(0, 0, 0, 0.5);
-  --danger: rgb(207, 34, 46);
+  --gray-50: #f6f8fa;
+  --gray-100: #f3f4f6;
+  --gray-200: #eaeef2;
+  --gray-300: #d0d7de;
+  --gray-500: #656d76;
+  --black-50: rgba(31, 35, 40, 0.5);
+  --danger: #cf222e;
 
   /* semantic color tokens */
-  --color-app-bg: var(--gray);
-  --color-surface: var(--white);
-  --color-surface-raised: var(--white);
-  --color-sidebar-bg: var(--white);
-  --color-text: var(--black);
-  --color-text-muted: var(--gray-500);
-  --color-border: rgba(0, 0, 0, 0.1);
-  --color-border-strong: var(--gray-300);
-  --color-focus-ring: var(--primary);
-  --color-danger: var(--danger);
-  --color-success: rgb(22, 101, 52);
-  --color-warning: rgb(194, 65, 12);
-  --color-scrim: rgba(0, 0, 0, 0.45);
+  --color-app-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-subtle: #f6f8fa;
+  --color-sidebar-bg: #f6f8fa;
+  --color-text: #1f2328;
+  --color-text-muted: #656d76;
+  --color-border: #d0d7de;
+  --color-border-strong: #d8dee4;
+  --color-focus-ring: #0969da;
+  --color-danger: #cf222e;
+  --color-success: #1f883d;
+  --color-warning: #9a6700;
+  --color-scrim: rgba(31, 35, 40, 0.45);
 
   /* shape tokens */
   --radius-sm: 8px;
@@ -72,43 +73,44 @@
 @mixin dark {
   --theme: dark;
 
-  /* color */
-  --white: rgb(22, 27, 34);
-  --black: rgb(230, 237, 243);
-  --gray: rgb(13, 17, 23);
-  --primary: rgb(29, 78, 216);
-  --second: rgba(29, 78, 216, 0.18);
-  --primary-dark: rgb(21, 58, 160);
-  --primary-10: rgba(29, 78, 216, 0.1);
-  --hover-color: rgba(110, 118, 129, 0.1);
+  /* NeoPilot Dark Default palette */
+  --white: #161b22;
+  --black: #e6edf3;
+  --gray: #0d1117;
+  --primary: #1f6feb;
+  --second: #010409;
+  --primary-dark: #1f6feb;
+  --primary-10: rgba(31, 111, 235, 0.1);
+  --hover-color: #6e76811a;
 
-  --bar-color: rgba(139, 148, 158, 0.2);
+  --bar-color: rgba(110, 118, 129, 0.4);
 
-  --border-in-light: 1px solid rgb(48, 54, 61);
+  --border-in-light: 1px solid #30363d;
 
   --theme-color: var(--gray);
-  --gray-50: rgb(13, 17, 23);
-  --gray-100: rgb(22, 27, 34);
-  --gray-200: rgb(33, 38, 45);
-  --gray-300: rgb(48, 54, 61);
-  --gray-500: rgb(110, 118, 129);
+  --gray-50: #010409;
+  --gray-100: #0d1117;
+  --gray-200: #161b22;
+  --gray-300: #30363d;
+  --gray-500: #7d8590;
   --black-50: rgba(230, 237, 243, 0.5);
-  --danger: rgb(248, 81, 73);
+  --danger: #f85149;
 
   /* semantic color tokens */
-  --color-app-bg: var(--gray);
-  --color-surface: var(--white);
-  --color-surface-raised: var(--gray-200);
-  --color-sidebar-bg: var(--white);
-  --color-text: var(--black);
-  --color-text-muted: var(--gray-500);
-  --color-border: var(--gray-300);
-  --color-border-strong: rgb(63, 71, 81);
-  --color-focus-ring: var(--primary);
-  --color-danger: var(--danger);
-  --color-success: rgb(74, 222, 128);
-  --color-warning: rgb(251, 146, 60);
-  --color-scrim: rgba(1, 4, 9, 0.65);
+  --color-app-bg: #0d1117;
+  --color-surface: #161b22;
+  --color-surface-raised: #161b22;
+  --color-surface-subtle: #1c2128;
+  --color-sidebar-bg: #010409;
+  --color-text: #e6edf3;
+  --color-text-muted: #7d8590;
+  --color-border: #30363d;
+  --color-border-strong: #30363d;
+  --color-focus-ring: #1f6feb;
+  --color-danger: #f85149;
+  --color-success: #3fb950;
+  --color-warning: #d29922;
+  --color-scrim: rgba(1, 4, 9, 0.72);
 
   div:not(.no-dark) > svg {
     filter: invert(0.5);
@@ -124,11 +126,11 @@
 }
 
 @mixin theme-default-light {
-  @include accent(rgb(29, 147, 171), rgb(231, 248, 255), rgb(20, 120, 140));
+  @include accent(#0969da, #f6f8fa, #0550ae);
 }
 
 @mixin theme-default-dark {
-  @include accent(rgb(47, 129, 247), rgba(56, 139, 253, 0.15), rgb(31, 111, 235));
+  @include accent(#2f81f7, #010409, #1f6feb);
 }
 
 @mixin theme-ocean-light {
@@ -199,7 +201,7 @@ body.dark.theme-sunset {
   --sidebar-width: 300px;
   --window-content-width: calc(100% - var(--sidebar-width));
   --message-max-width: 80%;
-  --full-height: 100%;
+  --full-height: 100dvh;
 }
 
 @media only screen and (max-width: 600px) {

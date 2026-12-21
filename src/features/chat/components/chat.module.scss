@@ -158,7 +158,7 @@
 
     &:hover {
       opacity: 1;
-      background-color: rgba(0, 0, 0, 0.05);
+      background-color: var(--color-surface-subtle);
     }
   }
 
@@ -290,12 +290,14 @@
 
 .chat-body {
   flex: 1;
+  min-height: 0;
   overflow: auto;
   overflow-x: hidden;
-  padding: 20px;
-  padding-bottom: 40px;
+  padding: clamp(16px, 2.2vw, 32px);
+  padding-bottom: clamp(24px, 4vh, 48px);
   position: relative;
-  overscroll-behavior: none;
+  overscroll-behavior: contain;
+  scroll-padding-block: 24px;
 }
 
 .chat-body-main-title {
@@ -492,7 +494,7 @@
   margin-top: 5px;
   .chat-message-tool {
     display: flex;
-    align-items: end;
+    align-items: flex-end;
     svg {
       margin-left: 5px;
       margin-right: 5px;
@@ -505,7 +507,7 @@
   max-width: 100%;
   margin-top: 10px;
   border-radius: 10px;
-  background-color: rgba(0, 0, 0, 0.05);
+  background-color: var(--color-surface-subtle);
   padding: 10px;
   font-size: 14px;
   user-select: text;
@@ -520,7 +522,7 @@
   align-items: center;
   justify-content: space-between;
   border-radius: 10px;
-  background-color: rgba(0, 0, 0, 0.05);
+  background-color: var(--color-surface-subtle);
   border: var(--border-in-light);
   position: relative;
   transition: all ease 0.3s;
@@ -621,7 +623,7 @@
 .chat-input-panel {
   position: relative;
   width: 100%;
-  padding: 20px;
+  padding: clamp(12px, 1.8vw, 22px);
   padding-top: 10px;
   box-sizing: border-box;
   flex-direction: column;
@@ -794,10 +796,12 @@
   display: flex;
   height: 100%;
   width: 100%;
+  min-width: 0;
   position: relative;
   overflow: hidden;
   .chat-body-container {
     height: 100%;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -814,5 +818,30 @@
     &-show {
       transform: translateX(0);
     }
+  }
+}
+
+@media only screen and (max-width: 600px) {
+  .chat-body {
+    padding: 16px 12px 24px;
+  }
+
+  .chat-message-header {
+    margin-top: 14px;
+  }
+
+  .chat-message-container {
+    max-width: 94%;
+  }
+
+  .chat-input-panel {
+    padding: 12px;
+    padding-top: 8px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .chat-input-send {
+    right: 20px;
+    bottom: 24px;
   }
 }

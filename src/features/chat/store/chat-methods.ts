@@ -40,7 +40,7 @@ import {
   getSummarizeModel,
 } from "./chat-utils";
 
-const STREAM_FLUSH_INTERVAL = 33;
+const STREAM_FLUSH_INTERVAL = 16;
 
 type ChatStoreState = typeof DEFAULT_CHAT_STATE;
 

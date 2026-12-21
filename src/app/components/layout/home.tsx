@@ -139,6 +139,9 @@ export function useSwitchTheme() {
     if (theme === "auto") {
       metaDescriptionDark?.setAttribute("content", "#0d1117");
       metaDescriptionLight?.setAttribute("content", "#fafafa");
+    } else if (theme === "dark") {
+      metaDescriptionDark?.setAttribute("content", "#0d1117");
+      metaDescriptionLight?.setAttribute("content", "#0d1117");
     } else {
       const themeColor = getCSSVar("--theme-color");
       metaDescriptionDark?.setAttribute("content", themeColor);
